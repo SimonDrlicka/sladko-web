@@ -1,0 +1,25 @@
+/node_modules
+/.playwright-mcp
+
+# výstupy zostavenia
+/dist
+/dist-single
+/GTA-Sladkovicovo.html
+*.tsbuildinfo
+.vite/
+
+# pracovné dáta skriptov v tools/pipeline
+/work
+*.pkl
+__pycache__/
+venv/
+.venv/
+
+# systém, editory, lokálne nastavenia
+.DS_Store
+*.log
+.env
+.env.*
+.idea/
+.vscode/
+.claude/settings.local.json
