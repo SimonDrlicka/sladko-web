@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "build": "vite build",
     "build:single": "vite build --mode single && node tools/finish-single.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "voice:lines": "node tools/voice/voice.mjs lines",
+    "voice:cast": "node --env-file-if-exists=.env tools/voice/voice.mjs cast",
+    "voice:make": "node --env-file-if-exists=.env tools/voice/voice.mjs make"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

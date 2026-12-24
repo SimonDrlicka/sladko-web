@@ -20,6 +20,7 @@ venv/
 *.log
 .env
 .env.*
+!.env.example
 .idea/
 .vscode/
 .claude/settings.local.json

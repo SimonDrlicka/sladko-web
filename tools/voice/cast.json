@@ -1,0 +1,242 @@
+{
+  "dano": {
+    "opis": "Dano Repa, hlavná postava, 28, suchý humor",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Algenib"
+  },
+  "irma": {
+    "opis": "Babka Irma, 75, srdečná a rázna",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Despina"
+  },
+  "zoli": {
+    "opis": "Zoli, mechanik, 30, ukecaný a hlučný",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Achird"
+  },
+  "betonik": {
+    "opis": "Ing. Betónik, 55, nafúkaný zloduch, hlboký hlas",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Orus"
+  },
+  "rudo": {
+    "opis": "Rudo Pokuta, mestský policajt, 45, úradný tón",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Alnilam"
+  },
+  "lujza": {
+    "opis": "Lujza Kockatá, novinárka, 35, rýchla a ironická",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Callirrhoe"
+  },
+  "titulko": {
+    "opis": "Docent Titulko, 50, úlisný, vyšší hlas",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Algieba"
+  },
+  "cmelo": {
+    "opis": "Kapitán Čmelo, pilot, 65, chrapľavý",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Charon"
+  },
+  "gugl": {
+    "opis": "Strýko Gúgl, 50, unavený dobrák",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Enceladus"
+  },
+  "fero": {
+    "opis": "Fero Šróbik, prednosta stanice, 60, pokojný",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Iapetus"
+  },
+  "pista": {
+    "opis": "Pišta báči, 70, hlboký a pomalý",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Fenrir"
+  },
+  "plavec": {
+    "opis": "Plavec Ďuro, 25",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Sadaltager"
+  },
+  "risko": {
+    "opis": "Riško Turbo, pretekár z Galanty, 22, drzý",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Umbriel"
+  },
+  "vaha": {
+    "opis": "Vážnik vo výkupe repy, 60",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Rasalgethi"
+  },
+  "gauner": {
+    "opis": "Betónikovi ľudia, drsní",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Sadachbia"
+  },
+  "zak0": {
+    "opis": "Hasič Laco, 40",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "radiorepa"
+  },
+  "zak1": {
+    "opis": "Školník Vendel, 65",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Schedar"
+  },
+  "repa": {
+    "opis": "Hlásateľ dopravného servisu",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "hlas": "",
+    "ako": "radiorepa",
+    "voice_id": ""
+  },
+  "radiorepa": {
+    "opis": "Moderátor Rádia Repa",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Puck"
+  },
+  "cukorfm": {
+    "opis": "Moderátorka Cukor FM",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Erinome"
+  },
+  "dudvahcil": {
+    "opis": "Moderátor Dudváh Čil, tichý",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl"
+  },
+  "traktorrock": {
+    "opis": "Moderátor Traktor Rock, kričí",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner"
+  },
+  "cardasmix": {
+    "opis": "Moderátor Čardáš Mix",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "pista"
+  },
+  "muz": {
+    "opis": "Obyvateľ 1, mladší",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec"
+  },
+  "muz2": {
+    "opis": "Obyvateľ 2, stredný vek",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "risko"
+  },
+  "muz3": {
+    "opis": "Obyvateľ 3, starší",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "vaha"
+  },
+  "zena": {
+    "opis": "Obyvateľka 1, stredný vek",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Achernar"
+  },
+  "zena2": {
+    "opis": "Obyvateľka 2, mladšia",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Aoede"
+  },
+  "zena3": {
+    "opis": "Obyvateľka 3, staršia",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Autonoe"
+  },
+  "policajt": {
+    "opis": "Mestský policajt",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "rudo"
+  }
+}

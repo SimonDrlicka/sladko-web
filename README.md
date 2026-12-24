@@ -50,6 +50,10 @@ Postup sa ukladá v prehliadači sám.
 
 **Vymyslené:** všetky postavy, firmy, politika mesta a celý príbeh vrátane denníka a listiny starého Kuffnera. Názvy obchodov, pumpy a školy sú zmenené naschvál, areál kúpaliska vo Vincovom lese je upravený pre misiu. Chaty, cesty a chodníky kempu vedľa neho sedia s leteckou snímkou, no jeho ihriská, stoly, lampy a nápis Bufet sú domyslené. Cintoríny sú bez mien a nič sa na nich nehrá. Podobnosť s kýmkoľvek je náhodná.
 
+## Hlasy
+
+Postavy hovoria systémovým hlasom, kým sa nevyrobia nahrávky cez Google alebo ElevenLabs. Postup je v `tools/voice/README.md`.
+
 ## Zdroje
 
 - Mapa: © prispievatelia OpenStreetMap, licencia ODbL, https://www.openstreetmap.org/copyright
