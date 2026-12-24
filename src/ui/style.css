@@ -52,3 +52,5 @@ body.tch #ui:has(#bars2:not(.hide)) :is(#touch .j,#touch .b){display:none}body.t
 .cred div{position:absolute;left:0;right:0;top:100%;transition:transform 38s linear}.cred.go div{transform:translateY(calc(-100% - 100vh))}
 .cred p{margin:0 0 2.1em;text-align:right;line-height:1.25}.cred b{display:block;font:400 1.9em/1.1 var(--t);color:var(--cukor);letter-spacing:.01em}.cred span{font-size:1.18em;color:var(--zlta);font-weight:600}
 #bars2:not(.hide)~#help{display:none}
+
+#nosb{display:flex;align-items:center;justify-content:flex-end;gap:.5em;margin-top:5px}#nosb.hide{display:none}#nosb em{font:700 .72em/1 var(--b,inherit);font-style:normal;letter-spacing:.06em;color:#8cc4ff}#nosb div{height:5px;width:9em;background:#0008;border-radius:3px;overflow:hidden}#nosb i{display:block;height:100%;background:#4f9dff;transform-origin:left}#nosb.on em{color:#fff}#nosb.on i{background:#c4e2ff;box-shadow:0 0 8px #4f9dff}body.tch #nosb{justify-content:flex-start}
