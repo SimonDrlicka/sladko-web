@@ -12,8 +12,12 @@ export function surfMap(cx: number, cz: number) {
 }
 export function surfAt(x: number, z: number) { const cx = cof(x), cz = cof(z), m = surfMap(cx, cz); return m[Math.min(N - 1, Math.floor((z - cz * CH) * 2)) * N + Math.min(N - 1, Math.floor((x - cx * CH) * 2))]; }
 
-/** zeleň z ortofotomapy (1 m) pre trojrozmernú trávu */
-export let greenRGB: Uint8Array; let green: Uint8Array | null = null, GW = 0, GH = 0; export const greenBox = { x0: -1800, z0: -1000, w: 3000, h: 2200 };
-export async function loadGreen() { const p = await pixels('data/ground_town.webp'); GW = 1500; GH = 1100; green = new Uint8Array(GW * GH); greenRGB = new Uint8Array(GW * GH * 3); const sx = p.width / GW, sy = p.height / GH; for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = (Math.floor((y + 0.5) * sy) * p.width + Math.floor((x + 0.5) * sx)) * 4, r = p.data[i] / 255, g = p.data[i + 1] / 255, b = p.data[i + 2] / 255, R = r * r, Q = g * g, B = b * b; greenRGB.set([p.data[i], p.data[i + 1], p.data[i + 2]], (y * GW + x) * 3); green[y * GW + x] = Math.max(0, Math.min(255, ((2 * Q - R - B) / (R + Q + B + 1e-4)) * 600)); } }
-export const greenAt = (x: number, z: number) => { if (!green) return 0; const i = Math.floor((x - greenBox.x0) / 2), j = Math.floor((z - greenBox.z0) / 2); return i < 0 || j < 0 || i >= GW || j >= GH ? 90 : green[j * GW + i]; };
-export const greenIdx = (x: number, z: number) => { const i = Math.floor((x - greenBox.x0) / 2), j = Math.floor((z - greenBox.z0) / 2); return i < 0 || j < 0 || i >= GW || j >= GH ? -1 : (j * GW + i) * 3; };
+/** zeleň z ortofotomapy (2 m) pre trojrozmernú trávu: mesto a Košúty za sebou v jednom poli */
+const GREEN = [{ f: 'town', x0: -1800, z0: -1000, w: 1500, h: 1100, o: 0 }, { f: 'kosuty', x0: 400, z0: 2600, w: 900, h: 950, o: 1500 * 1100 }]; export let greenRGB: Uint8Array; let green: Uint8Array | null = null;
+export async function loadGreen() {
+  const n = GREEN.reduce((a, b) => a + b.w * b.h, 0), G = new Uint8Array(n); greenRGB = new Uint8Array(n * 3);
+  await Promise.all(GREEN.map(async (q) => { const p = await pixels(`data/ground_${q.f}.webp`), sx = p.width / q.w, sy = p.height / q.h; for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) { const i = (Math.floor((y + 0.5) * sy) * p.width + Math.floor((x + 0.5) * sx)) * 4, k = q.o + y * q.w + x, r = p.data[i] / 255, g = p.data[i + 1] / 255, b = p.data[i + 2] / 255, R = r * r, Q = g * g, B = b * b; greenRGB.set([p.data[i], p.data[i + 1], p.data[i + 2]], k * 3); G[k] = Math.max(0, Math.min(255, ((2 * Q - R - B) / (R + Q + B + 1e-4)) * 600)); } })); green = G;
+}
+const cell = (x: number, z: number) => { for (const q of GREEN) { const i = Math.floor((x - q.x0) / 2), j = Math.floor((z - q.z0) / 2); if (i >= 0 && j >= 0 && i < q.w && j < q.h) return q.o + j * q.w + i; } return -1; };
+export const greenAt = (x: number, z: number) => { if (!green) return 0; const k = cell(x, z); return k < 0 ? 90 : green[k]; };
+export const greenIdx = (x: number, z: number) => { const k = cell(x, z); return k < 0 ? -1 : k * 3; };

@@ -6,13 +6,13 @@ export const ckey = (cx: number, cz: number) => (cx + 512) * 1024 + (cz + 512);
 export const cof = (v: number) => Math.floor(v / CH);
 
 export interface Bld { i: number; type: number; st: number; h: number; rt: number; mat: number; col: number; f: number; no: string; street: number; name: string; rd: number; ring: Float32Array; pw: number; wings: number[][]; id: number; holes: Float32Array[]; x: number; z: number; r: number; seed: number; gone?: boolean; wallH?: number; top?: number }
-export interface Edge { i: number; a: number; b: number; cls: number; name: number; w: number; flags: number; ms: number; p: Float32Array; s: Float32Array; len: number; /** miesto, kde sa dve autá neobídu */ narrow?: boolean; /** v skutočnosti neprejazdné */ blocked?: boolean }
+export interface Edge { i: number; a: number; b: number; cls: number; name: number; w: number; flags: number; ms: number; p: Float32Array; s: Float32Array; len: number; /** miesto, kde sa dve autá neobídu */ narrow?: boolean; /** v skutočnosti neprejazdné */ blocked?: boolean; /** číslo cesty III. triedy */ ref?: string }
 export interface Tree { x: number; z: number; r: number; h: number; L: number; ex: number; br: number; rg: number; sp?: number; tint?: number[]; hh?: number }
 
 export interface Poly { ring: Float32Array; holes: Float32Array[] }
 /** betón zo snímky je v ostrom slnku svetlejší než v skutočnosti */
 const dim = (c: number) => (Math.round((c >> 16) * 0.9) << 16) | (Math.round(((c >> 8) & 255) * 0.9) << 8) | Math.round((c & 255) * 0.9);
-export class ChunkData { b: Bld[] = []; surf: { m: number; ring: Float32Array; holes: Float32Array[]; y?: number; c?: number; l?: number; q?: number }[] = []; trees: Tree[] = []; fences: any[] = []; side: any[] = []; gates: any[] = []; hedges: any[] = []; kerb: any[] = []; verge: any[] = []; marks: any[] = []; cross: any[] = []; signs: any[] = []; rails: any[] = []; walls: any[] = []; gnd: Poly[] | null = null; slope: { ring: Float32Array; holes: Float32Array[]; h: Float32Array[] }[] = []; deck: Poly[] = []; wat: (Poly & { k: number })[] = []; hg: Float32Array | null = null; edges: Set<number> = new Set(); constructor(public cx: number, public cz: number) {} }
+export class ChunkData { b: Bld[] = []; surf: { m: number; ring: Float32Array; holes: Float32Array[]; y?: number; c?: number; l?: number; q?: number }[] = []; trees: Tree[] = []; fences: any[] = []; side: any[] = []; gates: any[] = []; hedges: any[] = []; kerb: any[] = []; verge: any[] = []; marks: any[] = []; cross: any[] = []; signs: any[] = []; rails: any[] = []; walls: any[] = []; gnd: Poly[] | null = null; slope: { ring: Float32Array; holes: Float32Array[]; h: Float32Array[] }[] = []; deck: (Poly & { y?: number })[] = []; wat: (Poly & { k: number })[] = []; hg: Float32Array | null = null; edges: Set<number> = new Set(); constructor(public cx: number, public cz: number) {} }
 
 export class Town {
   names: string[]; nodes: Float32Array; edges: Edge[] = []; adj: { e: number; dir: 1 | -1; to: number }[][] = [];
@@ -31,6 +31,7 @@ export class Town {
         const n = Math.ceil((s[k + 1] - s[k]) / 25) + 1; for (let q = 0; q <= n; q++) { const x = p[k * 2] + ((p[k * 2 + 2] - p[k * 2]) * q) / n, z = p[k * 2 + 1] + ((p[k * 2 + 3] - p[k * 2 + 1]) * q) / n; const key = ckey(Math.floor(x / 50), Math.floor(z / 50)); let l = this.eg.get(key); if (!l) this.eg.set(key, (l = [])); if (!l.includes(i)) l.push(i); this.at(x, z).edges.add(i); }
       }
     });
+    for (const [n, ...l] of (d.refs || []) as [string, ...number[]][]) for (const i of l) this.edges[i].ref = n;
     this.adj = Array.from({ length: this.nodes.length / 2 }, () => []);
     for (const e of this.edges) { this.adj[e.a].push({ e: e.i, dir: 1, to: e.b }); if (!(e.flags & 1)) this.adj[e.b].push({ e: e.i, dir: -1, to: e.a }); }
     d.b.forEach((b: any, i: number) => {
@@ -79,11 +80,11 @@ export class Town {
     for (let cx = cof(-2500); cx <= cof(-1700); cx++) for (let cz = cof(950); cz <= cof(1060); cz++) { const c = this.chunk(cx, cz); c.trees = c.trees.filter((t) => !pointInRing(t.x, t.z, BELT)); }
     for (let gx = Math.ceil(-2492 / 2.5); gx * 2.5 < -1700; gx++) for (let gz = Math.ceil(953 / 2.5); gz * 2.5 < 1020; gz++) { const q = hash2(gx * 13 + 1, gz * 5), w = hash2(gx * 7, gz * 3 + 2), x = gx * 2.5 + (q - 0.5) * 1.7, z = gz * 2.5 + (w - 0.5) * 1.7, n = this.nearest(x, z, 10, (r) => r.cls < 4); if (!n || n.d < 5.3 || n.d > 8.7 || !pointInRing(x, z, BELT)) continue; this.at(x, z).trees.push({ x, z, r: 1.35 + q * 0.75, h: 2, L: 62 + w * 16, ex: 0.16, br: 1, rg: 0.8, sp: 7 }); }
     for (let gx = Math.ceil(-2492 / 4.4); gx * 4.4 < -1700; gx++) for (let gz = Math.ceil(953 / 4.4); gz * 4.4 < 1060; gz++) { const q = hash2(gx * 3 + 1, gz * 7), w = hash2(gx * 5, gz * 11 + 2), x = gx * 4.4 + (q - 0.5) * 3, z = gz * 4.4 + (w - 0.5) * 3; if (!pointInRing(x, z, BELT)) continue; const n = this.nearest(x, z, 26, (r) => r.cls < 4), d = n ? n.d : 26; if (d < 5.9 || (d > 19 && hash2(gx, gz) > 0.36)) continue; this.at(x, z).trees.push({ x, z, r: 1.9 + q * 1.2, h: d < 8.5 ? 4 + w * 2.6 : 6.2 + w * 3.8, L: 60 + hash2(gx + 9, gz) * 22, ex: 0.16, br: 1.05, rg: 0.5 }); }
-    const KNOWN = [[-1750, -1150, -300, -100], [-300, -1150, 1150, -100], [-1750, -100, -300, 950], [-300, -100, 1150, 950], [1900, 50, 2750, 950], [-750, 1700, 800, 2600], [-3850, 750, -2950, 1750]], G = 9, occ = new Set<number>(), key = (x: number, z: number) => Math.floor(x / 7) * 4096 + Math.floor(z / 7);
+    const KNOWN = [[-1750, -1150, -300, -100], [-300, -1150, 1150, -100], [-1750, -100, -300, 950], [-300, -100, 1150, 950], [1900, 50, 2750, 950], [-750, 1700, 800, 2600], [-3850, 750, -2950, 1750], [300, -4500, 2250, -2600]], G = 9, occ = new Set<number>(), key = (x: number, z: number) => Math.floor(x / 7) * 4096 + Math.floor(z / 7);
     for (const c of this.chunks.values()) for (const t of c.trees) occ.add(key(t.x, t.z));
     for (const l of this.lu) if (l.kind === 'forest') {
       const R = l.ring as Float32Array, n = R.length / 2; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { x0 = Math.min(x0, R[i * 2]); x1 = Math.max(x1, R[i * 2]); z0 = Math.min(z0, R[i * 2 + 1]); z1 = Math.max(z1, R[i * 2 + 1]); }
-      for (let gx = Math.ceil(Math.max(x0, -3990) / G); gx * G < Math.min(x1, 3390); gx++) for (let gz = Math.ceil(Math.max(z0, -2790) / G); gz * G < Math.min(z1, 2790); gz++) {
+      for (let gx = Math.ceil(Math.max(x0, -3990) / G); gx * G < Math.min(x1, 3390); gx++) for (let gz = Math.ceil(Math.max(z0, -2790) / G); gz * G < Math.min(z1, 5190); gz++) {
         const q = hash2(gx * 3 + 1, gz * 7), w = hash2(gx * 5, gz * 11 + 2), x = gx * G + (q - 0.5) * 6.4, z = gz * G + (w - 0.5) * 6.4; if (KNOWN.some((k) => x > k[0] && x < k[2] && -z > k[1] && -z < k[3])) continue;
         let inn = false, e = 1e9; for (let i = 0, j = n - 1; i < n; j = i++) { const ax = R[j * 2], az = R[j * 2 + 1], bx = R[i * 2], bz = R[i * 2 + 1]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inn = !inn; e = Math.min(e, segDist(x, z, ax, az, bx, bz).d); }
         if (!inn || (e > 40 && hash2(gx, gz) > 0.3)) continue; const k = key(x, z); if (occ.has(k) || occ.has(k + 1) || occ.has(k - 1) || occ.has(k + 4096) || occ.has(k - 4096)) continue;
@@ -138,10 +139,10 @@ export class Town {
   private inc: Edge[][] | null = null;
   /** vyvýšené stavby, po ktorých sa chodí (kúpalisko); f vráti −99 mimo stavby */
   tops: { x: number; z: number; r: number; f: (x: number, z: number) => number }[] = [];
-  /** výška terénu (brehy, hrádze); všade inde 0 */
+  /** výška terénu (brehy, hrádze, mosty); všade inde 0 */
   height(x: number, z: number) {
     for (const t of this.tops) if (Math.abs(x - t.x) < t.r && Math.abs(z - t.z) < t.r) { const h = t.f(x, z); if (h > -9) return h; }
-    const c = this.chunks.get(ckey(cof(x), cof(z))); if (!c || !c.gnd) return 0; const N = 101;
+    const c = this.chunks.get(ckey(cof(x), cof(z))); if (!c || !c.gnd) return 0; /* po moste sa chodí po mostovke, nie po dne */ for (const d of c.deck) { const q = d.ring; let k = false; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if (q[i + 1] > z !== q[j + 1] > z && x < ((q[j] - q[i]) * (z - q[i + 1])) / (q[j + 1] - q[i + 1]) + q[i]) k = !k; if (k) return d.y || 0; } const N = 101;
     if (!c.hg) { c.hg = new Float32Array(N * N); const ox = c.cx * CH, oz = c.cz * CH; const fill = (ring: Float32Array, holes: Float32Array[], hf: (i: number) => number) => { const all: number[] = []; const hs: number[] = []; let k = 0; for (const r of [ring, ...holes]) for (let i = 0; i < r.length; i += 2) { all.push(r[i] - ox, r[i + 1] - oz); hs.push(hf(k++)); } const tr = triangulate(ring, holes); for (let t = 0; t < tr.length; t += 3) { const [a, b, d] = [tr[t], tr[t + 1], tr[t + 2]], ax = all[a * 2], az = all[a * 2 + 1], bx = all[b * 2], bz = all[b * 2 + 1], dx = all[d * 2], dz = all[d * 2 + 1], ar = (bx - ax) * (dz - az) - (bz - az) * (dx - ax); if (Math.abs(ar) < 1e-6) continue; const x0 = Math.max(0, Math.floor(Math.min(ax, bx, dx) / 2)), x1 = Math.min(N - 1, Math.ceil(Math.max(ax, bx, dx) / 2)), z0 = Math.max(0, Math.floor(Math.min(az, bz, dz) / 2)), z1 = Math.min(N - 1, Math.ceil(Math.max(az, bz, dz) / 2)); for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) { const px = i * 2, pz = j * 2, u = ((bx - px) * (dz - pz) - (bz - pz) * (dx - px)) / ar, v = ((dx - px) * (az - pz) - (dz - pz) * (ax - px)) / ar, w = 1 - u - v; if (u >= -0.01 && v >= -0.01 && w >= -0.01) c.hg![j * N + i] = u * hs[a] + v * hs[b] + w * hs[d]; } } };
       for (const s of c.slope) { const f = Float32Array.from(s.h.flatMap((h) => [...h])); fill(s.ring, s.holes, (i) => f[i]); } for (const w of c.wat) fill(w.ring, w.holes, () => (w.k ? -0.8 : -1.7)); }
     const u = (x - c.cx * CH) / 2, v = (z - c.cz * CH) / 2, i = Math.min(N - 2, Math.floor(u)), j = Math.min(N - 2, Math.floor(v)), a = u - i, b = v - j, H = c.hg; return (H[j * N + i] * (1 - a) + H[j * N + i + 1] * a) * (1 - b) + (H[(j + 1) * N + i] * (1 - a) + H[(j + 1) * N + i + 1] * a) * b;
@@ -175,10 +176,16 @@ export class Town {
     }
     if (end < 0) return foot || loose ? null : this.route(x0, z0, x1, z1, false, true); /* cieľ na jednosmernom výjazde: radšej kúsok v protismere než žiadna trasa */ const path = [{ e: tgt.i, dir: edir }]; let n = end; while (from.has(n)) { const f = from.get(n)!; path.unshift({ e: f.e, dir: f.dir }); n = f.n; } path.unshift({ e: A.e.i, dir: first.get(n) ?? 1 }); return { path, s0: A.s, s1: B.s, A, B };
   }
+  /** dĺžka cesty autom v metroch; bez trasy odhad zo vzdušnej čiary */
+  roadLen(x0: number, z0: number, x1: number, z1: number) { const r = this.route(x0, z0, x1, z1); if (!r) return Math.hypot(x1 - x0, z1 - z0) * 1.4; const p = [x0, z0, ...this.routePts(r), x1, z1]; let l = 0; for (let i = 2; i < p.length; i += 2) l += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return l; }
   /** polyline trasy ako body */
   routePts(r: NonNullable<ReturnType<Town['route']>>) {
     const o: number[] = []; r.path.forEach((q, i) => { const e = this.edges[q.e], n = e.s.length, a = i === 0 ? r.s0 : q.dir > 0 ? 0 : e.len, b = i === r.path.length - 1 ? r.s1 : q.dir > 0 ? e.len : 0; const P = this.point(e, a); o.push(P.x, P.z); if (q.dir > 0) { for (let k = 0; k < n; k++) if (e.s[k] > a && e.s[k] < b) o.push(e.p[k * 2], e.p[k * 2 + 1]); } else for (let k = n - 1; k >= 0; k--) if (e.s[k] < a && e.s[k] > b) o.push(e.p[k * 2], e.p[k * 2 + 1]); if (i === r.path.length - 1) { const Q = this.point(e, b); o.push(Q.x, Q.z); } }); return o;
   }
+  /** obec alebo miesto podľa polohy */
+  place(x: number, z: number) { return z > 4980 && x > 150 && x < 1500 ? 'Čierny Brod' : z > 4380 && x < -3100 ? 'Veľké Úľany' : z > 2620 ? (x > 250 && x < 2350 && z < 4560 ? 'Košúty' : 'Polia pri Košútoch') : x > 1700 ? (z < 1100 ? 'Vincov les' : 'Polia pri Košútoch') : z < -1650 ? 'Malá Mača' : x < -2900 ? 'Nový Dvor' : Math.hypot(x + 589, z - 1529) < 420 ? 'Letisko' : 'Sládkovičovo'; }
+  /** názov ulice; kde nie je, číslo cesty (Košúty názvy ulíc nemajú, len súpisné čísla) */
+  where(x: number, z: number) { const A = this.address(x, z), q = A.street ? null : this.nearest(x, z, 45, (e) => e.cls < 4); return { no: A.no, street: A.street || (q?.e.ref ? 'Cesta ' + q.e.ref : q && q.e.cls < 3 && this.place(x, z) === 'Košúty' ? 'Ulica bez mena' : '') }; }
   address(x: number, z: number) { const n = this.nearest(x, z, 70, (e) => e.name > 0) || this.nearest(x, z, 200, (e) => e.name > 0); let best: Bld | null = null, bd = 45; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of this.chunks.get(ckey(cof(x) + i, cof(z) + j))?.b || []) if (b.no) { const d = Math.hypot(b.x - x, b.z - z) - b.r * 0.7; if (d < bd && (!n || !b.street || this.names[b.street] === this.names[n.e.name])) { bd = d; best = b; } } return { street: n ? this.names[n.e.name] : best?.street ? this.names[best.street] : '', no: best?.no || '' }; }
 }
 export const town = new Town();

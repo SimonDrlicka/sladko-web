@@ -58,8 +58,8 @@ export class Phys {
   /** odstráni jeden statický prvok (zlomený strom) */
   drop(h: number) { const c = this.w.getCollider(h); this.own.delete(h); if (c) this.w.removeCollider(c, false); }
   rebuild(x: number, z: number) { const k = ckey(cof(x), cof(z)), s = this.st.get(k); if (s) { for (const h of s.h) this.own.delete(h); this.w.removeRigidBody(s.b); this.st.delete(k); this.build(cof(x), cof(z)); } }
-  cast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, groups = ig(0xffff, GR.ST | GR.LOW | GR.VEH), ex?: RAPIER.RigidBody): Hit | null {
-    const r = this.ray; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz; const h = this.w.castRayAndGetNormal(r, max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups, undefined, ex); if (!h) return null; const t = h.timeOfImpact; return { x: ox + dx * t, y: oy + dy * t, z: oz + dz * t, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z, t, own: this.own.get(h.collider.handle), c: h.collider };
+  cast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, groups = ig(0xffff, GR.ST | GR.LOW | GR.VEH), ex?: RAPIER.RigidBody, /** druhé vynechané teleso, napríklad príves */ ex2?: RAPIER.RigidBody): Hit | null {
+    const r = this.ray; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz; const h = this.w.castRayAndGetNormal(r, max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups, undefined, ex, ex2 ? (c) => c.parent()?.handle !== ex2.handle : undefined); if (!h) return null; const t = h.timeOfImpact; return { x: ox + dx * t, y: oy + dy * t, z: oz + dz * t, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z, t, own: this.own.get(h.collider.handle), c: h.collider };
   }
   onSense: ((a: Own, b: Own | undefined, c1: number, c2: number) => void)[] = [];
   step(dt: number) {

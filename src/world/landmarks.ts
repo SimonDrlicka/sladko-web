@@ -12,6 +12,7 @@ import { hall, market, marketStyles } from './market';
 import { mlynStyles, oldMill, silo } from './mlyn';
 import { balkony, limetka, macaBrana, mlynska, ocPark, potraviny, streetStyles, trafo, veza } from './streets';
 import { kemp, kempStyles } from './kemp';
+import { kbridge, kosutyMarks, kosutyStyles } from './kosuty';
 import { bazaar, coldStore, gate, granaryWing, millFence, ruin, storageYard, tanks, terminalYard, floods, worksStyles } from './works';
 
 /** budova na súradniciach (x, sever) */
@@ -94,7 +95,7 @@ export function applyStyles() {
   zatisie(); S(336.5, 2027.3, { st: 1, H: 3.3, wall: 0x8a6547, wl: L.planksH, rt: 2, roofC: 0xa0553f, roofL: L.tile, pitch: 24, sets: ['ws', 'strip'], y0: 1.3, gap: 2.6, trimOn: false, soc: 0x9a958c, socH: 0.3, dirt: 0.1 }, undefined, 4);
   S(-288.3, 403.5, { st: 1, H: 4.6, wall: 0xf1efe8, wl: L.plasterA, rt: 0, sets: ['ws', 'strip'], y0: 2, gap: 4.2, par: 0.5, trimOn: false, soc: 0x8f8a80, socH: 0.4, dirt: 0.1 }); // dom smútku
   for (const [x, y, s] of [[-186, 32, 'kup'], [-1051, -320, 'kup'], [-403, -598, 'kup'], [-55, 2197, 'kup'], [-209, 1, 'sporka'], [140, 202, 'bub'], [-156, 99, 'posta'], [-116, 10, 'lekaren'], [51, 142, 'pizza'], [99, 178, 'kaviaren'], [-282, -116, 'kadernictvo'], [-338, 708, 'kasino'], [-439, 86, 'farby'], [634, 509, 'bazar'], [4, 148, 'hasici'], [-194, 2161, 'skolka'], [-480, -201, 'zelez'], [-32, 150, 'pub1'], [-378, -135, 'pub2'], [-1081, -315, 'pub3']] as [number, number, string][]) G(x, y, s);
-  worksStyles(); mlynStyles(); streetStyles(); kempStyles();
+  worksStyles(); mlynStyles(); streetStyles(); kempStyles(); kosutyStyles();
 }
 
 export class K { // pomocník pre jednu dominantu
@@ -111,9 +112,9 @@ export const SPOT: Record<string, [number, number]> = {}; // dôležité miesta 
 export const poiLights: { x: number; y: number; z: number; c: number; r: number }[] = [];
 
 export function buildLandmarks(add: (O: Out, x: number, z: number) => void) {
-  const at = (x: number, y: number, f: (k: K) => void) => { const O = new Out(); f(new K(O, x, -y)); add(O, x, -y); }; at(453, 456, dudvah); for (const e of town.edges) if (e.flags & 8 && e.cls < 3 && Math.hypot(e.p[0] - 453, e.p[1] + 456) > 60) at(e.p[0], -e.p[1], (k) => parapet(k, e));
+  const at = (x: number, y: number, f: (k: K) => void) => { const O = new Out(); f(new K(O, x, -y)); add(O, x, -y); }; at(453, 456, dudvah); for (const e of town.edges) if (e.flags & 8 && e.cls < 3 && Math.hypot(e.p[0] - 453, e.p[1] + 456) > 60 && !kbridge(e.p[0], e.p[1])) at(e.p[0], -e.p[1], (k) => parapet(k, e));
   at(228, 262, (k) => church(k)); at(300, 345, castle); at(-146, -587, silo); at(609, 1925, macaChurch); at(402, 227, mausoleum); at(-69, 109, memorial); at(110, 215, square); at(-234, -1, tevel); at(-343, -53, evang); at(-391, 97, washBoxes); at(585, 60, sugar); at(505, -10, stack); at(-85, -555, oldMill); at(-416, -602, mlynska); at(62, -31, potraviny); at(750, 495, limetka); at(-1252, -73, balkony); at(-323, -92, trafo); at(-935, -550, ocPark); at(5, 143, veza); at(592, 1917, macaBrana); at(300, -70, terminalYard); at(270, -210, floods); at(2450, 205, kemp); at(500, -160, storageYard); at(372, -15, ruin); at(392, 98, gate); at(612, 515, bazaar); at(-72, -506, millFence); at(355, -360, coldStore); at(450, -255, tanks); at(-562, 230, granaryWing); at(150, -265, terminal); at(-600, -1500, airfield); at(-940, -510, oc); at(-958, -590, hall); at(-137, 126, market); fuel(at); at(544, 545, (k) => totem(k, 549, 552, 'orlik')); at(391, 484, townhall); at(-919, -812, station); at(2160, 450, vincov); at(1088, -564, megabox);
-  for (const [x, y, h] of [[-419, 683, 42], [-1182, -895, 48], [-1241, -862, 36]]) at(x, y, (k) => mast(k, x, y, h)); boards(add);
+  for (const [x, y, h] of [[-419, 683, 42], [-1182, -895, 48], [-1241, -862, 36]]) at(x, y, (k) => mast(k, x, y, h)); kosutyMarks(at); boards(add);
 }
 /** zábradlia: [x, z, ux, uz, polovica dĺžky, polovica výšky, polovica hrúbky, 1 = nízka prekážka] */
 export const rails: number[][] = []; export const noReed: number[][] = [];

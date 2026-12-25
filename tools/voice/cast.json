@@ -119,6 +119,62 @@
     "hlas": "",
     "google": "sk-SK-Chirp3-HD-Sadachbia"
   },
+  "etela": {
+    "opis": "Etela Známková, poštárka, 55, presná a suchá",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Kore"
+  },
+  "bozka": {
+    "opis": "Božka Penová, krčmárka, 60, hlboký srdečný hlas",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Gacrux"
+  },
+  "dodo": {
+    "opis": "Dodo Hadica, veliteľ hasičov, 45, stále kričí",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Zubenelgenubi"
+  },
+  "grof": {
+    "opis": "Gróf Kosoud, 50, nadutý, prehnane vznešený",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Schedar"
+  },
+  "zavora": {
+    "opis": "Jaro Závora, bývalý gróf, skrotol",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "grof"
+  },
+  "mytnik": {
+    "opis": "Mýtnik, grófov človek",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner"
+  },
+  "straznik": {
+    "opis": "Strážnik zámku, druhý grófov človek",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "vaha"
+  },
   "zak0": {
     "opis": "Hasič Laco, 40",
     "pohlavie": "male",

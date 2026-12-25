@@ -10,9 +10,12 @@ const cache = new Map<string, Promise<AudioBuffer | null>>();
 /** kto z ľudí na ulici hovorí */
 function whoIs(h: any): string {
   if (!h) return ''; if (h === g.player.h) return 'dano'; if (h.tag && g.peds.npcs.get(h.tag)?.h === h && cast.has(speaker(h.tag))) return h.tag;
-  if (h.ai?.cop) return 'policajt'; if (h.ai?.foe) return 'gauner'; const L = STREET[h.female ? 'zena' : 'muz'], w = L[Math.abs(Math.trunc(h.id || 0)) % 3]; return cast.has(w) ? w : L[0];
+  if (h.ai?.cop) return 'policajt'; if (h.ai?.foe) return 'gauner'; return chodec(h);
 }
-export function clip(s: string, h: any, who = ''): { k: string; t: number } | null { const k = vkey(who || whoIs(h) || 'muz', s), t = LEN[k]; return t && urls[`../assets/voice/${k}.mp3`] ? { k, t } : null; }
+function chodec(h: any) { const L = STREET[h.female ? 'zena' : 'muz'], w = L[Math.abs(Math.trunc(h.id || 0)) % 3]; return cast.has(w) ? w : L[0]; }
+const hotova = (k: string) => { const t = LEN[k]; return t && urls[`../assets/voice/${k}.mp3`] ? { k, t } : null; };
+/** nahrávka vety; keď postava nemá vlastnú (bežné výkriky z ulice), požičia si hlas chodca */
+export function clip(s: string, h: any, who = ''): { k: string; t: number } | null { return hotova(vkey(who || whoIs(h) || 'muz', s)) || (h && !who && h !== g.player.h ? hotova(vkey(chodec(h), s)) : null); }
 
 async function load(c: AudioContext, k: string) {
   try {

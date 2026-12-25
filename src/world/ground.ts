@@ -6,13 +6,14 @@ import { Region, decalMaterial, groundMaterial, patched, roadMaterial, uberMater
 import { DEC, decalAtlas } from './decals';
 import { hash2, rng } from '../core/util';
 import type { Gfx } from '../gfx/renderer';
+import { EDGE } from '../game/edge';
 
 export const SURF: { l: number; c: number; y: number; r: number; k: number }[] = [
   { l: L.asphalt, c: 0x817f7a, y: 0.022, r: 112, k: 180 }, { l: L.asphalt, c: 0x817f7a, y: 0.022, r: 112, k: 180 }, { l: L.concreteRoad, c: 0x97938a, y: 0.022, r: 118, k: 190 }, { l: L.asphalt, c: 0x85827d, y: 0.016, r: 115, k: 200 },
   { l: L.pavers, c: 0x97938b, y: 0.06, r: 120, k: 90 }, { l: L.dirt, c: 0x8b7f6a, y: 0.007, r: 128, k: 230 }, { l: L.concreteRoad, c: 0x918c83, y: 0.012, r: 120, k: 160 }, { l: L.pavers, c: 0x9f9890, y: 0.06, r: 118, k: 60 }, { l: L.ballast, c: 0x7d746a, y: 0.05, r: 128, k: 120 },
 ];
-const REG: Record<string, [number, number, number, number]> = { town: [-1800, -1000, 3000, 2200], vincov: [1800, -1000, 1000, 1000], maca: [-800, -2600, 1600, 1000], dvor: [-4000, -1800, 1000, 1000], world: [-4000, -2800, 7400, 5600] };
-const regOf = (x: number, z: number) => { for (const k of ['town', 'vincov', 'maca', 'dvor']) { const r = REG[k]; if (x >= r[0] && z >= r[1] && x < r[0] + r[2] && z < r[1] + r[3]) return k; } return 'world'; };
+const REG: Record<string, [number, number, number, number]> = { town: [-1800, -1000, 3000, 2200], vincov: [1800, -1000, 1000, 1000], maca: [-800, -2600, 1600, 1000], dvor: [-4000, -1800, 1000, 1000], kosuty: [400, 2600, 1800, 1900], world: [-4000, -2800, 7400, 5600], juh: [-4000, 2600, 7400, 2600] };
+const regOf = (x: number, z: number) => { for (const k of ['town', 'vincov', 'maca', 'dvor', 'kosuty']) { const r = REG[k]; if (x >= r[0] && z >= r[1] && x < r[0] + r[2] && z < r[1] + r[3]) return k; } return z >= 2800 ? 'juh' : 'world'; };
 export interface TriData { v: Float32Array; i: Uint32Array }
 
 export class Ground {
@@ -21,11 +22,11 @@ export class Ground {
   /** celý terén naraz (málo vrcholov), zlúčený po 400 m blokoch */
   *build(scene: THREE.Scene, gfx: Gfx) {
     const S = new Map<string, { b: GeoBuf; m: THREE.Material; ox: number; oz: number; sh: boolean; ord: number }>(); const at = decalAtlas(); this.decal = decalMaterial(at, 0); const mark = decalMaterial(at, 1); this.waterMat = waterMaterial();
-    const buf = (kind: string, reg: string, x: number, z: number, B = 400) => { const bx = Math.floor(x / B), bz = Math.floor(z / B), k = `${kind}|${reg}|${bx}|${bz}`; let o = S.get(k); if (!o) { const R = this.regions, mk = kind + reg; const m = kind === 'g' ? (this.mats[mk] ??= groundMaterial(R.world, reg === 'world' ? undefined : R[reg])) : kind === 'r' ? (this.mats[mk] ??= roadMaterial(R.world, reg === 'world' ? undefined : R[reg])) : kind === 'd' ? this.decal : kind === 'm' ? mark : kind === 'w' ? this.waterMat : this.uber; S.set(k, (o = { b: new GeoBuf(512), m, ox: bx * B, oz: bz * B, sh: true, ord: kind === 'd' ? 2 : kind === 'm' ? 3 : 0 })); } return o; };
+    const buf = (kind: string, reg: string, x: number, z: number, B = 400) => { const bx = Math.floor(x / B), bz = Math.floor(z / B), k = `${kind}|${reg}|${bx}|${bz}`; let o = S.get(k); if (!o) { const R = this.regions, mk = kind + reg, far = reg === 'kosuty' || reg === 'juh' ? R.juh : R.world, det = reg === 'world' || reg === 'juh' ? undefined : R[reg]; const m = kind === 'g' ? (this.mats[mk] ??= groundMaterial(far, det)) : kind === 'r' ? (this.mats[mk] ??= roadMaterial(far, det)) : kind === 'd' ? this.decal : kind === 'm' ? mark : kind === 'w' ? this.waterMat : this.uber; S.set(k, (o = { b: new GeoBuf(512), m, ox: bx * B, oz: bz * B, sh: true, ord: kind === 'd' ? 2 : kind === 'm' ? 3 : 0 })); } return o; };
     const rel = (r: Float32Array, ox: number, oz: number) => { const o = new Float32Array(r.length); for (let i = 0; i < r.length; i += 2) { o[i] = r[i] - ox; o[i + 1] = r[i + 1] - oz; } return o; };
     // základ: všetky bloky mapy
-    for (let cx = -20; cx < 17; cx++) for (let cz = -14; cz < 14; cz++) {
-      const x = cx * CH, z = cz * CH, c = town.chunk(cx, cz), rg = regOf(x + 1, z + 1), G = buf('g', rg, x, z, rg === 'world' ? 800 : 400);
+    for (let cx = -20; cx < 17; cx++) for (let cz = -14; cz < 26; cz++) {
+      const x = cx * CH, z = cz * CH, c = town.chunk(cx, cz), rg = regOf(x + 1, z + 1), G = buf('g', rg, x, z, rg === 'world' || rg === 'juh' ? 800 : 400);
       if (c.gnd) for (const p of c.gnd) G.b.poly(rel(p.ring, G.ox, G.oz), 0, p.holes.map((h) => rel(h, G.ox, G.oz))); else G.b.poly([x - G.ox, z - G.oz, x + CH - G.ox, z - G.oz, x + CH - G.ox, z + CH - G.oz, x - G.ox, z + CH - G.oz], 0);
       for (const s of c.slope) this.slope(G.b, s, G.ox, G.oz);
       for (const w of c.wat) { const W = buf('w', '', x, z); W.b.poly(rel(w.ring, W.ox, W.oz), w.k ? -0.55 : -1.05, w.holes.map((h) => rel(h, W.ox, W.oz))); }
@@ -36,8 +37,9 @@ export class Ground {
       for (const d of c.deck) { const U = buf('u', '', x, z); U.b.mat(L.concreteOld, 0x9a958c); const ring = rel(d.ring, U.ox, U.oz); U.b.poly(ring, -0.45, d.holes.map((h) => rel(h, U.ox, U.oz)), false); for (let i = 0; i < ring.length; i += 2) { const j = (i + 2) % ring.length; U.b.wall(ring[i], ring[i + 1], ring[j], ring[j + 1], -0.45, 0.02); } }
       for (const k of c.kerb) this.kerb(buf('u', '', x, z), k); for (const k of c.verge) this.verge(buf('d', '', x, z), k);
       for (const m of c.marks) this.marks(buf('m', '', x, z), m); for (const q of c.cross) if (q.zebra) this.zebra(buf('m', '', x, z), q);
-      if (cz === 13 && cx % 4 === 0) yield;
+      if (cz === 25 && cx % 3 === 0) yield;
     }
+    { /* za okrajom mapy pokračujú polia: krajné body textúry sa roztiahnu do diaľky */ const M = 2600, { x0, z0, x1, z1 } = EDGE, o = 0.6, far = (a: number, b: number, c: number, d: number) => { const G = buf('g', b >= 2800 - o ? 'juh' : 'world', a, b, 800); G.b.poly([a - G.ox, b - G.oz, c - G.ox, b - G.oz, c - G.ox, d - G.oz, a - G.ox, d - G.oz], -0.03); }; far(x0 - M, z0 - M, x1 + M, z0 + o); far(x0 - M, z1 - o, x1 + M, z1 + M); for (const [a, c] of [[x0 - M, x0 + o], [x1 - o, x1 + M]]) { far(a, z0, c, 2800); far(a, 2800, c, z1); } }
     this.scatter(buf); yield;
     for (const o of S.values()) { const g = o.b.geometry(); if (!g) continue; const m = new THREE.Mesh(g, o.m); m.position.set(o.ox, 0, o.oz); m.receiveShadow = true; m.renderOrder = o.ord; m.matrixAutoUpdate = false; m.updateMatrix(); this.group.add(m); }
     scene.add(this.group);

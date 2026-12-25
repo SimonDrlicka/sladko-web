@@ -22,6 +22,17 @@ export const GOSSIP = [
   'Na železničnej stanici je vraj automat na kávu, ktorý vracia viac, ako dáš. Ale nikomu nehovor.',
   'V tej dlhej budove za stanicou vraj majú kontajner, ktorý tam stojí od roku 1867. No jasné.',
 ];
+/** reči v Košútoch */
+export const GOSSIPK = [
+  'Naša ulica nemá meno. Kto k nám trafí, toho si vážime.',
+  'Hľadáš číslo dvanásť? To je hneď za číslom tristoštyridsať. Logicky.',
+  'Božkin cap mi zjedol kabelku. Vraj mu chutila najmä vreckovka.',
+  'Keď Dodo zašepká, v kostole sa rozhojdá luster.',
+  'Do Sládkovičova chodím len na úrad a na lángoš. Na lángoš častejšie.',
+  'Po moste najradšej chodia kačky. A majú tam prednosť.',
+  'Autobus mešká tak presne, že si podľa neho nastavujem hodinky.',
+  'V jazere berú kapry. Teda berú návnadu. Kapra som ešte nevidel.',
+];
 export const PROVOKE = ['Nemáš ty náhodou doma robotu?', 'Povedz mi to ešte raz a zavolám brata. Má kombajn.', 'Tak to teda nie! Drž ma, Marika!', 'Za takéto reči sa u nás kedysi okopávala repa. Rukami.', 'Choď sa spýtať do Galanty, tam také počúvajú!', 'Ty si to pokazil už v škôlke, však?'];
 export const PAID = ['Päť eur? To mám na dva lángoše! Boh zaplať.', 'Jéj, Dano, ty si zlatý chlap.', 'A čo za to mám urobiť? …Nič? Podozrivé.', 'Dám na zbierku. Na moju.'];
 export const POOR = ['Aj ty nemáš nič? Tak sme dvaja.', 'Schovaj si drobné, chlapče.'];
