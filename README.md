@@ -86,6 +86,8 @@ Hra nie je spojená so značkou Grand Theft Auto, so spoločnosťou Google, s me
 
 ## Kde čo je v kóde
 
+Celý postup, ako vzniká mapa, je v `docs/MAPA.md`.
+
 - `src/world` mapa (Košúty v `kosuty.ts`; Galanta a Gáň v `galanta.ts`, `galmesto.ts`, `galkraj.ts` a kanály v `kanal.ts`; nadjazdy majú výšky v `src/core/nad.ts` a stavbu v `nadjazd.ts`), `src/gfx` vykresľovanie, `src/veh` vozidlá, doprava, vlaky, lietadlo
 - `src/actors` postavy a polícia, `src/missions` príbeh a vedľajšie aktivity (Košúty v `story3.ts`, `zamok.ts`, `autobal.ts` a `side3.ts`; Galanta v `gal*.ts`, prípravy lúpeže v `plan.ts` a `prep*.ts`, lúpež v `lup*.ts` a `jazda.ts`, Gáň v `gan1.ts` a `gan2.ts`), `src/ui` obrazovky
 - `src/assets` hotové dáta, `tools/pipeline` skripty, ktorými vznikli z OpenStreetMap a ortofota (púšťajú sa z pracovného priečinka `work/`). Košúty vyrobí `tools/pipeline/kosuty/vsetko.sh`, Galantu a Gáň `tools/pipeline/galanta/vsetko.sh`. Oba majú na začiatku napísané, aké dáta potrebujú
