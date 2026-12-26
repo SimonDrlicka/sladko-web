@@ -9,7 +9,7 @@ const cache = new Map<string, Promise<AudioBuffer | null>>();
 
 /** kto z ľudí na ulici hovorí */
 function whoIs(h: any): string {
-  if (!h) return ''; if (h === g.player.h) return 'dano'; if (h.tag && g.peds.npcs.get(h.tag)?.h === h && cast.has(speaker(h.tag))) return h.tag;
+  if (!h) return ''; if (h === g.player.h) return 'dano'; if (h.hlas) return h.hlas; if (h.tag && g.peds.npcs.get(h.tag)?.h === h && cast.has(speaker(h.tag))) return h.tag;
   if (h.ai?.cop) return 'policajt'; if (h.ai?.foe) return 'gauner'; return chodec(h);
 }
 function chodec(h: any) { const L = STREET[h.female ? 'zena' : 'muz'], w = L[Math.abs(Math.trunc(h.id || 0)) % 3]; return cast.has(w) ? w : L[0]; }

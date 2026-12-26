@@ -5,7 +5,7 @@ import type { Spec } from './specs';
 type V3 = [number, number, number];
 const RED = 0xb3161b, WHITE = 0xf1f0ea, STEEL = 0x9aa1a5, BLACK = 0x131415, GOLD = 0xd9a424;
 /** riadky v signTex */
-export const ROW = { hasici: 5, celo: 6, zamok: 7, pivo: 8 };
+export const ROW = { hasici: 5, celo: 6, zamok: 7, pivo: 8, fekal: 9 };
 
 /** spoločné časti kabíny nákladiaka; w = sklo, dbl = dvojkabína */
 function cab(o: CB, w: CB, s: Spec, z0: number, dbl: boolean, y1: number) {
@@ -71,6 +71,19 @@ function pivo(s: Spec): CarGeo {
   const W: V3[] = [[wx, s.rw, za], [-wx, s.rw, za], [wx, s.rw, -za], [-wx, s.rw, -za]]; return { body: o.geometry(), glass: w.geometry(), wheels: W, seat: [hW * 0.485, 1.12, zc + 0.42], half: [hW, (s.H - s.gc) / 2, (zf - zr) / 2], cy: s.gc + (s.H - s.gc) / 2 };
 }
 
+/** Fekálne auto: cisterna s klenutými dnami, výveva, hadice a slogan, ktorý hovorí za všetko. */
+function fekal(s: Spec): CarGeo {
+  const o = new CB(), w = new CB(), hW = s.W / 2, zf = s.wb / 2 + s.fo, zr = -s.wb / 2 - s.ro, zc = zf - 1.55, zb = zc - 0.1, y1 = 2.5, wx = hW - s.tw / 2, za = s.wb / 2, Y = 1.78, R = 0.86, a = zr + 0.42, b = zb - 0.62;
+  cab(o, w, s, zc, false, y1); o.mat(K.PAINT); o.box(0, y1, (zc + zf - 0.24) / 2, hW * 1.86, 0.1, zf - 0.24 - zc + 0.05); for (const e of [-1, 1]) arch(o, hW * 0.972 * e, s.rw, za, 0.58, 0x2a2c2e); frame(o, zr, zf, s.rw);
+  o.mat(K.PAINT); o.tube([0, Y, a], [0, Y, b], R, R, 28); const dno = (z0: number, d: number) => { for (const [p, q, r0, r1] of [[0, 0.1, 1, 0.9], [0.1, 0.18, 0.9, 0.66], [0.18, 0.22, 0.66, 0.3], [0.22, 0.225, 0.3, 0.02]]) o.tube([0, Y, z0 + d * p], [0, Y, z0 + d * q], R * r0, R * r1, 28); }; dno(a, -1); dno(b, 1);
+  o.mat(K.CHROME, 0xaeb4b7, 90); for (let i = 0; i <= 4; i++) { const z = a + ((b - a) * i) / 4; o.tube([0, Y, z - 0.03], [0, Y, z + 0.03], R + 0.014, R + 0.014, 28); } o.mat(K.TRIM, 0x2b2e31, 120); for (const z of [a + 0.5, (a + b) / 2, b - 0.5]) o.box(0, 0.98, z, 1.5, 0.22, 0.2);
+  /* lávka, dva prielezy, výveva a manometer */ o.mat(K.FLAT, 0x8f9498, 140); o.box(0, Y + R + 0.03, (a + b) / 2, 0.62, 0.035, b - a - 0.5); for (const z of [a + 0.75, b - 0.75]) { o.mat(K.CHROME, 0xb9bec2, 80); o.tube([0, Y + R, z], [0, Y + R + 0.15, z], 0.27, 0.27, 18); o.mat(K.FLAT, 0x3a3d40, 120); o.tube([0, Y + R + 0.14, z], [0, Y + R + 0.19, z], 0.3, 0.28, 18); } o.mat(K.FLAT, 0x3f6b4a, 110); o.box(0, 1.35, zb - 0.26, 1.7, 0.72, 0.42); o.mat(K.TRIM, 0x1b1c1e, 110); for (let i = 0; i < 5; i++) o.box(0, 1.14 + i * 0.1, zb - 0.485, 1.5, 0.03, 0.02);
+  for (const e of [-1, 1]) { /* hadice v žľaboch, nápis, blatníky */ o.mat(K.FLAT, 0x8f9498, 130); o.box((hW - 0.16) * e, 0.93, (a + b) / 2, 0.3, 0.03, b - a); o.mat(K.TRIM, 0x1c2420, 120); for (const [x, y] of [[0.09, 1.02], [0.25, 1.02], [0.17, 1.15]]) o.tube([(hW - x) * e, y, a + 0.05], [(hW - x) * e, y, b - 0.05], 0.072, 0.072, 10); o.mat(K.CHROME, 0xb9bec2, 70); for (const [x, y] of [[0.09, 1.02], [0.25, 1.02], [0.17, 1.15]]) for (const z of [a + 0.04, b - 0.04]) o.tube([(hW - x) * e, y, z - 0.05], [(hW - x) * e, y, z + 0.05], 0.088, 0.088, 10); o.mat(K.FLAT, 0xf4f1e6, 100); o.box((R + 0.01) * e, Y + 0.02, (a + b) / 2, 0.03, 0.5, 2.6); sign(o, ROW.fekal, e, R + 0.03, Y - 0.21, 0.46, (a + b) / 2 - 1.27, (a + b) / 2 + 1.27); o.mat(K.TRIM, 0x1b1c1e, 120); o.box((hW - 0.16) * e, 0.62, -za - 0.62, 0.34, 0.5, 0.03); }
+  /* zadok: hrubý ventil, zvinutá hadica, rebrík */ o.mat(K.CHROME, 0xaeb4b7, 80); o.tube([0, 1.12, a - 0.1], [0, 1.02, zr - 0.02], 0.13, 0.13, 14); o.tube([0, 1.02, zr], [0, 1.02, zr - 0.07], 0.17, 0.17, 16); o.mat(K.FLAT, 0xc8281e, 90); for (let i = 0; i < 10; i++) { const p = (i / 10) * 6.283, q = ((i + 1) / 10) * 6.283; o.tube([0.3 + Math.cos(p) * 0.12, 1.26 + Math.sin(p) * 0.12, zr + 0.04], [0.3 + Math.cos(q) * 0.12, 1.26 + Math.sin(q) * 0.12, zr + 0.04], 0.018, 0.018, 5, false); } o.mat(K.TRIM, 0x1c2420, 120); for (const r0 of [0.3, 0.42]) for (let i = 0; i < 18; i++) { const p = (i / 18) * 6.283, q = ((i + 1) / 18) * 6.283; o.tube([-0.58 + Math.cos(p) * r0, 1.62 + Math.sin(p) * r0, zr + 0.16], [-0.58 + Math.cos(q) * r0, 1.62 + Math.sin(q) * r0, zr + 0.16], 0.062, 0.062, 7, false); } o.mat(K.CHROME, 0xc7ccd0, 70); for (const x of [0.55, 0.88]) o.tube([x, 0.7, zr + 0.05], [x, Y + R * 0.72, zr + 0.2], 0.02, 0.02, 6); for (let i = 0; i < 6; i++) o.tube([0.55, 0.82 + i * 0.28, zr + 0.06 + i * 0.02], [0.88, 0.82 + i * 0.28, zr + 0.06 + i * 0.02], 0.015, 0.015, 5, false);
+  o.mat(K.FLAT, 0xf0a020, 60); o.tube([0.5, y1 + 0.05, zf - 0.75], [0.5, y1 + 0.23, zf - 0.75], 0.09, 0.075, 12); for (const x of [-1.0, 1.0]) tail(o, x, 0.84, zr); o.mat(K.TRIM, 0x1b1c1e, 110); o.box(0, 0.82, zr + 0.02, s.W * 0.96, 0.26, 0.05); plate(o, 0.72, zr - 0.012);
+  const W: V3[] = [[wx, s.rw, za], [-wx, s.rw, za], [wx, s.rw, -za], [-wx, s.rw, -za]]; return { body: o.geometry(), glass: w.geometry(), wheels: W, seat: [hW * 0.485, 1.12, zc + 0.42], half: [hW, (s.H - s.gc) / 2, (zf - zr) / 2], cy: s.gc + (s.H - s.gc) / 2 };
+}
+
 /** Zámok v rekonštrukcii: zlatý karavan s korunou na streche. */
 function karavan(s: Spec): CarGeo {
   const o = new CB(), w = new CB(), hW = s.W / 2, zf = s.wb / 2 + s.fo, zr = -s.wb / 2 - s.ro, wx = hW - s.tw / 2 - 0.02, P = (x: number, y: number, z: number): V3 => [x, y, z];
@@ -95,7 +108,13 @@ function karavan(s: Spec): CarGeo {
   for (const x of [-0.9, 0.9]) tail(o, x, 0.72, zr + 0.02); plate(o, 0.62, zr - 0.02); o.mat(K.TRIM, BLACK, 110); o.box(0, 0.6, zr + 0.03, s.W * 0.94, 0.12, 0.08);
   const za = s.wb / 2; return { body: o.geometry(), glass: w.geometry(), wheels: [[wx, s.rw, za], [-wx, s.rw, za], [wx, s.rw, -za], [-wx, s.rw, -za]], seat: [0, 0.9, 0], half: [hW, (s.H - s.gc) / 2, (zf - zr) / 2], cy: s.gc + (s.H - s.gc) / 2 };
 }
-export const kosutyGeo: Record<string, (s: Spec) => CarGeo> = { hasic, pivo, karavan };
+/** Podvozok vŕtačky Krtko 3000: rám, oje a blatníky; stroj s vrtákom sa pripína ako samostatný model. */
+function krtko(s: Spec): CarGeo {
+  const o = new CB(), hW = s.W / 2, zf = s.wb / 2 + s.fo, zr = -s.wb / 2 - s.ro, wx = hW - s.tw / 2, za = s.wb / 2; o.mat(K.TRIM, 0x25282b, 120); for (const x of [-0.4, 0.4]) o.box(x, 0.62, (zr + zf) / 2 + 0.1, 0.12, 0.16, zf - zr - 0.3); for (const z of [zf - 0.1, 0, zr + 0.35]) o.box(0, 0.62, z, 0.9, 0.12, 0.14); for (const x of [-0.4, 0.4]) o.tube([x, 0.62, zf - 0.15], [0, 0.6, zf + 1.05], 0.045, 0.04, 8); o.tube([0, 0.6, zf + 1.0], [0, 0.6, zf + 1.3], 0.05, 0.06, 8); o.tube([0.2, 0.1, zf + 0.7], [0.2, 0.85, zf + 0.7], 0.03, 0.03, 8);
+  for (const e of [-1, 1]) { o.mat(K.PAINT); o.box((hW - 0.13) * e, 0.86, 0, 0.3, 0.05, s.wb + 0.95); for (const z of [-1, 1]) o.box((hW - 0.13) * e, 0.7, z * (za + 0.5), 0.3, 0.32, 0.04); tail(o, 0.62 * e, 0.6, zr + 0.2); }
+  return { body: o.geometry(), glass: null, wheels: [[wx, s.rw, za], [-wx, s.rw, za], [wx, s.rw, -za], [-wx, s.rw, -za]], seat: [0, 0.9, 0], half: [hW, 0.75, (zf - zr) / 2], cy: 1.05 };
+}
+export const kosutyGeo: Record<string, (s: Spec) => CarGeo> = { hasic, pivo, karavan, fekal, krtko };
 
 /** nápisy do signTex: riadok má výšku 102 px */
 export function kosutySigns(g: CanvasRenderingContext2D) {
@@ -103,4 +122,5 @@ export function kosutySigns(g: CanvasRenderingContext2D) {
   row(ROW.hasici, '#b3161b', (y) => T('HASIČI KOŠÚTY', 256, y, '#ffffff', '800 62px Arial')); row(ROW.celo, '#b3161b', (y) => T('HASIČI', 256, y, '#ffffff', '900 84px Arial'));
   row(ROW.zamok, '#4b1d6e', (y) => { T('♛ ZÁMOK KOSOUD ♛', 256, y - 14, '#f3d27a', '700 45px Georgia, serif'); T('momentálne v rekonštrukcii', 256, y + 27, '#e9dcf5', 'italic 25px Georgia, serif'); });
   row(ROW.pivo, '#5b2f16', (y) => { T('PIVO U KOŠÚTA', 256, y - 13, '#f6d27a', '900 52px "Arial Black", Arial'); T('tečie aj do kopca', 256, y + 30, '#fff4dc', '700 24px Arial'); });
+  row(ROW.fekal, '#f4f1e6', (y) => { T('FEKÁL EXPRES', 256, y - 14, '#4a5a1e', '900 56px "Arial Black", Arial'); T('vaše problémy naša nádrž', 256, y + 31, '#6b4a20', 'italic 700 25px Arial'); });
 }

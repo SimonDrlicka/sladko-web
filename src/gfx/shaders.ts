@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /** Uniformy spoločné pre všetky materiály (zdieľané referenciou). */
 export const G = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0.3, 0.8, 0.4) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uFogCol: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() },
-  uFogP: { value: new THREE.Vector4(0.00022, 1, 0, 0) }, uLampMap: { value: null as any }, uLampXf: { value: new THREE.Vector4(0, 0, 1 / 320, 0) }, uWet: { value: 0 }, uNight: { value: 0 }, uDay: { value: 1 }, uWind: { value: new THREE.Vector4(1, 0.3, 0.5, 0) },
+  uFogP: { value: new THREE.Vector4(0.00022, 1, 0, 0) }, uLampMap: { value: null as any }, uLampXf: { value: new THREE.Vector4(0, 0, 1 / 320, 0) }, uWet: { value: 0 }, uNight: { value: 0 }, /** okná: podiel zapnutých teliek, ich jas a odtieň, podiel rozsvietených bytov */ uTv: { value: new THREE.Vector4(0, 1, 0, 0) }, uDay: { value: 1 }, uWind: { value: new THREE.Vector4(1, 0.3, 0.5, 0) },
   uNoise: { value: null as any }, uAlb: { value: null as any }, uNrm: { value: null as any }, uScale: { value: [] as number[] }, uEye: { value: new THREE.Vector3() }, uPxW: { value: 0.001 },
 };
 const C = THREE.ShaderChunk as any;

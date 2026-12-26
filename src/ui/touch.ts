@@ -18,6 +18,13 @@ const SAY: [RegExp, string][] = [
   [/povoľ \[Shift\]/, 'povoľ [KLESAŤ]'],
   [/V zákrute drž \[medzerník\]/, 'V zákrute drž [STÚPAŤ]'],
   [/ \[V\] máš zadarmo/, ' máš zadarmo'],
+  [/\[W\] \[A\] \[S\] \[D\] let, myš = (smer a pohľad|pohľad), \[medzerník\] hore, \[Shift\] dolu/, 'Páčkou letíš, ťahom vpravo otáčaš $1, [STÚPAŤ] hore, [KLESAŤ] dolu'],
+  [/ alebo klik odfotí/, ' odfotí'],
+  [/Mier myšou, \*ľavé tlačidlo\* alebo \[E\] strieka/, 'Mier ťahom vpravo, *[E]* strieka'],
+  [/\*Pravé tlačidlo\* mieri, \*ľavé\* strieľa/, '[MIERIŤ] mieri, [ÚDER] strieľa'],
+  [/\[E\] alebo ľavé tlačidlo/, '[E]'],
+  [/Otáčaj číselník \[A\] a \[D\] alebo myšou/, 'Otáčaj číselník páčkou alebo ťahom vpravo'],
+  [/\[A\] \[D\] zatáčaš, \[W\] rýchlejšie, \[S\] brzdi pätami/, 'Páčkou zatáčaš, hore zrýchliš, dole brzdíš pätami'],
   [/\[W\] rýchlejšie, \[S\] brzdi pätami/, 'Páčka hore rýchlejšie, páčka dole brzdi pätami'],
   [/klik alebo \[E\]/, '[E]'],
   [/Klávesa \[\d\]\./, 'Je v telefóne vo vreckách.'],
@@ -63,7 +70,7 @@ export function touchUi() {
   j.onpointerdown = (e) => { j.setPointerCapture(e.pointerId); mv(e); }; j.onpointermove = (e) => { if (j.hasPointerCapture(e.pointerId)) mv(e); }; j.onpointerup = j.onpointercancel = j.onlostpointercapture = stop;
   // rozhľad: posun rátame sami, movementX na telefónoch chýba alebo má inú mierku
   const lk = d.querySelector('.lk') as HTMLElement; let lx = 0, ly = 0;
-  const film = document.getElementById('bars2')!; lk.onpointerdown = (e) => { lk.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY; if (!film.classList.contains('hide')) g.input.fake('Enter'); /* v scéne ťuknutie = ďalej */ };
+  const film = document.getElementById('bars2')!; lk.onpointerdown = (e) => { lk.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY; T.drz = !film.classList.contains('hide'); if (T.drz) g.input.fake('Enter'); /* v scéne ťuknutie = ďalej */ }; lk.onpointerup = lk.onpointercancel = lk.onlostpointercapture = () => { T.drz = false; };
   lk.onpointermove = (e) => { if (!lk.hasPointerCapture(e.pointerId)) return; T.lx += (e.clientX - lx) * 1.1; T.ly += (e.clientY - ly) * 1.1; lx = e.clientX; ly = e.clientY; };
   // tlačidlá
   const B = [...d.querySelectorAll('button')], act: string[] = [], held = new Map<HTMLElement, string>();

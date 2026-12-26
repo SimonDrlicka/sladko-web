@@ -9,7 +9,7 @@ export function patched(m: THREE.Material, key: string, fn: Patch) {
   return m;
 }
 const VTX = `attribute vec4 color; attribute vec4 ext; varying vec2 vUvM; varying vec4 vTint; flat varying vec3 vExt; varying float vAo;`;
-const FRG = `uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise; uniform float uScale[ 32 ], uWet, uNight, uTime; varying vec2 vUvM; varying vec4 vTint; flat varying vec3 vExt; varying float vAo;`;
+const FRG = `uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise; uniform float uScale[ 32 ], uWet, uNight, uTime; uniform vec4 uTv; varying vec2 vUvM; varying vec4 vTint; flat varying vec3 vExt; varying float vAo;`;
 const vtx = (s: any, extra = '') => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VTX}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n vUvM = uv; vTint = color; vExt = ext.xyz; vAo = ext.w / 255.;${extra}`); };
 
 /** Steny, strechy, ploty, rekvizity – všetko z jedného textúrneho poľa. */
@@ -51,8 +51,9 @@ export function atlasMaterial(map: THREE.Texture, mask: THREE.Texture, opts: { a
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = msk.r * .55;`)
       .replace('#include <normal_fragment_maps>', `if ( msk.r > .1 ) { float h = vExt.z * .0246; normal = normalize( normal + vec3( sin( h * 7. ), cos( h * 11. ), 0. ) * .012 ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb + .09, msk.r ); }`)
       .replace('#include <emissivemap_fragment>', `
-        float lit = step( vExt.z / 255., uNight * .52 ) * step( .5, vExt.y ) + step( 253.5, vExt.z ) * uNight; vec3 warm = mix( vec3( 1., .62, .28 ), vec3( .85, .92, 1. ), step( .8, fract( vExt.z * .137 ) ) );
-        totalEmissiveRadiance += msk.b * lit * ( t.rgb * 1.6 + .16 ) * warm * 2.6;`);
+        float hz = vExt.z / 255., okno = step( .5, vExt.y ), lit = max( step( hz, uNight * .52 ), step( hz, uTv.w ) * uNight ) * okno + step( 253.5, vExt.z ) * uNight; vec3 warm = mix( vec3( 1., .62, .28 ), vec3( .85, .92, 1. ), step( .8, fract( vExt.z * .137 ) ) );
+        vec3 svit = mix( warm * lit, mix( vec3( .07, .2, .8 ), vec3( .26, .4, .8 ), uTv.z ) * uTv.y * ( .6 + .5 * fract( vExt.z * .271 ) ), okno * step( hz, uTv.x ) * step( uTv.w, hz ) * uNight );
+        totalEmissiveRadiance += msk.b * svit * ( t.rgb * 1.6 + .16 ) * 2.6;`);
   }) as THREE.MeshStandardMaterial;
 }
 
@@ -60,12 +61,12 @@ export interface Region { tex: THREE.Texture; x0: number; z0: number; w: number;
 const CLS = `
   float gs = base.r + base.g + base.b + 1e-4, gex = ( 2. * base.g - base.r - base.b ) / gs, gL = gs / 3.;`;
 /** Terén: vyčistená ortofotomapa ako farba + detailné textúry podľa jej odtieňa. */
-export function groundMaterial(world: Region, reg?: Region) {
+export function groundMaterial(world: Region, reg?: Region, fld: typeof fieldU = fieldU) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   const U: any = { uMapW: { value: world.tex }, uXfW: { value: new THREE.Vector4(world.x0, world.z0, 1 / world.w, 1 / world.h) } };
-  if (reg) { U.uMapR = { value: reg.tex }; U.uXfR = { value: new THREE.Vector4(reg.x0, reg.z0, 1 / reg.w, 1 / reg.h) }; }
+  if (reg) { U.uMapR = { value: reg.tex }; U.uXfR = { value: new THREE.Vector4(reg.x0, reg.z0, 1 / reg.w, 1 / reg.h) }; m.userData.reg = U; }
   return patched(m, 'ground' + (reg ? 1 : 0), (s) => {
-    Object.assign(s.uniforms, U, fieldU);
+    Object.assign(s.uniforms, U, fld);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       uniform highp sampler2DArray uAlb, uNrm; uniform sampler2D uNoise, uMapW, uFld; uniform vec4 uXfW, uXfF; uniform float uWet; ${reg ? 'uniform sampler2D uMapR; uniform vec4 uXfR;' : ''}
       vec3 gN; float gR; ${tbnGLSL}
@@ -102,14 +103,14 @@ export function groundMaterial(world: Region, reg?: Region) {
           vec2 sn = ( textureGrad( uNrm, vec3( wp / 2.3, 22. ), dx / 2.3, dy / 2.3 ).xy * 2. - 1. ) * 1.5 * fn, fu = - cos( u * 8.38 ) * .36 * k1 * ac; gN.xy = mix( gN.xy, sn + vec2( fu.x, - fu.y ), on * ws.r ); wg = mix( wg, 1. - ws.r - ff * .6, on );
         }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = gR; float pud = uWet * smoothstep( .56, .72, n2.b ) * ( 1. - wg ); diffuseColor.rgb *= 1. - .4 * uWet; roughnessFactor = mix( roughnessFactor, .55, uWet * .6 ); roughnessFactor = mix( roughnessFactor, .05, pud );`)
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularF90 = mix( .12, 1., max( pud, uWet * .5 ) ); // tráva sa proti slnku neleskne dobiela')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularF90 = mix( .12, 1., max( pud, uWet * .5 ) ); material.specularColorBlended *= mix( .35, 1., max( pud, uWet * .5 ) ); // suchá tráva sa proti slnku neleskne')
       .replace('#include <normal_fragment_maps>', `{ vec3 wn = normalize( vec3( gN.x, max( .3, 1. ), - gN.y ) ); wn = mix( wn, vec3( 0., 1., 0. ), pud ); vec3 up = transformNormalByInverseViewMatrix( normal, viewMatrix ); normal = normalize( mat3( viewMatrix ) * normalize( wn + up - vec3( 0., 1., 0. ) ) ); }`);
   }) as THREE.MeshStandardMaterial;
 }
 /** Cesty a chodníky; odtieň modulovaný skutočnou ortofotomapou. */
 export function roadMaterial(world: Region, reg?: Region) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  const R = reg || world, U = { uMapR: { value: R.tex }, uXfR: { value: new THREE.Vector4(R.x0, R.z0, 1 / R.w, 1 / R.h) } };
+  const R = reg || world, U = { uMapR: { value: R.tex }, uXfR: { value: new THREE.Vector4(R.x0, R.z0, 1 / R.w, 1 / R.h) } }; m.userData.reg = U;
   return patched(m, 'road', (s) => {
     Object.assign(s.uniforms, U); vtx(s);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRG}\n uniform sampler2D uMapR; uniform vec4 uXfR; vec4 nrmS; float pud;`)

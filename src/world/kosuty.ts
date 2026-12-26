@@ -12,15 +12,15 @@ import { bench, bin } from './props';
 import { V, plant, thin } from './works';
 
 /** Košúty podľa skutočnosti: kostol sv. Floriána, kultúrny dom, úrad, hasiči, krčma, obchod, kaštieľ, sýpka a most. Súradnice [x, sever]; nápisy sú vymyslené. */
-type Q = [number, number]; type Fr = ReturnType<typeof V>;
+type Q = [number, number]; export type Fr = ReturnType<typeof V>;
 const RED = 0xb4563c, CREAM = 0xead9ab, IVORY = 0xf5eed9, PIPE = 0x8b4130;
 /** obdĺžnik v sústave steny: s pozdĺž, o von od steny (dovnútra záporné) */
-const rect = (v: Fr, s0: number, s1: number, o0: number, o1: number) => [...v.p(s0, o1), ...v.p(s1, o1), ...v.p(s1, o0), ...v.p(s0, o0)];
-const flat = (p: Q[]) => p.flatMap(([x, y]) => [x, -y]);
+export const rect = (v: Fr, s0: number, s1: number, o0: number, o1: number) => [...v.p(s0, o1), ...v.p(s1, o1), ...v.p(s1, o0), ...v.p(s0, o0)];
+export const flat = (p: Q[]) => p.flatMap(([x, y]) => [x, -y]);
 /** plocha otočená tak, aby jej normála smerovala k ref */
-const toward = (u: GeoBuf, p: number[][], uv: number[][], ref: number[]) => { const a = p[0], b = p[1], c = p[p.length - 1], x = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), y = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), z = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (x * ref[0] + y * ref[1] + z * ref[2] < 0) face(u, p.slice().reverse(), uv.slice().reverse()); else face(u, p, uv); };
+export const toward = (u: GeoBuf, p: number[][], uv: number[][], ref: number[]) => { const a = p[0], b = p[1], c = p[p.length - 1], x = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), y = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), z = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (x * ref[0] + y * ref[1] + z * ref[2] < 0) face(u, p.slice().reverse(), uv.slice().reverse()); else face(u, p, uv); };
 /** sedlová alebo valbová strecha nad obdĺžnikom; e0, e1 = dĺžka valby na koncoch, 0 = štít */
-function roof(k: K, v: Fr, s0: number, s1: number, o0: number, o1: number, y: number, h: number, e0: number, e1: number, ov: number, c: number, l = L.tile, wall?: [number, number], gut = PIPE) {
+export function roof(k: K, v: Fr, s0: number, s1: number, o0: number, o1: number, y: number, h: number, e0: number, e1: number, ov: number, c: number, l = L.tile, wall?: [number, number], gut = PIPE) {
   const u = k.u, oc = (o0 + o1) / 2, hw = (o1 - o0) / 2, t = h / hw, B = hw + ov, yb = y - ov * t, yr = y + h, sl = Math.hypot(B, B * t), P = (s: number, o: number, q: number) => { const p = v.p(s, oc + o); return [p[0] - k.ox, q, p[1] - k.oz]; }, a0 = s0 - (e0 ? ov : 0.16), a1 = s1 + (e1 ? ov : 0.16), r0 = e0 ? s0 + e0 : a0, r1 = e1 ? s1 - e1 : a1;
   u.mat(l, c, 128); face(u, [P(a0, B, yb), P(a1, B, yb), P(r1, 0, yr), P(r0, 0, yr)], [[a0, 0], [a1, 0], [r1, sl], [r0, sl]]); face(u, [P(a1, -B, yb), P(a0, -B, yb), P(r0, 0, yr), P(r1, 0, yr)], [[-a1, 0], [-a0, 0], [-r0, sl], [-r1, sl]]);
   if (e1) face(u, [P(a1, B, yb), P(a1, -B, yb), P(r1, 0, yr)], [[0, 0], [2 * B, 0], [B, sl]]); if (e0) face(u, [P(a0, -B, yb), P(a0, B, yb), P(r0, 0, yr)], [[0, 0], [2 * B, 0], [B, sl]]);
@@ -29,17 +29,17 @@ function roof(k: K, v: Fr, s0: number, s1: number, o0: number, o1: number, y: nu
   for (const [e, a, s, o] of [[e0, a0, s0, -1], [e1, a1, s1, 1]] as number[][]) { if (e) { const m = v.p(a + 0.05 * o, oc); k.box(m[0], yb - 0.13, m[1], 0.12, 0.14, 2 * B, L.flat, gut, v.ux, v.uz, 63, 80); } else if (wall) { u.mat(wall[0], wall[1], 128); toward(u, [P(s, hw, y - 0.05), P(s, -hw, y - 0.05), P(s, 0, yr)], [[0, y], [2 * hw, y], [hw, yr]], [v.ux * o, 0, v.uz * o]); } }
 }
 /** okno alebo dvere na stene sústavy v */
-const onWall = (k: K, v: Fr, c: Cell, s: number, y: number, o = 0, w = c.w, h = c.h, lit = 60) => { const p = v.p(s, o); k.cell(c, p[0], y, p[1], v.nx, v.nz, w, h, lit); };
+export const onWall = (k: K, v: Fr, c: Cell, s: number, y: number, o = 0, w = c.w, h = c.h, lit = 60) => { const p = v.p(s, o); k.cell(c, p[0], y, p[1], v.nx, v.nz, w, h, lit); };
 /** kváder na stene: s stred, o od steny */
-const slab = (k: K, v: Fr, s: number, y: number, o: number, w: number, h: number, d: number, l: number, c: number, f = 63, ro = 128) => { const p = v.p(s, o + d / 2); k.box(p[0], y, p[1], w, h, d, l, c, v.ux, v.uz, f, ro); };
-const edge = (b: Bld, x: number, y: number) => { const r = b.ring, n = r.length / 2; let q = 0, d = 1e9; for (let i = 0; i < n; i++) { const j = (i + 1) % n, e = Math.hypot((r[i * 2] + r[j * 2]) / 2 - x, (r[i * 2 + 1] + r[j * 2 + 1]) / 2 + y); if (e < d) { d = e; q = i; } } return q; };
+export const slab = (k: K, v: Fr, s: number, y: number, o: number, w: number, h: number, d: number, l: number, c: number, f = 63, ro = 128) => { const p = v.p(s, o + d / 2); k.box(p[0], y, p[1], w, h, d, l, c, v.ux, v.uz, f, ro); };
+export const edge = (b: Bld, x: number, y: number) => { const r = b.ring, n = r.length / 2; let q = 0, d = 1e9; for (let i = 0; i < n; i++) { const j = (i + 1) % n, e = Math.hypot((r[i * 2] + r[j * 2]) / 2 - x, (r[i * 2 + 1] + r[j * 2 + 1]) / 2 + y); if (e < d) { d = e; q = i; } } return q; };
 /** sústava skutočnej steny domu, ktorej stred je najbližšie k bodu; keď dom chýba, zadaná úsečka */
-const side = (at: Q, a: Q, b: Q) => { const h = bat(at[0], at[1], 9); if (!h) return V(a, b); const r = h.ring, i = edge(h, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2), j = (i + 1) % (r.length / 2); return V([r[i * 2], -r[i * 2 + 1]], [r[j * 2], -r[j * 2 + 1]]); };
+export const side = (at: Q, a: Q, b: Q) => { const h = bat(at[0], at[1], 9); if (!h) return V(a, b); const r = h.ring, i = edge(h, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2), j = (i + 1) % (r.length / 2); return V([r[i * 2], -r[i * 2 + 1]], [r[j * 2], -r[j * 2 + 1]]); };
 type Op = NonNullable<Style['ops']>[number];
-const row = (e: number, s: number[], y: number, c: string, kk: 'w' | 'd' | 'g' = 'w'): Op[] => s.map((q) => [e, q, y, c, kk]);
-const even = (l: number, n: number, m = 0) => Array.from({ length: n }, (_, i) => m + ((i + 0.5) * (l - 2 * m)) / n);
-const wallsOf = (p: Q[], fs: any) => town.at(p[0][0], -p[0][1]).walls.push({ kind: 'wall', h: '', p: Float32Array.from(flat(p)), fs: { k: 'wall', h: 1.7, base: 0.2, col: 0x6b7a70, pc: 0xefece4, pl: L.plasterA, bc: 0x9a958c, gate: 'sheet', gh: 1.7, ...fs } } as any);
-const hedges = (p: Q[], h: number, w: number, t?: number) => town.at(p[0][0], -p[0][1]).hedges.push({ p: Float32Array.from(flat(p)), h, w, t } as any);
+export const row = (e: number, s: number[], y: number, c: string, kk: 'w' | 'd' | 'g' = 'w'): Op[] => s.map((q) => [e, q, y, c, kk]);
+export const even = (l: number, n: number, m = 0) => Array.from({ length: n }, (_, i) => m + ((i + 0.5) * (l - 2 * m)) / n);
+export const wallsOf = (p: Q[], fs: any) => town.at(p[0][0], -p[0][1]).walls.push({ kind: 'wall', h: '', p: Float32Array.from(flat(p)), fs: { k: 'wall', h: 1.7, base: 0.2, col: 0x6b7a70, pc: 0xefece4, pl: L.plasterA, bc: 0x9a958c, gate: 'sheet', gh: 1.7, ...fs } } as any);
+export const hedges = (p: Q[], h: number, w: number, t?: number) => town.at(p[0][0], -p[0][1]).hedges.push({ p: Float32Array.from(flat(p)), h, w, t } as any);
 
 /* ------------------------------------------------------------------ štýly domov ------------------------------------------------------------------ */
 const CH: Q = [1320, -3467], KD: Q = [1334, -3541], OCU: Q = [1525, -3392.6], HAS: Q = [1426.5, -3382.7], PUB: Q = [1402, -3394], SHOP: Q = [1222.8, -3370.4], CAS: Q = [1654, -3261], SYP: Q = [1286.8, -4190];
@@ -118,7 +118,7 @@ function church(k: K) {
 }
 
 /* ------------------------------------------------------------------ kultúrny dom, park a fontána ------------------------------------------------------------------ */
-const lampAt = (k: K, x: number, y: number, h = 4.4, c = 0x7d8487) => { k.lathe(x, -y, [[0.09, 0], [0.06, 0.4], [0.045, h]], 7, L.flat, c, 0, 80); k.lathe(x, -y, [[0.06, h - 0.02], [0.34, h + 0.06], [0.38, h + 0.12], [0.05, h + 0.24]], 12, L.flat, 0x9ba1a3, 0, 70); poiLights.push({ x, y: h - 0.1, z: -y, c: 0xffe2ba, r: 13 }); rails.push([x, -y, 1, 0, 0.1, 3, 0.1, 0]); };
+export const lampAt = (k: K, x: number, y: number, h = 4.4, c = 0x7d8487) => { k.lathe(x, -y, [[0.09, 0], [0.06, 0.4], [0.045, h]], 7, L.flat, c, 0, 80); k.lathe(x, -y, [[0.06, h - 0.02], [0.34, h + 0.06], [0.38, h + 0.12], [0.05, h + 0.24]], 12, L.flat, 0x9ba1a3, 0, 70); poiLights.push({ x, y: h - 0.1, z: -y, c: 0xffe2ba, r: 13 }); rails.push([x, -y, 1, 0, 0.1, 3, 0.1, 0]); };
 function culture(k: K) {
   const v = side(KD, [1323.3, -3524.5], [1322.1, -3557.6]), u = k.u, W = 0xf4f4f1, box = (s0: number, s1: number, o0: number, o1: number, y0: number, y1: number, c: number, l = L.concreteStain) => { const R = rect(v, s0, s1, o0, o1); k.walls(R, y0, y1, l, c, 170); u.mat(L.concreteStain, 0x8a8883); u.poly(R.map((q, i) => q - (i % 2 ? k.oz : k.ox)), y1); k.walls(R, y1 - 0.2, y1 + 0.06, L.corrugated, 0xa9adad, 220, 0.06); };
   for (const s of [0.25, 3.15, 6.3, 9.45, 12.55, 15.65, 18.55]) slab(k, v, s, 0, 0, 0.42, 4.7, 0.2, L.plasterA, W, 55); slab(k, v, 10.7, 4.55, 0, 16.2, 0.35, 0.3, L.plasterA, W); for (const s of [9, 20.8, 32.4]) { const p = v.p(s, 0.28); u.mat(L.flat, 0x8f9698, 70); u.tube([p[0] - k.ox, 0.05, p[1] - k.oz], [p[0] - k.ox, 4.7, p[1] - k.oz], 0.06, 0.06, 6); }

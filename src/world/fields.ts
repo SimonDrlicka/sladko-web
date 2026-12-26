@@ -1,13 +1,18 @@
 import * as THREE from 'three';
 import { pixels } from '../core/assets';
+import { EAST } from '../core/area';
+import { nadSurf } from '../core/nad';
 
 /** Plodiny na poliach pri cestách (tools/pipeline/fields.py): 1 ornica, 2 ozimina, 3 repka; druh podľa pohľadu z ulice. 4 m na bod. */
-const X0 = -4000, Z0 = -2800, R = 4; let W = 0, H = 0, D: Uint8Array | null = null;
+const R = 4; interface Ras { x0: number; z0: number; w: number; h: number; d: Uint8Array | null } const A: Ras = { x0: -4000, z0: -2800, w: 0, h: 0, d: null }, B: Ras = { x0: EAST, z0: -4000, w: 0, h: 0, d: null };
 export const fieldU = { uFld: { value: null as THREE.Texture | null }, uXfF: { value: new THREE.Vector4() } };
-export async function loadFields() {
-  const p = await pixels('data/fields.webp'); W = p.width; H = p.height / 2; D = new Uint8Array(W * H * 4); const off = W * H * 4;
+/** polia pri Galante a Gáni majú vlastný raster */
+export const fieldG: typeof fieldU = { uFld: { value: null }, uXfF: { value: new THREE.Vector4() } };
+export const loadFields = () => Promise.all([raster('data/fields.webp', A, fieldU), raster('data/fields_g.webp', B, fieldG)]);
+async function raster(f: string, O: Ras, U: typeof fieldU) {
+  const p = await pixels(f), W = p.width, H = p.height / 2, D = new Uint8Array(W * H * 4); O.w = W; O.h = H; O.d = D; const off = W * H * 4;
   for (let i = 0; i < W * H * 4; i += 4) { D[i] = p.data[i]; D[i + 1] = p.data[i + 1]; D[i + 2] = p.data[i + 2]; D[i + 3] = p.data[off + i]; }
-  const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; fieldU.uFld.value = t; fieldU.uXfF.value.set(X0, Z0, 1 / (W * R), 1 / (H * R));
+  const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; U.uFld.value = t; U.uXfF.value.set(O.x0, O.z0, 1 / (W * R), 1 / (H * R));
 }
 /** 0 nič, 1 ornica, 2 ozimina, 3 repka, 4 lesná pôda (ornica aj ozimina naraz) */
-export function fieldAt(x: number, z: number) { if (!D) return 0; const i = Math.floor((x - X0) / R), j = Math.floor((z - Z0) / R); if (i < 0 || j < 0 || i >= W || j >= H) return 0; const k = (j * W + i) * 4; return D[k] > 127 && D[k + 1] > 127 ? 4 : D[k] > 127 ? 1 : D[k + 1] > 127 ? 2 : D[k + 2] > 127 ? 3 : 0; }
+export function fieldAt(x: number, z: number) { if (nadSurf(x, z) >= 0) return 0; /* násyp nadjazdu */ const O = x < EAST ? A : B, D = O.d, W = O.w, H = O.h; if (!D) return 0; const i = Math.floor((x - O.x0) / R), j = Math.floor((z - O.z0) / R); if (i < 0 || j < 0 || i >= W || j >= H) return 0; const k = (j * W + i) * 4; return D[k] > 127 && D[k + 1] > 127 ? 4 : D[k] > 127 ? 1 : D[k + 1] > 127 ? 2 : D[k + 2] > 127 ? 3 : 0; }

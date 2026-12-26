@@ -1,6 +1,6 @@
 # GTA Sládkovičovo: Gangy, Traktory, Autá
 
-Neoficiálna paródia v štýle GTA, ktorá sa odohráva v skutočnom Sládkovičove a v susedných Košútoch. Beží v prehliadači, bez inštalácie.
+Neoficiálna paródia v štýle GTA, ktorá sa odohráva v skutočnom Sládkovičove, Košútoch, Galante a v Gáni. Beží v prehliadači, bez inštalácie.
 
 ## Spustenie
 
@@ -31,6 +31,8 @@ Keď sa auto v misii alebo v pretekoch zasekne, podrž R a vráti sa na cestu.
 
 V lietadle: W plyn, S ubrať, A a D zatáčať, medzerník stúpať, Shift klesať, E zhodiť letáky, F vystúpiť na zemi.
 
+S dronom: W A S D let, myš pohľad, medzerník hore, Shift dolu, E fotka, F pristáť. Na nafukovacom plameniakovi: A a D zatáčať, W pridať, S brzdiť, medzerník skrčiť sa pod rúry, E prifukovať.
+
 Funguje aj gamepad.
 
 Na mobile je vľavo páčka (za jej okrajom sa beží), ťahom vpravo sa otáča kamera a tlačidlá sa menia podľa toho, či ideš pešo, autom alebo letíš. Mapa sa približuje dvoma prstami. Na šírku sa hrá lepšie. Skúšané len v emulácii iPhonu a Pixelu, nie na skutočnom telefóne.
@@ -39,9 +41,13 @@ Postup sa ukladá v prehliadači sám.
 
 ## Čo sa v hre dá robiť
 
-- **Príbeh:** 18 misií. Dano „Cukor“ Repa sa vracia domov a zisťuje, prečo chce Ing. Betónik postaviť na meste MEGA-BOX 3000. Po misii Gúgl Strít Vjú sa otvorí aj druhá časť: v Košútoch si istý gróf Kosoud účtuje mostné, známkovné a podymné. Rieši to poštárka Etela, krčmárka Božka, hasič Dodo a cap Košút.
-- **Vedľajšie veci:** taxík, rozvoz lángošov, pošta, päť pouličných pretekov, rybačka, dve fotosúťaže, stratení trpaslíci, 50 kociek cukru, náhodné príhody na ulici.
-- **V Košútoch:** AUTOBAL (futbal s autami), hasičská pohotovosť s vodným delom, listy naslepo podľa čísel domov, autobus z námestia, krčma, dva obchody a cap, ktorý si pamätá, kto ho kŕmi.
+- **Príbeh:** 33 misií. Dano „Cukor“ Repa sa vracia domov a zisťuje, prečo chce Ing. Betónik postaviť na meste MEGA-BOX 3000. Po misii Gúgl Strít Vjú sa otvorí aj druhá časť: v Košútoch si istý gróf Kosoud účtuje mostné, známkovné a podymné. Rieši to poštárka Etela, krčmárka Božka, hasič Dodo a cap Košút.
+- **Galanta:** 11 misií, ktoré začína teta Aranka na námestí misiou Voľačo tu smrdí. Mesto páchne z kanálov a niekto na tom zarába. Končí sa to lúpežou Veľký výplach: najprv plán v letnom kine (potichu alebo nahlas, kto otvorí trezor, kto vypne alarm a kto bude šoférovať), potom štyri prípravné misie v ľubovoľnom poradí a nakoniec banka. Voľby menia priebeh, dialógy aj podiel z koristi.
+- **Gáň:** štyri misie o filmároch, ktorých navigácia poslala do Gáne namiesto Cannes.
+- **Vedľajšie veci:** taxík, rozvoz lángošov, pošta, deväť pouličných pretekov, rybačka, tri fotosúťaže, stratení trpaslíci, 70 kociek cukru, prenájom dronu, náhodné príhody na ulici.
+- **V Košútoch:** AUTOBAL (futbal s autami), hasičská pohotovosť s vodným delom, listy naslepo podľa čísel domov, krčma, dva obchody a cap, ktorý si pamätá, kto ho kŕmi.
+- **V Galante:** kanály pod celým mestom s desiatimi vstupmi, obchodné domy, pizzeria, nemocnica, kaderníctvo, termálne kúpalisko, letné kino, rozhľadňa pri jazere a ľudia, ktorí majú na ten zápach každý vlastnú teóriu.
+- **Doprava:** autobus medzi všetkými štyrmi obcami a vlak zo Sládkovičova cez Galantu do Gáne.
 - **Mesto:** obchody s otváracími hodinami, umyváreň, dielňa s lakovaním a tuningom, čerpačky, kúpalisko a tobogan, letisko s práškovacím lietadlom, vlaky a závory, polícia s hviezdičkami.
 - **Gúgl Strít Vjú:** kláves V. Prejdeš si ulice ako na mape v prehliadači a za 5 € v nich vystúpiš.
 
@@ -49,11 +55,11 @@ Za okrajom mapy sú už len polia. Kto v nich zájde priďaleko, toho hra vráti
 
 ## Čo je skutočné a čo nie
 
-**Skutočné:** ulice, ich názvy a šírky, pôdorysy domov, súpisné čísla, železnica, Dudváh, polohy stromov, farby striech a plôch, tvary mnohých striech, parkoviská, hlavná ulica, mlyn, kostol, kaštieľ, cukrovar, stanica, úrad. Hlavná ulica, námestie, parkoviská a okolie známych miest sú prekreslené ručne podľa leteckej snímky. V Košútoch sú podľa skutočnosti cesty, domy a ich čísla, most cez Dudváh, kostol, kultúrny dom, obecný úrad, zbrojnica, kaštieľ, sýpka a jazero. Ulice tam naozaj nemajú mená.
+**Skutočné:** ulice, ich názvy a šírky, pôdorysy domov, súpisné čísla, železnica, Dudváh, polohy stromov, farby striech a plôch, tvary mnohých striech, parkoviská, hlavná ulica, mlyn, kostol, kaštieľ, cukrovar, stanica, úrad. Hlavná ulica, námestie, parkoviská a okolie známych miest sú prekreslené ručne podľa leteckej snímky. V Košútoch sú podľa skutočnosti cesty, domy a ich čísla, most cez Dudváh, kostol, kultúrny dom, obecný úrad, zbrojnica, kaštieľ, sýpka a jazero. Ulice tam naozaj nemajú mená. V Galante a v Gáni sú podľa skutočnosti ulice a ich názvy, pôdorysy domov, železnica, stromy, farby striech a plôch. Známe miesta sú vymodelované zvlášť: stanica, oba kaštiele, kostol s dvoma vežami, námestie s fontánou a radnicou, okrúhly vežiak, letné kino, termálne kúpalisko, štadión, čistička, čerpacie stanice, rozhľadňa a stred Gáne.
 
 **Odhadnuté:** výšky časti domov (podľa tieňov), ploty, brány, okná, omietky a dopravné značky. Street View slúžil iba ako predloha na porovnanie očami, v hre nie je žiadny jeho obrázok.
 
-**Vymyslené:** všetky postavy, firmy, politika mesta a celý príbeh vrátane denníka a listiny starého Kuffnera. Názvy obchodov, pumpy a školy sú zmenené naschvál, areál kúpaliska vo Vincovom lese je upravený pre misiu. Chaty, cesty a chodníky kempu vedľa neho sedia s leteckou snímkou, no jeho ihriská, stoly, lampy a nápis Bufet sú domyslené. Gróf Kosoud, jeho zámok na kolieskach, krčma U Košúta, cap aj AUTOBAL na ihrisku sú výmysel. Cintoríny sú bez mien a nič sa na nich nehrá. Pomníky, medzi nimi aj ten z roku 1931 v Košútoch, stoja na svojich miestach a hra si z nich nerobí žarty. Podobnosť s kýmkoľvek je náhodná.
+**Vymyslené:** všetky postavy, firmy, politika mesta a celý príbeh vrátane denníka a listiny starého Kuffnera. Názvy obchodov, pumpy a školy sú zmenené naschvál, areál kúpaliska vo Vincovom lese je upravený pre misiu. Chaty, cesty a chodníky kempu vedľa neho sedia s leteckou snímkou, no jeho ihriská, stoly, lampy a nápis Bufet sú domyslené. Gróf Kosoud, jeho zámok na kolieskach, krčma U Košúta, cap aj AUTOBAL na ihrisku sú výmysel. V Galante a v Gáni je vymyslená celá kanalizácia pod mestom aj s jej trasou, firma Aroma-Kanál, BÚB banka s trezorom, vnútro budov, krčma U Gáňa a filmový festival. Cintoríny sú bez mien a nič sa na nich nehrá. Pomníky, medzi nimi aj ten z roku 1931 v Košútoch, stoja na svojich miestach a hra si z nich nerobí žarty. Podobnosť s kýmkoľvek je náhodná.
 
 ## Hlasy
 
@@ -62,7 +68,7 @@ Postavy hovoria systémovým hlasom, kým sa nevyrobia nahrávky cez Google aleb
 ## Zdroje
 
 - Mapa: © prispievatelia OpenStreetMap, licencia ODbL, https://www.openstreetmap.org/copyright
-- Strechy, terén, stromy: ortofotomozaika © GKÚ, NLC
+- Strechy, terén, stromy: ortofotomozaika © GKÚ Bratislava, NLC, licencia CC BY 4.0, upravené, https://www.skgeodesy.sk/geoportal-en/zbgis/orthophotomosaic
 - Povrchové textúry: ambientCG, CC0, https://ambientcg.com
 - Knižnice: three.js (MIT), Rapier (Apache 2.0)
 - História mesta spomenutá v dialógoch (rok 1326, cukrovar z roku 1867, názov po Andrejovi Sládkovičovi od roku 1948):
@@ -76,10 +82,10 @@ Postavy hovoria systémovým hlasom, kým sa nevyrobia nahrávky cez Google aleb
   - https://www.e-obce.sk/obec/kosuty/2-historia.html
   - https://www.teraz.sk/slovensko/od-krviprelievania-v-kosutoch-uplynie/551119-clanok.html
 
-Hra nie je spojená so značkou Grand Theft Auto, so spoločnosťou Google, s mestom Sládkovičovo ani s obcou Košúty.
+Hra nie je spojená so značkou Grand Theft Auto, so spoločnosťou Google, s mestami Sládkovičovo a Galanta ani s obcami Košúty a Gáň.
 
 ## Kde čo je v kóde
 
-- `src/world` mesto (Košúty v `kosuty.ts`), `src/gfx` vykresľovanie, `src/veh` vozidlá, doprava, vlaky, lietadlo
-- `src/actors` postavy a polícia, `src/missions` príbeh a vedľajšie aktivity (Košúty v `story3.ts`, `zamok.ts`, `autobal.ts` a `side3.ts`), `src/ui` obrazovky
-- `src/assets` hotové dáta, `tools/pipeline` skripty, ktorými vznikli z OpenStreetMap a ortofota (púšťajú sa z pracovného priečinka `work/`). Košúty vyrobí `tools/pipeline/kosuty/vsetko.sh`, na začiatku má napísané, aké dáta potrebuje
+- `src/world` mapa (Košúty v `kosuty.ts`; Galanta a Gáň v `galanta.ts`, `galmesto.ts`, `galkraj.ts` a kanály v `kanal.ts`; nadjazdy majú výšky v `src/core/nad.ts` a stavbu v `nadjazd.ts`), `src/gfx` vykresľovanie, `src/veh` vozidlá, doprava, vlaky, lietadlo
+- `src/actors` postavy a polícia, `src/missions` príbeh a vedľajšie aktivity (Košúty v `story3.ts`, `zamok.ts`, `autobal.ts` a `side3.ts`; Galanta v `gal*.ts`, prípravy lúpeže v `plan.ts` a `prep*.ts`, lúpež v `lup*.ts` a `jazda.ts`, Gáň v `gan1.ts` a `gan2.ts`), `src/ui` obrazovky
+- `src/assets` hotové dáta, `tools/pipeline` skripty, ktorými vznikli z OpenStreetMap a ortofota (púšťajú sa z pracovného priečinka `work/`). Košúty vyrobí `tools/pipeline/kosuty/vsetko.sh`, Galantu a Gáň `tools/pipeline/galanta/vsetko.sh`. Oba majú na začiatku napísané, aké dáta potrebujú

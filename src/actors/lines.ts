@@ -33,6 +33,81 @@ export const GOSSIPK = [
   'Autobus mešká tak presne, že si podľa neho nastavujem hodinky.',
   'V jazere berú kapry. Teda berú návnadu. Kapra som ešte nevidel.',
 ];
+/** Galanta: pozdravy, klebety a poznámky pri kanáli */
+export const GREETG = [
+  'Dobrý deň! Zhlboka sa radšej nenadychujte.',
+  'Vitaj v Galante! Štipec na nos máš?',
+  'Ty si zo Sládkovičova, však? Ešte máš chuť dýchať.',
+  'Zdravím! Dnes to vanie od kaštieľa.',
+  'Dobrý, dobrý. Stojíš na kanáli, vieš o tom?',
+  'Jó napot! Nevidel si tu niekde čerstvý vzduch?',
+  'Čau! Nie, to nie som ja. To je kanál.',
+];
+export const SMRAD = [
+  'Fuj! Zasa ten kanál!',
+  'Cítite to? To je Galanta na jar. Aj v lete. Aj v zime.',
+  'Ja tú vôňu už necítim. A to ma desí.',
+  'Otvorte okno! Aha, veď sme vonku.',
+  'Kto to bol? Dedo, ty?',
+  'Nedýchaj, zlatko, o chvíľu sme za rohom!',
+  'Zatvorte ten poklop, ľudia tu obedujú!',
+  'To nie je smrad. To je miestny kolorit.',
+  'Vraj to do večera opravia. To hovorili aj vlani.',
+  'Toto už nie je kanál, to je urážka na cti!',
+  'Chyť sa za nos a pridaj do kroku!',
+  'Ešte dva kroky a budem plakať. Od očí.',
+];
+export const GOSSIPG = [
+  'Pod námestím vraj býva chlap, čo pozná všetky kanály po mene.',
+  'AROMA-KANÁL mi ponúkol vôňový paušál. Deväť eur mesačne a smrad má príchuť levandule.',
+  'Na Hlavnej smrdí tak, že holuby radšej chodia obchvatom.',
+  'Turista si pýtal mapu mesta. Dal som mu štipec, trafil aj tak.',
+  'Svokra k nám chodí, len keď fúka od čističky. Nechce, aby sme si mysleli, že je to ňou.',
+  'V kaštieli vraj straší biela pani. Aj tá si drží nos.',
+  'Od vás kedysi fúkal cukor. Od nás fúka… no, však cítiš.',
+  'Na trhoch sa najlepšie predávajú štipce. Hneď po lángošoch.',
+  'Vlak v Galante stojí dve minúty. Dlhšie by to sprievodca nevydýchal.',
+  'Riško Turbo má v aute sedem voňavých stromčekov. Vraj kvôli aerodynamike.',
+  'Riaditeľ AROMA-KANÁLU sedí v okrúhlej veži úplne hore. Tam už smrad nedočiahne.',
+  'Deti mali v škole napísať, čo cítia k mestu. Učiteľka ich to nechala prepísať.',
+  'Kúpili sme byt s výhľadom na park. Čuch bol v cene.',
+  'Do Gáne vraj prišli filmári. Pýtali sa na more.',
+  'V banke na námestí majú nový trezor. Vraj je taký tajný, že o ňom vie celá Galanta.',
+  'Minulý týždeň chvíľu nesmrdelo. Ľudia volali na tiesňovú linku.',
+];
+/** Galanta, kým seriál nemá koniec */
+export const GREETS = [
+  'Kto je otec Rozálie?!',
+  'Prosím vás, nevideli ste poslednú časť?',
+  'Nezdržujte ma, o chvíľu dávajú reprízu!',
+];
+export const GOSSIPS = [
+  'Kto je otec Rozálie?! Pol sídliska kvôli tomu nespí!',
+  'Cez reklamu sme spláchli všetci naraz. Z chodníka odletel poklop aj s holubom.',
+  'Svokra tvrdí, že otec je záhradník. Podľa svokry je to vždy záhradník.',
+  'V telke padla kulisa a prišiel nejaký chlap v montérkach. Najlepšia časť za tri roky!',
+];
+/** Galanta po veľkom výplachu */
+export const GOSSIPL = [
+  'Zlatý poklop je späť! Vraj sa vrátil sám. Kanálom.',
+  'V banke sa vraj nič nestalo. Len im chýba stena.',
+  'Smrad je odteraz kultúrne dedičstvo. Úrad naň dáva aj pečiatku.',
+  'Riaditeľ Vôňavka drhne poklopy zubnou kefkou. Chodíme sa naňho pozerať aj s deťmi.',
+  'Na Hlavnej som videl auto s plameniakom na streche. Odvtedy pijem len čaj.',
+  'Vrátili mi peniaze za voňavý stromček! Prišla nejaká teta a mala na to bloček.',
+  'Vraj máme pod námestím riečnu dopravu. Zatiaľ jeden spoj a jeden plameniak.',
+];
+/** Gáň */
+export const GOSSIPN = [
+  'U nás je ticho. Keď prejde auto, zapíše sa do kroniky.',
+  'Z Galanty k nám fúka len vo štvrtok. Vtedy neperieme.',
+  'Raz sem prišiel pán v smokingu. Vraj mu navigácia sľúbila more.',
+  'Vlak u nás zastaví, keď naňho pekne zamávaš.',
+  'Máme krčmu, obchod a úrad. Viac toho človek naraz nestihne.',
+  'Sused nacvičuje chôdzu po červenom koberci. Má naň vyhradený celý dvor.',
+  'Keď poviem, že som z Gáne, každý sa spýta, na ktorý film.',
+  'Na detskom dopravnom ihrisku vraj v noci trénujú kamionisti.',
+];
 export const PROVOKE = ['Nemáš ty náhodou doma robotu?', 'Povedz mi to ešte raz a zavolám brata. Má kombajn.', 'Tak to teda nie! Drž ma, Marika!', 'Za takéto reči sa u nás kedysi okopávala repa. Rukami.', 'Choď sa spýtať do Galanty, tam také počúvajú!', 'Ty si to pokazil už v škôlke, však?'];
 export const PAID = ['Päť eur? To mám na dva lángoše! Boh zaplať.', 'Jéj, Dano, ty si zlatý chlap.', 'A čo za to mám urobiť? …Nič? Podozrivé.', 'Dám na zbierku. Na moju.'];
 export const POOR = ['Aj ty nemáš nič? Tak sme dvaja.', 'Schovaj si drobné, chlapče.'];

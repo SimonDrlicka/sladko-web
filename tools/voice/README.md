@@ -21,4 +21,5 @@ Hotové nahrávky sa preskakujú. Po zmene textu, hlasu alebo modelu sa vyrobia 
 
 V `cast.json` znamená `ako` „použi hlas inej postavy“ a `nastavenia` sa posielajú ako `voice_settings`, napríklad `{ "stability": 0 }`. Pri Googli je to `tempo`, napríklad `1.1` pre rýchlejšiu reč.
 Obyvatelia bez mena majú šesť hlasov: `muz`, `muz2`, `muz3`, `zena`, `zena2`, `zena3`. Každý chodec používa stále ten istý.
-Prehľad textov: `npm run voice:lines -- --text`. Kde nahrávka chýba, hra použije systémový hlas ako doteraz.
+Prehľad textov: `npm run voice:lines -- --text`. Koľko nahrávok chýba a či niektorá nie je tichá: `npm run voice:lines -- --check`. Oba príkazy len čítajú, nič neplatíš.
+Keď služba vráti ticho, skript to skúsi trikrát. Ak to nepomôže, vetu neuloží a na konci ju vypíše. Kde nahrávka chýba, hra použije systémový hlas.

@@ -1,14 +1,17 @@
 import { L } from '../core/assets';
 import { type ChunkData, type Edge, type Tree, ckey, cof, town } from '../core/data';
 import { hash2, pointInRing } from '../core/util';
+import { outside } from '../core/area';
 import type { Out } from './buildings';
 import { apron } from './fuel';
 import { rails } from './landmarks';
+import { naNadjazde } from './nadjazd';
+import { podMostom } from '../core/nad';
 
 /** Zvodidlá pri I/62 a I/75. Úseky podľa pohľadu z ulice, medzery pri križovatkách, odbočkách a parkoviskách sa hľadajú samy. */
 const items = new Map<number, number[][]>(), posts = new Map<number, number[][]>(); const add = (m: Map<number, number[][]>, x: number, z: number, v: number[]) => { const k = ckey(cof(x), cof(z)); let q = m.get(k); if (!q) m.set(k, (q = [])); q.push(v); };
 const wanted = (n: string, x: number, y: number, side: number, tx: number) => { // side: 1 vľavo v smere hrany; y = sever
-  if (n === 'Cesta I/62') return x < 1190; if (n !== 'Cesta I/75') return false; const north = side * tx > 0;
+  if (n === 'Cesta I/62') return x < 1190; if (n === 'Cesta I/35') return true; if (n !== 'Cesta I/75') return false; const north = side * tx > 0;
   if (y > 780) return true; if (x > 830 && x < 1345) return !north || x < 930; return x > 1700;
 };
 type Q = [number, number];
@@ -18,15 +21,15 @@ function strip(p: Q[], side: number, a: number, b: number, c: number, m = 4, y =
 function roads() {
   for (const c of town.chunks.values()) for (const s of c.surf) if (s.m < 2 && s.c === undefined) { // I/75 má tmavý asfalt, I/62 stredný, Sereďská je zo starých betónových panelov
     let x = 0, z = 0; const n = s.ring.length / 2; for (let i = 0; i < n; i++) { x += s.ring[i * 2] / n; z += s.ring[i * 2 + 1] / n; } const q = town.nearest(x, z, 40, (e) => e.cls < 3); if (!q) continue; const N = town.names[q.e.name];
-    if (s.m === 0 && N === 'Cesta I/75') s.c = 0x615f60; else if (s.m === 0 && N === 'Cesta I/62') s.c = 0x716f6d; else if (s.m === 1 && (q.e.i === 59 || q.e.i === 164)) { s.l = L.concreteRoad; s.c = 0xaaa396; }
+    if (s.m === 0 && N === 'Cesta I/75') s.c = 0x615f60; else if (s.m === 0 && N === 'Cesta I/35') s.c = 0x5d5c5e; else if (s.m === 0 && N === 'Cesta I/62') s.c = 0x716f6d; else if (s.m === 1 && (q.e.i === 59 || q.e.i === 164)) { s.l = L.concreteRoad; s.c = 0xaaa396; }
   }
   const near = (x: number, z: number, d: number) => { const o: Tree[] = []; for (let i = cof(x - d); i <= cof(x + d); i++) for (let j = cof(z - d); j <= cof(z + d); j++) for (const t of town.chunks.get(ckey(i, j))?.trees || []) if (Math.hypot(t.x - x, t.z - z) < d) o.push(t); return o; };
   const poplar = (t: Tree, h: number) => { t.sp = 6; t.r = 1.5 + h * 0.6; t.h = 13 + h * 5; t.L = Math.min(t.L, 74); };
   for (const c of town.chunks.values()) if (c.edges.size) for (const t of c.trees) { if (t.r < 1.5 || t.sp !== undefined) continue; const q = town.nearest(t.x, t.z, 19, (e) => e.cls === 0); if (!q || town.names[q.e.name] !== 'Cesta I/62' || q.d < 7.5) continue; const h = hash2(Math.round(t.x), Math.round(t.z)); if (h < (t.x > -100 ? 0.45 : 0.28)) poplar(t, hash2(Math.round(t.z), 3)); }
   for (let i = 0; i < 34; i++) { const x = 654 + i * 6.9, y = 1348.5 + i * 4.22, X = x + 6.4, Z = -(y - 10.4); if (hash2(i, 77) < 0.1) continue; for (const t of near(X, Z, 5)) { const l = town.at(t.x, t.z).trees, k = l.indexOf(t); if (k >= 0) l.splice(k, 1); } const t: Tree = { x: X + hash2(i, 1) - 0.5, z: Z, r: 1.6, h: 14, L: 70, ex: 0.1, br: 0.95, rg: 0.85 }; poplar(t, hash2(i, 5)); town.at(t.x, t.z).trees.push(t); } // rad topoľov pri I/62 smerom na Sereď
   const P = { x: 0, z: 0, tx: 1, tz: 0 };
-  for (const e of town.edges) { const n = town.names[e.name], main = n === 'Cesta I/62' || n === 'Cesta I/75', out = e.cls === 1 && (n === 'Dánoš' || (!n && e.w > 6.5 && e.i !== 59)); if (!(main || out) || e.flags & 3 || e.len < 40) continue;
-    for (let s = 25; s < e.len - 8; s += 50) for (const sd of [1, -1]) { town.point(e, s, P); const o = (e.w / 2 + (main ? 1.35 : 0.75)) * sd, x = P.x + P.tz * o, z = P.z - P.tx * o; if (Math.abs(x) > 3990 || z < -2790 || z > 5190 || town.at(x, z).b.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + 6)) continue; const q = town.nearest(x, z, 9, (k) => k !== e && k.cls < 4 && k.name !== e.name); if (q && q.d < q.e.w / 2 + 2) continue; add(posts, x, z, [x, z, P.tx, P.tz]); } }
+  for (const e of town.edges) { const n = town.names[e.name], main = /^Cesta I\//.test(n), out = e.cls === 1 && (n === 'Dánoš' || (!n && e.w > 6.5 && e.i !== 59)); if (!(main || out) || e.flags & 3 || e.len < 40) continue;
+    for (let s = 25; s < e.len - 8; s += 50) for (const sd of [1, -1]) { town.point(e, s, P); const o = (e.w / 2 + (main ? 1.35 : 0.75)) * sd, x = P.x + P.tz * o, z = P.z - P.tx * o; if (outside(x, z) > -10 || town.at(x, z).b.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + 6)) continue; if (e.nad && naNadjazde(P.x, P.z)) continue; const q = town.nearest(x, z, 9, (k) => k !== e && k.cls < 4 && !k.most && k.name !== e.name); if (q && q.d < q.e.w / 2 + 2) continue; add(posts, x, z, [x, z, P.tx, P.tz]); } }
   // Dánoš: vedenie a lampy na strane poľa
   { const e = town.edges[434]; if (e && town.names[e.name] === 'Dánoš') { const p: number[][] = []; for (let s = 6; s < e.len - 20; s += 37) { town.point(e, s, P); const k = P.tz > 0 ? 1 : -1, nx = P.tz * k, nz = -P.tx * k, o = e.w / 2 + 2.3; p.push([P.x + nx * o, P.z + nz * o, -nx, -nz]); } town.poles.push({ street: 'Dánoš', cls: 1, p, con: true } as any); } }
   // hlavná ulica: stĺpy s lampami na južnej strane medzi Pionierskou a kostolom, polohy podľa tieňov na leteckej snímke [x, sever, smer k ceste]
@@ -45,11 +48,11 @@ export function guardrails() {
   { const e = town.edges.filter((q) => /tišie/.test(town.names[q.name])); for (const q of e) { const p: Q[] = []; for (let i = 0; i < q.p.length; i += 2) p.push([q.p[i], -q.p[i + 1]]); strip(p, 1, -2.55, 2.55, 0xb3aea3, 2, 0.0235); } }
   const RED = 0x84544a, Z: Q[] = [[643, 388], [635.5, 388.6], [621.6, 392.6], [611.3, 396.5], [600.5, 396.9], [590.6, 393.8], [578.6, 389], [559.5, 379.4], [555.1, 373.1], [552.8, 365.5], [553.6, 360]]; strip(Z, -1, 2.6, 4.05, RED);
   strip([[566.7, 345.7], [577, 341.7], [584.6, 338.1], [598.1, 334.6], [609.7, 331.4], [623.2, 329.8], [628.6, 329]], 1, 2.6, 4.05, RED); strip([[634.4, 329], [637.5, 329.4], [651.5, 329.8], [663, 331], [676.1, 333.8], [690.9, 336.9], [702.8, 339.7], [709.6, 345.3], [712, 357.6], [710.4, 366.7], [704.8, 373.5], [700, 378.6], [694.5, 381.4], [685.3, 383.8], [675.8, 384.6], [665, 385], [655.9, 385.8]], 1, 2.6, 4.05, RED); strip([[632.9, 384.5], [631, 333.5]], 1, -0.75, 0.75, RED); roads();
-  const free = (x: number, z: number, e: Edge) => { const q = town.nearest(x, z, 11, (o) => o.cls < 4 && o !== e && !(o.name === e.name && !(o.flags & 1) && !(e.flags & 1))); if (q && q.d < q.e.w / 2 + 1.5) return false; for (const s of town.at(x, z).surf) if (pointInRing(x, z, s.ring) && !s.holes.some((h) => pointInRing(x, z, h))) return false; for (const b of town.at(x, z).b) if (Math.hypot(b.x - x, b.z - z) < b.r + 1) return false; return true; };
+  const free = (x: number, z: number, e: Edge, tx: number, tz: number) => { const q = town.nearest(x, z, 11, (o) => o.cls < 4 && !o.most && o !== e && !(o.name === e.name && !(o.flags & 1) && !(e.flags & 1))); if (q && q.d < q.e.w / 2 + 1.5) return false; /* križovanie dvoch vetiev tej istej cesty v jednej rovine: zvodidlo nesmie zatarasiť druhú vetvu */ const k = town.nearest(x, z, 11, (o) => o.cls < 4 && !o.most && o !== e && o.name === e.name && o.a !== e.a && o.a !== e.b && o.b !== e.a && o.b !== e.b); if (k && k.d < k.e.w / 2 + 1.5 && Math.abs(k.tx * tz - k.tz * tx) > 0.3) return false; for (const s of town.at(x, z).surf) if (!(s.m === 5 && podMostom(x, z)) && pointInRing(x, z, s.ring) && !s.holes.some((h) => pointInRing(x, z, h))) return false; for (const b of town.at(x, z).b) if (Math.hypot(b.x - x, b.z - z) < b.r + 1) return false; return true; };
   for (const e of town.edges) {
-    const n = town.names[e.name]; if (e.cls || e.flags & 2 || (n !== 'Cesta I/62' && n !== 'Cesta I/75')) continue; const N = Math.max(1, Math.round(e.len / 8)), P = { x: 0, z: 0, tx: 1, tz: 0 };
+    const n = town.names[e.name]; if (e.cls || e.flags & 2 || !/^Cesta I\//.test(n)) continue; const N = Math.max(1, Math.round(e.len / 8)), P = { x: 0, z: 0, tx: 1, tz: 0 };
     for (const sd of [1, -1]) { let run: number[][] = []; const flush = () => { if (run.length > 2) for (let i = 0; i + 1 < run.length; i++) { const [ax, az] = run[i], [bx, bz] = run[i + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.5) continue; add(items, (ax + bx) / 2, (az + bz) / 2, [ax, az, bx, bz, i === 0 ? 1 : i + 2 === run.length ? 2 : 0]); rails.push([(ax + bx) / 2, (az + bz) / 2, (bx - ax) / l, (bz - az) / l, l / 2, 0.42, 0.08, 1]); } run = []; };
-      for (let i = 0; i <= N; i++) { town.point(e, Math.min(e.len - 0.01, (i * e.len) / N), P); const o = (e.w / 2 + 0.95) * sd, x = P.x + P.tz * o, z = P.z - P.tx * o; if (x > -3995 && x < 3395 && Math.abs(z) < 2795 && wanted(n, x, -z, sd, P.tx) && free(x, z, e)) run.push([x, z]); else flush(); } flush(); }
+      for (let i = 0; i <= N; i++) { town.point(e, Math.min(e.len - 0.01, (i * e.len) / N), P); const o = (e.w / 2 + 0.95) * sd, x = P.x + P.tz * o, z = P.z - P.tx * o; if (outside(x, z) < -5 && !(e.nad && naNadjazde(P.x, P.z)) && wanted(n, x, -z, sd, P.tx) && free(x, z, e, P.tx, P.tz)) run.push([x, z]); else flush(); } flush(); }
   }
 }
 const PR = [[0.42, 0], [0.47, 0.055], [0.53, 0.055], [0.57, 0], [0.62, 0.055], [0.68, 0.055], [0.73, 0]];

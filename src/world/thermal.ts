@@ -9,7 +9,7 @@ import type { K } from './landmarks';
 export const POOL = {
   x: 2163.6, z: -475.2, R: 43.6, Y: 1.1, W: 0.9, kid: { x: 2221.2, z: -415, R: 16.6 }, top: [2112.8, 6.3, -465.5],
   basins: [] as { ring: Float32Array; x: number; z: number }[], water: [] as { ring: Float32Array; y: number }[], solid: null as GeoBuf | null, terrace: new Float32Array(0), beds: [] as number[][],
-  slide: [] as number[][], slide2: [] as number[][],
+  slide: [] as number[][], slide2: [] as number[][], /** plytké bazény v Galante a na dvoroch */ shallow: [] as Float32Array[],
 };
 type P2 = [number, number];
 const area = (r: ArrayLike<number>) => { let a = 0; const n = r.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; a += r[i * 2] * r[j * 2 + 1] - r[j * 2] * r[i * 2 + 1]; } return a / 2; };
@@ -75,4 +75,4 @@ export function thermal(k: K, rails: number[][]) {
   town.tops.push({ x: 2150, z: -462, r: 90, f: (x, z) => { if (inC(x, z)) { for (const q of main) if (pointInRing(x, z, q)) return 0.06; return Y; } if (x > 2076 && x < 2126 && z < -453 && z > -482 && pointInRing(x, z, terr)) return pointInRing(x, z, dojazd) ? 0.06 : Y; if (x > 2120.8 && x < 2126 && Math.abs(z + 457) < 1.6) return Y; const st = (d: number) => Math.max(0, Y * (1 - d / 2.2)); if (Math.abs(z + 457) < 1.6 && x > 2118.5 && x < 2121) return st(2120.8 - x); if (Math.abs(z + 470) < 1.6 && x > 2206 && x < 2209.3) return st(x - 2207); if (Math.abs(x - 2182.8) < 1.6 && z > -437 && z < -433.7) return st(z + 436); const e = Math.hypot(x - POOL.kid.x, z - POOL.kid.z); return e < POOL.kid.R ? 0.05 : e < POOL.kid.R + 1.7 ? 0.36 : -99; } });
 }
 /** v ktorom bazéne stojí bod (−1 mimo, 9 brodítko) */
-export function inPool(x: number, z: number) { if (x < 2080 || x > 2240 || z < -520 || z > -395) return -1; for (let i = 0; i < POOL.basins.length; i++) if (pointInRing(x, z, POOL.basins[i].ring)) return i; return Math.hypot(x - POOL.kid.x, z - POOL.kid.z) < POOL.kid.R ? 9 : -1; }
+export function inPool(x: number, z: number) { if (x > 3400) { for (const r of POOL.shallow) if (Math.abs(r[0] - x) < 45 && Math.abs(r[1] - z) < 45 && pointInRing(x, z, r)) return 9; return -1; } if (x < 2080 || x > 2240 || z < -520 || z > -395) return -1; for (let i = 0; i < POOL.basins.length; i++) if (pointInRing(x, z, POOL.basins[i].ring)) return i; return Math.hypot(x - POOL.kid.x, z - POOL.kid.z) < POOL.kid.R ? 9 : -1; }

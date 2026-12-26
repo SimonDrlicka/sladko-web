@@ -4,9 +4,13 @@ import { parseAst } from 'rolldown/parseAst';
 import { speaker, STREET, vkey } from '../../src/audio/vkey.ts';
 
 const root = new URL('../../', import.meta.url), read = (f) => fs.readFileSync(new URL(f, root), 'utf8');
-const NAMES = new Set(['dano', 'irma', 'zoli', 'betonik', 'rudo', 'cmelo', 'titulko', 'gugl', 'plavcik', 'lujza', 'fero', 'pista', 'vaha', 'risko', 'plavec', 'Irma', 'Babka Irma', 'Zoli', 'Betónik', 'Rudo', 'Čmelo', 'Lujza', 'Plavec', 'Fero', 'Pišta', 'Riško', /* Košúty */ 'etela', 'bozka', 'dodo', 'grof', 'zavora', 'mytnik', 'straznik', 'Etela', 'Božka', 'Dodo', 'Gróf', 'Závora', 'Mýtnik', 'Strážnik']);
-/** misie v Košútoch a ich pomocné funkcie: kto v nich hovorí */
-const KOS = new Set(['story3', 'kos', 'autobal', 'zamok', 'side3']), HELP = { say: true, krik: 'dodo', wake: 'straznik' };
+const NAMES = new Set(['dano', 'irma', 'zoli', 'betonik', 'rudo', 'cmelo', 'titulko', 'gugl', 'plavcik', 'lujza', 'fero', 'pista', 'vaha', 'risko', 'plavec', 'Irma', 'Babka Irma', 'Zoli', 'Betónik', 'Rudo', 'Čmelo', 'Lujza', 'Plavec', 'Fero', 'Pišta', 'Riško', /* Košúty */ 'etela', 'bozka', 'dodo', 'grof', 'zavora', 'mytnik', 'straznik', 'Etela', 'Božka', 'Dodo', 'Gróf', 'Závora', 'Mýtnik', 'Strážnik', /* Galanta a Gáň */ 'aranka', 'vendo', 'vonavka', 'technik1', 'technik2', 'milos', 'duri', 'pani', 'nika', 'strazca', 'bankarka', 'predajca', 'paragraf', 'kapelnik', 'vilma', 'bohus', 'klapka', 'lola', 'tono', 'blesk', 'zenich', 'nevesta', 'svokor', 'matrika', 'kameraman', 'Teta Aranka', 'Aranka', 'Vendo', 'Vendo Šachta', 'Režisér Klapka', 'Nika', 'Ďuri Kufrík', 'Riaditeľ Vôňavka', 'Nadporučík Paragraf', 'Strážnik banky', 'Dodo Hadica', 'Pán Bohuš', 'Technik', 'Dispečer', 'Estebán', 'Rozália', 'Výťah', 'Pani zo zastávky', 'Pani s dáždnikom', 'Pán so psom', 'Babka s taškou', 'Hlas z balkóna', 'Hlas z okna', 'Hlas zo skrine', 'Klientka', 'Klient', 'Diváčka', 'Teta z tretieho kolena']);
+/** misie v Galante a v Gáni */
+const GAL = ['gal', 'gal1', 'gal2', 'gal3', 'galudia', 'dron', 'podzemie', 'trezor', 'tabula', 'plan', 'prep', 'prep2', 'prep3', 'prep4', 'jazda', 'lup', 'lup2', 'lupk', 'gan1', 'gan2'], NOVE = new Set(GAL);
+/** misie v Košútoch a ďalej na východ; ich pomocné funkcie: kto v nich hovorí */
+const KOS = new Set(['story3', 'kos', 'autobal', 'zamok', 'side3', ...GAL]), HELP = { say: true, rec: true, krik: 'dodo', wake: 'straznik' };
+/** výkriky nad hlavou v Galante: ktorá postava sa skrýva za premennou */
+const KRIK = { 'gal1:G.h': 'gauner', 'gal3:t': 'gauner', 'gal3:str': 'gauner', 'plan:str': 'strazca', 'prep:du': 'duri', 'prep:iny([ve, du])': ['vendo', 'duri'], 'prep2:V': 'vilma', 'prep2:sv': 'vilma', 'prep4:q.c.driver': 'muz', 'gan1:L': 'lola', 'gan1:z': 'zenich', 'pool:n.h': 'plavcik', 'pool:w.h': 'plavcik' };
 /** číslo známe až počas hry; veta s ním sa z nahrávky vynechá */
 const HOLE = '0\u0001', NUM = /^(P\.inv\.|Math\.)|\.length$/;
 /** náhodné stretnutia na ulici: kto sa môže prihovoriť */
@@ -17,12 +21,15 @@ const walk = (n, f) => { if (f(n) !== false) for (const k of kids(n)) walk(k, f)
 /** tier 1 = príbeh a pomenované postavy, tier 2 = náhodní obyvatelia a klebety */
 export function lines() {
   const out = new Map(), miss = [], tables = {};
+  /** stále postavy s ponukou rozhovoru */ const stale = ['story', 'galudia'].flatMap((f) => { const s = read(`src/missions/${f}.ts`); return menus(parseAst(s, { lang: 'ts' }), (n) => s.slice(n.start, n.end)); });
   const add = (who, text, tier) => { if (STREET[who]) { for (const w of STREET[who]) put1(w, text, tier); } else put1(who, text, tier); };
-  const put1 = (who, text, tier) => { if (!/\p{L}/u.test(text)) return; const w = speaker(who), id = vkey(w, text.replace(/\u0001/g, '')), o = out.get(id); if (o) o.tier = Math.min(o.tier, tier); else if (spoken(text)) out.set(id, { id, who: w, text: spoken(text), tier }); };
+  const put1 = (who, text, tier) => { if (!/\p{L}/u.test(text) || NAMES.has(text)) return; const w = speaker(who), id = vkey(w, text.replace(/\u0001/g, '')), o = out.get(id); if (o) o.tier = Math.min(o.tier, tier); else if (spoken(text)) out.set(id, { id, who: w, text: spoken(text), tier }); };
   for (const n of parseAst(read('src/actors/lines.ts'), { lang: 'ts' }).body) for (const d of n.declaration?.declarations || []) if (d.init?.type === 'ArrayExpression') tables[d.id.name] = d.init;
-  for (const f of ['ai', 'story', 'story1', 'story2', 'scene', 'side', 'pool', 'story3', 'kos', 'autobal', 'zamok', 'side3']) {
+  for (const f of ['ai', 'story', 'story1', 'story2', 'scene', 'side', 'pool', 'story3', 'kos', 'autobal', 'zamok', 'side3', ...GAL]) {
     const src = read(`src/missions/${f}.ts`), ast = parseAst(src, { lang: 'ts' }), cut = (n) => src.slice(n.start, n.end), decl = {};
     walk(ast, (n) => { if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && n.init) (decl[n.id.name] ??= []).push(n.init); });
+    /** tabuľka viet, aj vnorená: PUB[0] */
+    const tab = (n) => (n.type === 'Identifier' ? (decl[n.name]?.length === 1 ? tab(decl[n.name][0]) : null) : n.type === 'MemberExpression' && n.computed && typeof n.property.value === 'number' ? tab(n.object)?.elements?.[n.property.value] : n.type === 'ArrayExpression' ? n : null);
     /** všetky možné texty výrazu; null = skladá sa až počas hry */
     const all = (n, depth = 0) => {
       if (!n || depth > 8) return null; const r = (x) => all(x, depth + 1), join = (L) => { const q = L.map(r); return q.some((x) => !x) ? null : q.flat(); };
@@ -33,20 +40,23 @@ export function lines() {
         case 'ArrayExpression': return join(n.elements);
         case 'ObjectExpression': return join(n.properties.map((p) => p.value));
         case 'ParenthesizedExpression': case 'TSAsExpression': case 'TSNonNullExpression': return r(n.expression);
-        case 'MemberExpression': if (!n.computed) return n.object.name === 'T' && tables[n.property.name] ? r(tables[n.property.name]) : null; return n.object.type === 'ArrayExpression' || n.object.type === 'ObjectExpression' || (KOS.has(f) && decl[n.object.name]?.length === 1 && decl[n.object.name][0].type === 'ArrayExpression') ? r(n.object) : null;
-        case 'CallExpression': return /(^|\.)pick$/.test(cut(n.callee)) ? r(n.arguments[0]) : null;
+        case 'MemberExpression': if (!n.computed) return n.object.name === 'T' && tables[n.property.name] ? r(tables[n.property.name]) : null; return n.object.type === 'ArrayExpression' || n.object.type === 'ObjectExpression' || (KOS.has(f) && decl[n.object.name]?.length === 1 && decl[n.object.name][0].type === 'ArrayExpression') ? r(n.object) : NOVE.has(f) && tab(n.object) ? r(tab(n.object)) : null;
+        case 'CallExpression': return /(^|\.)(pick|iny)$/.test(cut(n.callee)) ? r(n.arguments[0]) : null;
         case 'Identifier': return decl[n.name]?.length === 1 ? r(decl[n.name][0]) : null;
         default: return null;
       }
     };
     const put = (who, n, tier = 1) => { const t = all(n); if (t) for (const w of [who].flat()) for (const s of t) add(w, s, tier); else miss.push(`${f}.ts  ${[who].flat().join('/')}: ${cut(n).slice(0, 150)}`); };
     const gossip = (n) => /GOSSIP/.test(cut(n));
+    /* plavčík Majo má odpovede v premennej */ if (f === 'pool') walk(ast, (n) => { if (n.type === 'VariableDeclarator' && n.id.name === 'txt') put('plavcik', n.init); if (n.type === 'AssignmentExpression' && n.left.name === 'txt') put('plavcik', n.right); });
     walk(ast, (n) => {
       if (n.type === 'CallExpression') {
         const c = cut(n.callee), [a, b] = n.arguments;
         if (c === 'm.say') { if ((f === 'scene' || KOS.has(f)) && a.type === 'Identifier') return; /* pomocná funkcia, texty sú v jej volaniach */ const w = all(a); if (/^w\.s\[|^q\.s$/.test(cut(b)) || cut(b).includes('Správne!')) return; /* nižšie, z tabuliek */ if (w) put(w, b); else if (!/^LN\[/.test(cut(a)) && a.name !== 'w2') miss.push(`${f}.ts  ?: ${cut(n).slice(0, 120)}`); }
-        else if (KOS.has(f) && HELP[c]) { const w = c === 'say' ? all(a) : HELP[c], t = c === 'say' ? b : a; if (w && t) put(w, t); }
-        else if (c === 'g.peds.say') { const v = cut(a); if (/^(n\.)?h$/.test(v) && f === 'story') put(menus(ast, cut), b); else { const w = { 'p.h': 'dano', be: 'betonik', r: 'rudo', 'G[0]': 'gauner', 'G[0].h': 'gauner' }[v]; put(w || ['muz', 'zena'], b, w ? 1 : 2); } }
+        else if (c === 'g.snd.say' && NOVE.has(f) && NAMES.has(n.arguments[3]?.value) && a.type === 'Literal') put(n.arguments[3].value, a);
+        else if (c === 'pyta') put('aranka', b);
+        else if (KOS.has(f) && HELP[c]) { const w = HELP[c] === true ? (n.arguments.length > 1 ? all(a) : null) : HELP[c], t = HELP[c] === true ? b : a; if (w && t) put(w, t); }
+        else if (c === 'g.peds.say') { const v = cut(a); if (/^(n\.)?h$/.test(v) && f === 'story') put(stale, b); else { const w = KRIK[`${f}:${v}`] || { 'p.h': 'dano', be: 'betonik', r: 'rudo', 'G[0]': 'gauner', 'G[0].h': 'gauner' }[v]; put(w || ['muz', 'zena'], b, w ? 1 : 2); } }
         else if (c === 'g.hud.dialog' && NAMES.has(a?.value) && n.arguments[3] && n.arguments[3].type !== 'Literal') put(a.value, b); /* dialóg s postavou znie nahlas */
         else if (c === 'menu' && a?.type === 'Literal') {
           for (const x of n.arguments.slice(1)) {
@@ -56,9 +66,18 @@ export function lines() {
           if (n.arguments.length < 4) for (const s of ['Maj sa!', 'Drž sa, Dano.', 'Tak ahoj.']) add(a.value, s, 1);
         }
       }
-      if (n.type === 'ArrayExpression' && n.elements.length === 2 && n.elements[0]?.type === 'Literal' && NAMES.has(n.elements[0].value) && n.elements[1] && !/Function/.test(n.elements[1].type)) put(n.elements[0].value, n.elements[1]);
+      if (n.type === 'ArrayExpression' && n.elements.length === 2 && n.elements[0]?.type === 'Literal' && NAMES.has(n.elements[0].value) && n.elements[1] && !/Function/.test(n.elements[1].type) && !NAMES.has(n.elements[1].value)) put(n.elements[0].value, n.elements[1]);
     });
     walk(ast, (n) => { if (n.type === 'ArrayExpression' && n.elements.length === 5 && NAMES.has(n.elements[3]?.value)) put(n.elements[3].value, n.elements[4]); });
+    if (NOVE.has(f)) walk(ast, (n) => {
+      /* [kedy, kto, čo] */ if (n.type === 'ArrayExpression' && n.elements.length === 3 && NAMES.has(n.elements[1]?.value) && n.elements[0]?.type !== 'ArrayExpression') { put(n.elements[1].value, n.elements[2]); if (f === 'gan2' && n.elements[0].type === 'Literal' && typeof n.elements[0].value === 'string') put('dano', n.elements[0]); }
+      /* { duri: '…', zoli: '…' }: hovorí ten, koho si hráč vybral do partie */ if (n.type === 'ObjectExpression' && n.properties.length && n.properties.every((p) => p.type === 'Property' && NAMES.has(p.key.name) && /^(Literal|TemplateLiteral|ConditionalExpression)$/.test(p.value.type) && all(p.value)) && n.properties.some((p) => all(p.value).some((s) => /\p{L} \p{L}/u.test(s)))) for (const p of n.properties) put(p.key.name, p.value);
+      /* dvojica, v ktorej je kto premenná */ if (n.type !== 'ArrayExpression' || n.elements.length !== 2 || !/^(Identifier|MemberExpression|ConditionalExpression|CallExpression)$/.test(n.elements[0]?.type) || !n.elements[1] || (n.elements[0].type === 'CallExpression' && !/^iny\(/.test(cut(n.elements[0])))) return; const [a, b] = n.elements;
+      /* [['', 'vendo', 'aranka'][i], ['', 'A', 'B'][i]] */ if (a.type === 'MemberExpression' && b.type === 'MemberExpression' && a.object.type === 'ArrayExpression' && b.object.type === 'ArrayExpression') { a.object.elements.forEach((e, i) => NAMES.has(e.value) && put(e.value, b.object.elements[i])); return; }
+      if (!all(b)?.some((s) => /\p{L} \p{L}/u.test(s))) return; const D = a.type === 'Identifier' && decl[a.name]?.[0];
+      /* [zi, zi === 'zoli' ? 'A' : 'B'], kde zi = plán || 'duri' */ if (D?.type === 'LogicalExpression' && b.type === 'ConditionalExpression' && b.test.type === 'BinaryExpression') { put(b.test.right.value, b.consequent); put(D.right.value, b.alternate); return; }
+      const w = all(a); if (w?.every((e) => NAMES.has(e))) put(w, b); else miss.push(`${f}.ts  kto?: ${cut(n).slice(0, 170)}`);
+    });
     if (f === 'story1') for (const L of decl.W || []) if (L.type === 'ArrayExpression') L.elements.forEach((o, i) => { const p = Object.fromEntries((o.properties || []).map((q) => [q.key.name, q.value])); if (p.s && p.t) put(all(p.n)[0].endsWith('Titulko') ? 'titulko' : 'zak' + i, p.s); });
     if (f === 'story1') walk(ast, (n) => { if (n.type !== 'ObjectExpression') return; const p = Object.fromEntries(n.properties.map((q) => [q.key?.name, q.value])); if (p.n && p.a && p.l && p.s) put('gugl', p.s); });
     if (f === 'story2') for (const L of decl.Q || []) for (const e of L.elements) if (e.elements?.length === 3) { const c = all(e.elements[2])[0]; put('titulko', e.elements[0]); add('titulko', `Správne! ${c}`, 1); add('titulko', `Zle. ${c}`, 1); }
@@ -67,16 +86,22 @@ export function lines() {
     if (f === 'story3') walk(ast, (n) => { if (n.type !== 'ObjectExpression') return; const p = Object.fromEntries(n.properties.map((q) => [q.key?.name, q.value])); if (p.no && p.a && p.b) for (const t of [p.a, p.b]) put('etela', t); });
     if (f === 'side') walk(ast, (n) => { if (n.type === 'Property' && n.key.name === 'say') put('dano', n.value); if (n.type === 'FunctionDeclaration' && n.id.name === 'photoInfo') walk(n.body, (q) => { if (q.type === 'ReturnStatement' && q.argument) put('gugl', q.argument); }); });
     if (f === 'side') for (const L of decl.Q || []) if (L.type === 'ObjectExpression') for (const q of L.properties) if (EV[q.key.name]) put(EV[q.key.name], q.value.elements[0], 2);
-    if (f === 'story') for (const w of ['irma', 'lujza']) { put(w, decl.HINT[0]); add(w, 'Všetko si vyriešil, Danko. Teraz sa choď poriadne najesť.', 1); }
+    /* vety, ktoré sa z tabuľky vyberú až počas hry */ const rows = (k, n) => (decl[k] || []).filter((q) => q.type === 'ArrayExpression').flatMap((q) => q.elements).filter((q) => q?.type === 'ArrayExpression' && q.elements.length === n).map((q) => q.elements);
+    if (f === 'gal2') for (const q of rows('STOPY', 4)) { put('dano', q[2]); put('pani', q[3]); }
+    if (f === 'gal3') rows('Q', 4).forEach((q, i) => put(i % 2 ? 'dano' : 'vendo', q[3]));
+    if (f === 'gan1') put('lola', decl.NAL[0]);
+    if (f === 'gan2') { put('klapka', decl.STRIH[0]); for (const q of rows('OT', 2)) put('lola', q[0]); }
+    if (f === 'prep4') { for (const s of all(decl.MENA[0])) add('dodo', `${s} UŠLA! VRÁŤ SA, ${s}!`, 1); walk(ast, (n) => { if (n.type === 'CallExpression' && cut(n.callee) === 'otras') put('dodo', n.arguments[1]); }); }
+    if (f === 'story') for (const w of ['irma', 'lujza', 'bozka', 'aranka']) { put(w, decl.HINT[0]); put(w, decl.TU[0]); add(w, 'Všetko si vyriešil, Danko. Teraz sa choď poriadne najesť.', 1); }
   }
   for (const k in tables) if (k !== 'pick') { const t = tables[k].elements.map((e) => e.value ?? e.quasis?.[0].value.cooked).filter((s) => typeof s === 'string'); for (const s of t) for (const w of k === 'COP' ? ['policajt'] : ['muz', 'zena']) add(w, s, 2); }
   /* vety priamo v peds.ts; `b` je postava z príbehu, do ktorej hráč udrel */
-  const peds = read('src/actors/peds.ts'), story = read('src/missions/story.ts'), named = menus(parseAst(story, { lang: 'ts' }), (n) => story.slice(n.start, n.end));
-  const vety = (x) => walk(x, (q) => { if (q.type === 'Literal' && typeof q.value === 'string') for (const w of ['muz', 'zena']) add(w, q.value, 2); });
+  const peds = read('src/actors/peds.ts'), named = [...stale, 'plavcik'];
+  const vety = (x) => walk(x, (q) => { if (q.type === 'BinaryExpression') return false; /* porovnanie, nie veta */ if (q.type === 'Literal' && typeof q.value === 'string') for (const w of ['muz', 'zena']) add(w, q.value, 2); });
   walk(parseAst(peds, { lang: 'ts' }), (n) => {
     /* rozhovor s okoloidúcim */ if (n.type === 'AssignmentExpression' && n.left.name === 'first') vety(n.right); if (n.type === 'VariableDeclarator' && n.id.name === 'open' && n.init) vety(n.init); if (n.type === 'CallExpression' && peds.slice(n.callee.start, n.callee.end) === 'g.hud.dialog' && n.arguments[1].type === 'Literal') vety(n.arguments[1]);
     if (n.type !== 'CallExpression' || peds.slice(n.callee.start, n.callee.end) !== 'this.say') return; const b = n.arguments[0].name === 'b';
-    walk(n.arguments[1], (q) => { if (q.type === 'Literal' && typeof q.value === 'string') for (const w of b ? named : ['muz', 'zena']) add(w, q.value, b ? 1 : 2); });
+    walk(n.arguments[1], (q) => { if (q.type === 'BinaryExpression' || (q.type === 'CallExpression' && /\.has$/.test(peds.slice(q.callee.start, q.callee.end)))) return false; if (q.type === 'Literal' && typeof q.value === 'string') for (const w of b ? named : ['muz', 'zena']) add(w, q.value, b ? 1 : 2); });
   });
   const radio = read('src/audio/radio.ts'); walk(parseAst(radio, { lang: 'ts' }), (n) => { if (n.type !== 'ObjectExpression') return; const p = Object.fromEntries(n.properties.map((q) => [q.key?.name, q.value])); if (p.dj) for (const e of p.dj.elements) add(p.name.value.replace(/ [\d.]+$/, '').replace(/ /g, ''), e.value, 2); });
   return { lines: [...out.values()], miss };

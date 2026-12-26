@@ -5,7 +5,7 @@ import { clamp } from '../core/util';
 import { layout } from '../world/buildings';
 import { fenceStyle } from '../world/fences';
 import { SPECIES, speciesOf } from '../world/trees';
-import { billboards, conts, hangars, rails } from '../world/landmarks';
+import { SOLIDS, billboards, conts, hangars, rails } from '../world/landmarks';
 import { POOL } from '../world/thermal';
 import type { World as GWorld } from '../world/world';
 
@@ -19,13 +19,13 @@ export const qY = (ux: number, uz: number) => { const a = Math.atan2(-uz, ux) / 
 
 export class Phys {
   w: RAPIER.World; ev: RAPIER.EventQueue; own = new Map<number, Own>(); private st = new Map<number, { b: RAPIER.RigidBody; h: number[] }>(); private acc = 0; alpha = 0; readonly dt = 1 / 60; pre: ((dt: number) => void)[] = []; post: (() => void)[] = []; onForce: ((a: Own | undefined, b: Own | undefined, f: number, c1: number, c2: number) => void)[] = [];
-  private ray: RAPIER.Ray; private poleC = new Map<number, number[][]>(); private signC = new Map<number, any[]>(); private extra = new Map<number, number[][]>(); private solid = new Map<number, GeoBuf>();
+  private ray: RAPIER.Ray; private poleC = new Map<number, number[][]>(); private signC = new Map<number, any[]>(); private extra = new Map<number, number[][]>(); private solid = new Map<number, GeoBuf[]>();
   constructor(private g: GWorld) {}
   async init() {
     await RAPIER.init(); this.w = new RAPIER.World({ x: 0, y: -11.5, z: 0 }); this.w.timestep = this.dt; this.ev = new RAPIER.EventQueue(true); this.ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     const put = (m: Map<number, any[]>, x: number, z: number, v: any) => { const k = ckey(cof(x), cof(z)); let l = m.get(k); if (!l) m.set(k, (l = [])); l.push(v); };
     for (const p of this.g.street.poles) put(this.poleC, p[0], p[1], p); for (const s of this.g.street.signs) put(this.signC, s.x, s.z, s);
-    for (const c of conts) put(this.extra, c[0], c[1], [c[0], c[1], c[2], c[3], 6.1, 1.3 * c[4], 1.22]); for (const h of hangars) put(this.extra, h[0], h[1], [h[0], h[1], h[2], h[3], 9, 3, 7.6]); for (const b of billboards) for (const s of [-1.7, 1.7]) put(this.extra, b[0], b[1], [b[0] + b[2] * s, b[1] + b[3] * s, 1, 0, 0.12, 2.3, 0.12]); for (const r of rails) put(this.extra, r[0], r[1], r); if (POOL.solid) this.solid.set(ckey(cof(POOL.x), cof(POOL.z)), POOL.solid);
+    for (const c of conts) put(this.extra, c[0], c[1], [c[0], c[1], c[2], c[3], 6.1, 1.3 * c[4], 1.22]); for (const h of hangars) put(this.extra, h[0], h[1], [h[0], h[1], h[2], h[3], 9, 3, 7.6]); for (const b of billboards) for (const s of [-1.7, 1.7]) put(this.extra, b[0], b[1], [b[0] + b[2] * s, b[1] + b[3] * s, 1, 0, 0.12, 2.3, 0.12]); for (const r of rails) put(this.extra, r[0], r[1], r); if (POOL.solid) SOLIDS.push([POOL.x, POOL.z, POOL.solid]); for (const [x, z, q] of SOLIDS) put(this.solid as Map<number, any[]>, x, z, q);
   }
   /** telesá blokov okolo bodu (max. 1 blok za volanie, all = všetky) */
   stream(x: number, z: number, all = false, R = 170) {
@@ -52,8 +52,8 @@ export class Phys {
     }
     for (const p of this.poleC.get(k) || []) add(RAPIER.ColliderDesc.cylinder(3, 0.16).setTranslation(p[0], 3, p[1]), { k: 'pole', o: p });
     for (const s of this.signC.get(k) || []) if (!s.down) { const q = add(RAPIER.ColliderDesc.cylinder(1.1, 0.06).setTranslation(s.x, 1.1, s.z).setSensor(true).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS), { k: 'sign', o: s }); s.col = q; }
-    { const t = this.solid.get(k); if (t) add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i)), ground, G, 0.8); }
-    for (const e of this.extra.get(k) || []) box(e[0], e[5], e[1], e[4], e[5], e[6], e[2], e[3], undefined, e[7] ? F : G);
+    for (const t of this.solid.get(k) || []) add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES), ground, G, 0.8);
+    for (const e of this.extra.get(k) || []) box(e[0], e[5] + (e[8] || 0), e[1], e[4], e[5], e[6], e[2], e[3], undefined, e[7] ? F : G); /* e[8] = výška spodnej hrany */
   }
   /** odstráni jeden statický prvok (zlomený strom) */
   drop(h: number) { const c = this.w.getCollider(h); this.own.delete(h); if (c) this.w.removeCollider(c, false); }
@@ -61,6 +61,8 @@ export class Phys {
   cast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, groups = ig(0xffff, GR.ST | GR.LOW | GR.VEH), ex?: RAPIER.RigidBody, /** druhé vynechané teleso, napríklad príves */ ex2?: RAPIER.RigidBody): Hit | null {
     const r = this.ray; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz; const h = this.w.castRayAndGetNormal(r, max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups, undefined, ex, ex2 ? (c) => c.parent()?.handle !== ex2.handle : undefined); if (!h) return null; const t = h.timeOfImpact; return { x: ox + dx * t, y: oy + dy * t, z: oz + dz * t, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z, t, own: this.own.get(h.collider.handle), c: h.collider };
   }
+  /** zmestí sa sem auto tak, že nezasahuje do plotu, múru, stromu ani stĺpa? */
+  volne(x: number, z: number, yaw: number, hw: number, hl: number) { const s = Math.sin(yaw / 2), c = Math.cos(yaw / 2); return !this.w.intersectionWithShape({ x, y: town.ground(x, z) + 0.75, z }, { x: 0, y: s, z: 0, w: c }, new RAPIER.Cuboid(hw, 0.42, hl), RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, ig(0xffff, GR.ST | GR.LOW)); }
   onSense: ((a: Own, b: Own | undefined, c1: number, c2: number) => void)[] = [];
   step(dt: number) {
     this.acc = Math.min(this.acc + dt, 0.07); let n = 0;

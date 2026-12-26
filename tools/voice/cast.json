@@ -95,6 +95,15 @@
     "hlas": "",
     "google": "sk-SK-Chirp3-HD-Sadaltager"
   },
+  "plavcik": {
+    "opis": "Plavčík Majo z kúpaliska v Sládkovičove, 35, lenivá autorita",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 0.94
+  },
   "risko": {
     "opis": "Riško Turbo, pretekár z Galanty, 22, drzý",
     "pohlavie": "male",
@@ -174,6 +183,242 @@
     "voice_id": "",
     "hlas": "",
     "ako": "vaha"
+  },
+  "aranka": {
+    "opis": "Teta Aranka, bývalá účtovníčka vodární, 68, vecná a teplá",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Sulafat"
+  },
+  "vendo": {
+    "opis": "Vendo Šachta, býva v kanáli, 60, pokojný a hlboký",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cmelo",
+    "tempo": 0.94
+  },
+  "vonavka": {
+    "opis": "Riaditeľ Vôňavka, 45, úlisný predajca, stále nadšený",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "radiorepa",
+    "tempo": 1.06
+  },
+  "duri": {
+    "opis": "Ďuri Kufrík, zámočník na dôchodku, 70, tichý humor",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "fero",
+    "tempo": 0.95
+  },
+  "nika": {
+    "opis": "Nika Drôtik, 24, technička, rýchla a suchá",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Leda"
+  },
+  "technik": {
+    "opis": "Technici AROMA-KANÁLU, všetci sú Miloš",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner"
+  },
+  "strazca": {
+    "opis": "Strážnik banky, 50, dôležitý a pomalý",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "betonik",
+    "tempo": 0.95
+  },
+  "bankarka": {
+    "opis": "Pani od okienka, 45, zdvorilo ľadová",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Vindemiatrix"
+  },
+  "paragraf": {
+    "opis": "Nadporučík Paragraf, 50, hovorí ako tlačivo",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "grof"
+  },
+  "klapka": {
+    "opis": "Režisér Klapka, 50, stále vo vytržení",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "pista",
+    "tempo": 1.12
+  },
+  "lola": {
+    "opis": "Lola Reflektorová, herečka, 40, divadelná",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Pulcherrima"
+  },
+  "tono": {
+    "opis": "Ujo Tóno z Gáne, 72, nikam sa neponáhľa",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "vaha",
+    "tempo": 0.88
+  },
+  "vilma": {
+    "opis": "Plavčíčka Vilma, 35, veliteľský hlas",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Laomedeia"
+  },
+  "nevesta": {
+    "opis": "Nevesta Kika, 27",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "google": "sk-SK-Chirp3-HD-Zephyr"
+  },
+  "pani": {
+    "opis": "Biela pani, teda Ďuri pod plachtou",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "fero",
+    "tempo": 0.82
+  },
+  "milos": {
+    "opis": "Technik Miloš, 30, stále ospalý",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl",
+    "tempo": 0.9
+  },
+  "technik2": {
+    "opis": "Druhý technik na zastávke",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec"
+  },
+  "predajca": {
+    "opis": "Predajca vône pri stánku, 28",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 1.08
+  },
+  "kapelnik": {
+    "opis": "Kapelník Fúkanka, 58",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "rudo"
+  },
+  "bohus": {
+    "opis": "Pán Bohuš, 66, sedí na plameniakovi",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "vaha"
+  },
+  "zenich": {
+    "opis": "Ženích Miro, 29, v panike",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 1.1
+  },
+  "svokor": {
+    "opis": "Svokor Gejza, 60",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cmelo"
+  },
+  "blesk": {
+    "opis": "Fotograf Blesk, 35",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner",
+    "tempo": 1.12
+  },
+  "kameraman": {
+    "opis": "Kameraman, 40",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "rudo"
+  },
+  "matrika": {
+    "opis": "Matrikárka, 50, slávnostná",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "etela"
+  },
+  "esteban": {
+    "opis": "Estebán, hviezda telenovely, zamat v hlase",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "titulko",
+    "tempo": 0.9
+  },
+  "rozalia": {
+    "opis": "Rozália z telenovely, vždy pred plačom",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "zena"
+  },
+  "vytah": {
+    "opis": "Výťah v banke, dvere aj názory automatické",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cukorfm"
   },
   "zak0": {
     "opis": "Hasič Laco, 40",

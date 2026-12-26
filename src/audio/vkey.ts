@@ -1,5 +1,7 @@
 /** Kľúč nahrávky: kto a čo hovorí. Rovnaký kód používa hra aj tools/voice, preto tu nesmú byť importy. */
-export const speaker = (w: string) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(' ').pop()!;
+export const speaker = (w: string) => { const s = w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(' ').pop()!; return TIE[s] || s; };
+/** Celé mená postáv (podľa posledného slova) a ľudia s jednou vetou, ktorým stačí hlas z ulice. */
+const TIE: Record<string, string> = { sachta: 'vendo', kufrik: 'duri', hadica: 'dodo', banky: 'strazca', okienka: 'bankarka', reflektorova: 'lola', technik1: 'technik', dispecer: 'rudo', klientka: 'zena', dazdnikom: 'zena', divacka: 'zena2', okna: 'zena2', zastavky: 'zena3', taskou: 'zena3', kolena: 'zena3', skrine: 'muz', balkona: 'muz2', klient: 'muz3', psom: 'muz3' };
 /** Obyvatelia bez mena: tri mužské a tri ženské hlasy, každý chodec má ten svoj podľa čísla. */
 export const STREET: Record<string, string[]> = { muz: ['muz', 'muz2', 'muz3'], zena: ['zena', 'zena2', 'zena3'] };
 /** Čísla sa do kľúča nerátajú: „Máš ich 3“ a „Máš ich 7“ je tá istá nahrávka. */
