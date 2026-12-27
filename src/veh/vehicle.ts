@@ -5,6 +5,7 @@ import { CarGeo, carGeo, carMaterials, wheelGeo } from './carmesh';
 import { town } from '../core/data';
 import { surfAt } from '../world/surf';
 import { nadSurf } from '../core/nad';
+import { haldaSurf } from '../world/halda';
 import { clamp, damp, hash2, lerp, rgb, smooth } from '../core/util';
 import type { Gfx } from '../gfx/renderer';
 
@@ -13,6 +14,8 @@ export const GR_CAR = ig(GR.VEH, GR.ST | GR.LOW | GR.VEH | GR.PED | GR.PROP | GR
 export interface Wheel { x: number; y: number; z: number; r: number; comp: number; spin: number; w: number; on: boolean; slip: number; surf: number; px: number; py: number; pz: number; front: boolean }
 let uid = 1;
 /** zdieľané materiály, kolesá a svetelné kužele */
+/** vo výške: čierna halda pri niklovke (6 = štrk, 0 = tráva), inak tvrdý povrch */
+const naHalde = (x: number, z: number) => { const s = haldaSurf(x, z); return s < 0 ? 1 : s; };
 export class Fleet {
   mats = carMaterials(); wheels: THREE.InstancedMesh[] = []; cars = new Set<Car>(); private n: number[] = []; beams: THREE.InstancedMesh; private bn = 0; private M = new THREE.Matrix4();
   constructor(public gfx: Gfx, public phys: Phys) {
@@ -81,7 +84,7 @@ export class Car {
       const sag = (m * 11.5) / nw / this.k; let N = this.k * (comp + sag) + (comp > 0.11 ? this.k * 3.5 * (comp - 0.11) : 0) + clamp(this.c * vc, -this.k * 0.12, this.k * 0.22); N = clamp(N, 0, m * 34) * clamp(2 - lv.y / 4); if (h!.own?.k === 'car') N = Math.min(N, ((m * 11.5) / nw) * 1.25) * clamp(1.6 - lv.y); if (ny < 0.35) N *= 0.2; // na inom aute kolesá iba nesú váhu, inak by pružina auto vystrelila do vzduchu
       push(nx * N, ny * N, nz * N, hx, hy, hz); w.px = hx; w.py = hy; w.pz = hz;
       const sa = w.front ? this.steer : 0, cs = Math.cos(sa), sn = Math.sin(sa); let fx = F.x * cs + Lf.x * sn, fy = F.y * cs + Lf.y * sn, fz = F.z * cs + Lf.z * sn; const dn = fx * nx + fy * ny + fz * nz; fx -= nx * dn; fy -= ny * dn; fz -= nz * dn; const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl; const sx = ny * fz - nz * fy, sy = nz * fx - nx * fz, sz = nx * fy - ny * fx, vF = vx * fx + vy * fy + vz * fz, vS = vx * sx + vy * sy + vz * sz;
-      const ns = nadSurf(hx, hz, hy), sf = (w.surf = ns >= 0 ? ns : Math.abs(hy) < 0.3 ? surfAt(hx, hz) : 1), hard = (sf >= 1 && sf <= 5) || sf === 7 || sf === 8 || sf === 30, wetK = this.wet ? 0.78 : 1; let mu = s.grip * (hard ? 1.18 * wetK : s.body === 'tractor' ? 1.1 : (sf === 6 ? 0.88 : 0.74) * (this.wet ? 0.85 : 1)); const mq = m / nw, cap = mu * N;
+      const ns = nadSurf(hx, hz, hy), sf = (w.surf = ns >= 0 ? ns : Math.abs(hy) < 0.3 ? surfAt(hx, hz) : naHalde(hx, hz)), hard = (sf >= 1 && sf <= 5) || sf === 7 || sf === 8 || sf === 30, wetK = this.wet ? 0.78 : 1; let mu = s.grip * (hard ? 1.18 * wetK : s.body === 'tractor' ? 1.1 : (sf === 6 ? 0.88 : 0.74) * (this.wet ? 0.85 : 1)); const mq = m / nw, cap = mu * N;
       let fX = 0; const dr = all || (rear ? !w.front : w.front); if (dr) fX += Fd / nd; if (brk > 0) fX -= clamp(vF * mq / dt, -1, 1) * Math.min(brk * mu * mq * 11, Math.abs(vF * mq) / dt); if (C.hand && !w.front) fX -= clamp(vF * 0.5, -1, 1) * Math.min(cap * 0.7, Math.abs(vF * mq) / dt); fX -= clamp(vF, -1, 1) * mq * (hard ? 0.14 : 0.75 + v * 0.02) + (thr === 0 && !brk && !towed ? clamp(vF * 0.6, -1, 1) * mq * 0.55 : 0); const spun = Math.abs(fX) > cap; if (spun) fX = Math.sign(fX) * cap * 0.92;
       let gS = Math.sqrt(Math.max(0.12, 1 - (fX * fX) / (cap * cap + 1))); if (C.hand && !w.front) gS *= 0.42; const pk = hard ? 0.12 : 0.17, q = vS / (pk * Math.max(3.2, Math.abs(vF))), a = Math.abs(q), cv = a < 1 ? q * (1.5 - 0.5 * a * a) : Math.sign(q) * (1 - 0.14 * Math.min(1, (a - 1) / 3)); let fS = -cv * cap * gS; const lim = (Math.abs(vS) * mq * 0.85) / dt; fS = clamp(fS, -lim, lim); w.slip = Math.max(a > 1.15 && v > 3 ? Math.min(1, (a - 1.15) / 1.8) : 0, spun && Math.abs(vF) < 14 && v > 0.4 ? 0.7 : 0, C.hand && !w.front && v > 3 ? 0.8 : 0); if (w.slip > 0.2 && hard) sl = Math.max(sl, w.slip); if (spun && dr) w.w += Math.sign(Fd) * 26 * dt * 10;
       const lift = moped ? this.com * 0.98 : this.com * 0.72; push(fx * fX, fy * fX, fz * fX, hx + U.x * this.com * 0.55, hy + U.y * this.com * 0.55, hz + U.z * this.com * 0.55); push(sx * fS, sy * fS, sz * fS, hx + U.x * lift, hy + U.y * lift, hz + U.z * lift); w.spin += w.w * dt;

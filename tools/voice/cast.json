@@ -420,6 +420,131 @@
     "hlas": "",
     "ako": "cukorfm"
   },
+  "medulka": {
+    "opis": "Teta Medulka, perníkárka zo Serede, 70, mäkká a milá",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "aranka",
+    "tempo": 0.94
+  },
+  "marienka": {
+    "opis": "Marienka Obušková, policajtka v utajení, 32, pohotová",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nika",
+    "tempo": 1.03
+  },
+  "janko": {
+    "opis": "Janko Strážny, policajt v utajení, 34, dobrák, všetko mu trvá",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "risko",
+    "tempo": 0.94
+  },
+  "gramo": {
+    "opis": "Gramo, drobný priekupník zo stanice, 25, nervózny",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 1.12
+  },
+  "nikel": {
+    "opis": "Ing. Vratko Nikel, býva na halde, 62, učený a dotknutý",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "vaha",
+    "tempo": 1.06
+  },
+  "cista": {
+    "opis": "PhDr. Čistá, prednáša o drogách, 50, hlas hlboký ako studňa",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "bozka",
+    "tempo": 0.92
+  },
+  "siska": {
+    "opis": "Šiška, okrúhly poskok, 40, stále frfle",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner",
+    "tempo": 0.95
+  },
+  "lupen": {
+    "opis": "Lupeň, dlhý chudý poskok, 38, bez výrazu",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl"
+  },
+  "vaso": {
+    "opis": "Kapitán Vašo, pltník na Váhu, 63, hromový a veselý",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "pista",
+    "tempo": 1.08
+  },
+  "smeny": {
+    "opis": "Vedúci smeny v triedičke, 45, pokrikuje",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "dodo",
+    "tempo": 1.04
+  },
+  "lodnik": {
+    "opis": "Lodník z lodenice pri Váhu, 66, pomalý",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "fero",
+    "tempo": 0.96
+  },
+  "kuric": {
+    "opis": "Kurič z kotolne, 50, posadnutý čistotou",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "betonik",
+    "tempo": 1.05
+  },
+  "kubko": {
+    "opis": "Kubko, vnuk tety Medulky, 11",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nevesta",
+    "tempo": 1.1
+  },
+  "panacik": {
+    "opis": "Perníkový panáčik zo sna, piskľavý a dotieravý",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "radiorepa",
+    "tempo": 1.18
+  },
   "zak0": {
     "opis": "Hasič Laco, 40",
     "pohlavie": "male",

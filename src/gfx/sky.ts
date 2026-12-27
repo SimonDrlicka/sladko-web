@@ -51,8 +51,9 @@ export interface Weather { cloud: number; over: number; cirrus: number; trail: n
 export const WEATHER: Record<string, Weather> = {
   jasno: { cloud: 0.0, over: 0, cirrus: 0.5, trail: 1, rain: 0, fog: 1 }, polojasno: { cloud: 0.5, over: 0.05, cirrus: 0.5, trail: 0.5, rain: 0, fog: 1.15 }, oblacno: { cloud: 0.78, over: 0.45, cirrus: 0.2, trail: 0, rain: 0, fog: 1.5 }, dazd: { cloud: 0.9, over: 0.96, cirrus: 0, trail: 0, rain: 1, fog: 3.2 }, hmla: { cloud: 0.3, over: 0.85, cirrus: 0, trail: 0, rain: 0, fog: 16 },
 };
+const PRACH = new THREE.Color();
 export class Sky {
-  mesh: THREE.Mesh; envScene = new THREE.Scene(); hour = 10; w: Weather = { ...WEATHER.jasno }; target: Weather = WEATHER.jasno; exposure = 1; sunLight = new THREE.Color(); lightDir = new THREE.Vector3(); alt = 45; env: THREE.WebGLRenderTarget | null = null; flash = 0; /** pod zemou: bez slnka, mesiaca a oblohy */ under = false;
+  mesh: THREE.Mesh; envScene = new THREE.Scene(); hour = 10; w: Weather = { ...WEATHER.jasno }; target: Weather = WEATHER.jasno; exposure = 1; sunLight = new THREE.Color(); lightDir = new THREE.Vector3(); alt = 45; /** čierny prach z haldy, 0 až 1: zakryje všetko, čo je ďalej než pár metrov */ prach = 0; env: THREE.WebGLRenderTarget | null = null; flash = 0; /** pod zemou: bez slnka, mesiaca a oblohy */ under = false;
   private pm: THREE.PMREMGenerator; private envT = 0; private envKey = ''; private envA = 99;
   U: any;
   constructor(private r: THREE.WebGLRenderer) {
@@ -76,6 +77,7 @@ export class Sky {
     G.uSunCol.value.copy(this.sunLight); U.uCld.value.set(w.cloud, w.over, w.cirrus, w.trail);
     const day = Math.max(0.02, sa); U.uGnd.value.setRGB(0.10, 0.10, 0.07).multiplyScalar(day * 1.35 * (1 - 0.4 * w.over)).add(new THREE.Color(U.uMid.value).multiplyScalar(0.1));
     G.uFogCol.value.copy(U.uHor.value).lerp(U.uMid.value, 0.45).multiplyScalar(0.92 * (1 - 0.34 * dayK)); G.uFogSun.value.copy(U.uHor.value).lerp(this.sunLight, 0.22).multiplyScalar(1 - 0.34 * dayK); G.uFogP.value.x = 0.00021 * w.fog * (1 + 0.8 * (1 - smooth(0, 20, this.alt)));
+    if (this.prach > 0.002) { const k = this.prach, s = 0.02 + 0.98 * dayK, q = 1 - (1 - k) * (1 - k); PRACH.setRGB(0.046 * s, 0.046 * s, 0.047 * s); for (const c of [U.uZen.value, U.uMid.value, U.uHor.value, U.uSunCol.value, G.uFogCol.value, G.uFogSun.value]) (c as THREE.Color).lerp(PRACH, q); U.uCld.value.multiplyScalar(1 - q); this.sunLight.multiplyScalar(1 - 0.75 * k); G.uFogP.value.x = lerp(G.uFogP.value.x, 0.1, k * k); }
     this.exposure = lerp(A.ex, B.ex, f) * lerp(1, 1.35, w.over); G.uWet.value = lerp(G.uWet.value, w.rain > 0.5 ? 1 : 0, force ? 1 : 1 - Math.exp(-dt * (w.rain > 0.5 ? 0.12 : 0.03)));
     if (this.under) { this.sunLight.setRGB(0, 0, 0); G.uSunCol.value.setRGB(0, 0, 0); this.lightDir.set(0, 1, 0); G.uFogCol.value.setRGB(0.003, 0.004, 0.003); G.uFogSun.value.copy(G.uFogCol.value); G.uFogP.value.x = 0.017; this.exposure = 2.5; } this.mesh.visible = !this.under;
     const key = `${Math.round(this.alt * (this.alt < 12 && this.alt > -12 ? 1.2 : 0.35))}|${(w.over * 6) | 0}|${(w.cloud * 3) | 0}`; this.envT -= dt;

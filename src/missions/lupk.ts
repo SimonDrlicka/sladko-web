@@ -51,8 +51,8 @@ export function chod(m: Run, h: Human, pts: P2[], v = 1.7, koniec?: () => void, 
 export const drzi = () => g.input.down('KeyE', 'Space', 'P0', 'P2', 'P7') || g.input.mouse(0) || g.input.touch.drz;
 export const stlacil = () => g.input.hit('KeyE', 'P2', 'P0', 'Space', 'Enter') || g.input.click(0);
 /** vloží plátno medzi hru a ukazovatele */
-function platno(m: Run, w: number, h: number, css: string) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.style.cssText = 'position:fixed;pointer-events:none;' + css; document.getElementById('ui')!.before(c); let on = true; const off = () => { if (on) c.remove(); on = false; }; m.clean(off); return { k: c.getContext('2d')!, c, off }; }
-const F = '"Avenir Next Condensed","Arial Narrow",Arial,sans-serif', pis = (k: CanvasRenderingContext2D, s: string, x: number, y: number, v: number, c: string, al: CanvasTextAlign = 'center', b = 800, w?: number) => { k.font = `${b} ${v}px ${F}`; k.textAlign = al; k.textBaseline = 'middle'; k.fillStyle = c; k.fillText(s, x, y, w); };
+export function platno(m: Run, w: number, h: number, css: string, cls = '') { const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = cls; c.style.cssText = 'position:fixed;pointer-events:none;' + css; document.getElementById('ui')!.before(c); let on = true; const off = () => { if (on) c.remove(); on = false; }; m.clean(off); return { k: c.getContext('2d')!, c, off }; }
+const F = '"Avenir Next Condensed","Arial Narrow",Arial,sans-serif'; export const pis = (k: CanvasRenderingContext2D, s: string, x: number, y: number, v: number, c: string, al: CanvasTextAlign = 'center', b = 800, w?: number) => { k.font = `${b} ${v}px ${F}`; k.textAlign = al; k.textBaseline = 'middle'; k.fillStyle = c; k.fillText(s, x, y, w); };
 /** vzhľad v bielych montérkach AROMA-KANÁLu */
 export const vBielom = (L: Partial<Look>): Partial<Look> => ({ ...L, top: 0xf1f1ec, bottom: 0xf1f1ec, extra: 0x7a4fb0, mask: ((L.mask || 0) & (M_.HAIR | M_.LONG | M_.BUN | M_.MOUST | M_.BEARD | M_.GLASS | M_.SHADES)) | M_.VEST });
 

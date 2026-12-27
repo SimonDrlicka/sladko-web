@@ -15,7 +15,7 @@ export const QUALITY: Record<string, Quality> = {
 };
 export class Gfx {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(60, 1, 0.12, 6500); sky: Sky; sunN = new THREE.DirectionalLight(0xffffff, 1); sunF = new THREE.DirectionalLight(0x000000, 0);
-  q: Quality = { ...QUALITY.vysoka }; dyn = 1; w = 1; h = 1; fx = { blur: 0, drunk: 0, desat: 0, fade: 0, red: 0, sv: 0, flash: 0 };
+  q: Quality = { ...QUALITY.vysoka }; dyn = 1; w = 1; h = 1; fx = { blur: 0, drunk: 0, desat: 0, fade: 0, red: 0, sv: 0, flash: 0, /** farebný sen: 0 až 1 */ trip: 0 };
   lampScene = new THREE.Scene(); lampCam = new THREE.OrthographicCamera(-160, 160, 160, -160, 0.1, 200); lampRT = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, depthBuffer: false });
   private rt: THREE.WebGLRenderTarget; private ao: THREE.WebGLRenderTarget; private ao2: THREE.WebGLRenderTarget; private mips: THREE.WebGLRenderTarget[] = []; private quad: THREE.Mesh; private qs = new THREE.Scene(); private qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private mAO: any; private mBl: any; private mDn: any; private mUp: any; private mOut: any; private farPos = new THREE.Vector3(1e9, 0, 0); private farDir = new THREE.Vector3(); farDirty = true; private ft = 16; private acc = 0;
@@ -45,15 +45,18 @@ export class Gfx {
       vec3 src( vec2 u ) { return max( texture2D( tC, u ).rgb, 0. ); }
       void main() {
         vec2 uv = vUv; vec2 cc = uv - .5; if ( uFx.y > 0. ) uv += vec2( sin( uv.y * 7. + uTime * 1.9 ), cos( uv.x * 6. + uTime * 1.5 ) ) * .012 * uFx.y;
+        float tk = uFx2.w, tr = length( cc ); if ( tk > 0. ) { uv += cc * sin( tr * 15. - uTime * 2.1 ) * .035 * tk + vec2( sin( uv.y * 10. + uTime * 1.3 ), cos( uv.x * 8. + uTime * 1.1 ) ) * .007 * tk; uv = clamp( uv, .002, .998 ); }
         vec3 c;
         if ( uFx.x > .01 ) { c = vec3( 0. ); float j = fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); float m = smoothstep( .12, .55, length( cc ) ) * uFx.x; for ( int i = 0; i < 7; i ++ ) c += src( uv - cc * m * ( ( float( i ) + j ) / 7. ) * .11 ); c /= 7.; }
         else { c = src( uv ); vec3 n = src( uv + vec2( uPx.x, 0. ) ), s = src( uv - vec2( uPx.x, 0. ) ), e = src( uv + vec2( 0., uPx.y ) ), w = src( uv - vec2( 0., uPx.y ) ); vec3 av = ( n + s + e + w ) * .25; vec3 lo = min( c, min( min( n, s ), min( e, w ) ) ), hi = max( c, max( max( n, s ), max( e, w ) ) ); c = clamp( c + ( c - av ) * .38, lo, hi ); }
         if ( uAO > .01 ) { float z = vz( uv ), ao = texture2D( tA, uv ).r; c *= mix( 1., ao, uAO * ( 1. - smoothstep( 60., 150., z ) ) ); }
         c += texture2D( tB, uv ).rgb * uBloom;
         if ( uFx.y > 0. ) c = mix( c, src( uv + vec2( .013 * sin( uTime ), .006 ) ), .45 * uFx.y );
+        if ( tk > 0. ) { vec2 dv = cc * .03 * tk; c.r = mix( c.r, src( uv + dv ).r, .85 ); c.b = mix( c.b, src( uv - dv ).b, .85 ); }
         c *= 1. - mix( .30, .16, uDay ) * smoothstep( .35, .95, length( cc * vec2( 1.15, 1. ) ) * 1.25 );
         c = tm( c );
         float l = dot( c, vec3( .3, .59, .11 ) ); c = mix( c, vec3( l ) * vec3( 1., .97, .92 ), uFx.z ); c = mix( c, vec3( l * 1.3, l * .35, l * .3 ), uFx2.x * .55 );
+        if ( tk > 0. ) { float an = tk * ( .75 * sin( uTime * .6 + tr * 3.4 ) + .5 * sin( uTime * .23 + uv.x * 2. ) ), qs = sin( an ), qc = cos( an ); vec3 ks = vec3( .57735 ); c = c * qc + cross( ks, c ) * qs + ks * dot( ks, c ) * ( 1. - qc ); float lt = dot( c, vec3( .3, .59, .11 ) ); c = clamp( mix( vec3( lt ), c, 1. + .75 * tk ), 0., 1. ); }
         c = mix( c, vec3( 1. ), uFx2.z );
         c = mix( 12.92 * c, 1.055 * pow( max( c, 0. ), vec3( 1. / 2.4 ) ) - .055, step( .0031308, c ) );
         c += ( fract( sin( dot( gl_FragCoord.xy + uTime, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - .5 ) / 160.;
@@ -84,7 +87,7 @@ export class Gfx {
     if (ao) { this.mAO.uniforms.tD.value = D; this.mAO.uniforms.uCam.value.set(...cu); this.mAO.uniforms.uPx.value.set(1 / this.w, 1 / this.h); this.run(this.mAO, this.ao); const b = this.mBl.uniforms; b.tD.value = D; b.uCam.value.set(...cu); b.tA.value = this.ao.texture; b.uDir.value.set(1 / this.ao.width, 0); this.run(this.mBl, this.ao2); b.tA.value = this.ao2.texture; b.uDir.value.set(0, 1 / this.ao.height); this.run(this.mBl, this.ao); }
     let src: any = this.rt; const M = this.mips; for (let i = 0; i < M.length; i++) { const u = this.mDn.uniforms; u.tA.value = src.texture; u.uPx.value.set(1 / src.width, 1 / src.height); u.uFirst.value = i ? 0 : 1; this.run(this.mDn, M[i]); src = M[i]; }
     this.quad.material = this.mUp; this.mUp.blending = THREE.CustomBlending; this.mUp.blendSrc = THREE.OneFactor; this.mUp.blendDst = THREE.OneFactor; this.mUp.blendEquation = THREE.AddEquation; this.mUp.uniforms.tB.value = this.black; for (let i = M.length - 1; i > 0; i--) { const u = this.mUp.uniforms; u.tA.value = M[i].texture; u.uPx.value.set(1 / M[i].width, 1 / M[i].height); r.autoClear = false; this.run(this.mUp, M[i - 1]); r.autoClear = true; }
-    const o = this.mOut.uniforms; o.tD.value = D; o.uCam.value.set(...cu); o.tC.value = this.rt.texture; o.tA.value = this.ao.texture; o.tB.value = M[0].texture; o.uPx.value.set(1 / this.w, 1 / this.h); o.uEx.value = this.sky.exposure * 1.0; o.uAO.value = ao ? 0.85 : 0; o.uBloom.value = 0.05 + 0.07 * n; const f = this.fx; o.uFx.value.set(f.blur, f.drunk, f.desat, f.fade); o.uFx2.value.set(f.red, f.sv, f.flash, 0); this.run(this.mOut, null); if (this.snap) { const q = this.snap; this.snap = null; q(r.domElement); }
+    const o = this.mOut.uniforms; o.tD.value = D; o.uCam.value.set(...cu); o.tC.value = this.rt.texture; o.tA.value = this.ao.texture; o.tB.value = M[0].texture; o.uPx.value.set(1 / this.w, 1 / this.h); o.uEx.value = this.sky.exposure * 1.0; o.uAO.value = ao ? 0.85 : 0; o.uBloom.value = 0.05 + 0.07 * n; const f = this.fx; o.uFx.value.set(f.blur, f.drunk, f.desat, f.fade); o.uFx2.value.set(f.red, f.sv, f.flash, f.trip); this.run(this.mOut, null); if (this.snap) { const q = this.snap; this.snap = null; q(r.domElement); }
   }
   private black = (() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; })();
   /** jednorazové zachytenie hotovej snímky */ snap: ((c: HTMLCanvasElement) => void) | null = null;

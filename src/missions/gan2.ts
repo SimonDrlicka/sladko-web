@@ -22,12 +22,12 @@ const P = () => g.player, R = Math.random;
 
 /** záber s pohyblivou kamerou: f(t) vráti jej polohu, cieľ a uhol */
 export async function zaber(m: Run, sek: number, f: (t: number, dt: number) => { p: V3; l: V3; fov?: number }, o: { hra?: boolean; skip?: boolean } = {}) {
-  const p = P(), c = g.cam; let t = 0; if (!o.hra) { g.freeze = true; p.lock = true; g.hud.cine(true); } const off = () => { p.cine = null; if (!o.hra) { g.freeze = false; p.lock = false; g.hud.cine(false); } }; m.clean(off);
+  const p = P(), c = g.cam; let t = 0; p.ukaz(); if (!o.hra) { g.freeze = true; p.lock = true; g.hud.cine(true); } const off = () => { p.cine = null; if (!o.hra) { g.freeze = false; p.lock = false; g.hud.cine(false); } }; m.clean(off);
   p.cine = (dt) => { t += dt; const q = f(t, dt); c.position.set(...q.p); c.up.set(0, 1, 0); if (c.fov !== (q.fov ?? 45)) { c.fov = q.fov ?? 45; c.updateProjectionMatrix(); } c.lookAt(...q.l); c.updateMatrixWorld(); g.gfx.fx.blur = 0; };
   try { await m.until(() => t >= sek || (o.skip !== false && t > 0.8 && g.input.raw('Enter', 'Space', 'P0'))); } finally { off(); }
 }
 /** kamera stojí a čaká, napríklad kým hráč vyberá odpoveď */
-export const drz = (s: Shot) => { const p = P(), c = g.cam; p.lock = true; p.cine = () => { c.position.set(...s.p); c.up.set(0, 1, 0); c.fov = s.fov ?? 40; c.updateProjectionMatrix(); c.lookAt(...s.l); c.updateMatrixWorld(); g.gfx.fx.blur = 0; }; };
+export const drz = (s: Shot) => { const p = P(), c = g.cam; p.ukaz(); p.lock = true; p.cine = () => { c.position.set(...s.p); c.up.set(0, 1, 0); c.fov = s.fov ?? 40; c.updateProjectionMatrix(); c.lookAt(...s.l); c.updateMatrixWorld(); g.gfx.fx.blur = 0; }; };
 export const pusti = () => { const p = P(); p.cine = null; p.lock = false; };
 
 /* ------------------------------------------------------------------ filmová lúka ------------------------------------------------------------------ */

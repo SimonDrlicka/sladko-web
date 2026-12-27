@@ -1,14 +1,13 @@
-# krok F: letecký podklad bez striech, tieňov a korún: podrobný po štvorcoch pre Galantu a Gáň, riedky pre celé nové územie
+# krok F: letecký podklad bez striech, tieňov a korún: podrobný po štvorcoch pri obciach, riedky pre celé nové územie
 from g_common import *
 import cv2,multiprocessing as mp
 from PIL import Image
 from shapely import STRtree
-REG={'gal':(3400,-3000,9200,4000,2406),'g1':(4400,-2800,6400,-800,2560),'g2':(6400,-2800,8400,-800,2560),'g3':(4400,-800,6400,1200,2560),'g4':(6400,-800,8400,1200,2560),'g5':(8400,-1000,9200,600,1024),'gan':(5000,1200,6800,4000,2304)}
 A=pickle.load(open(P('A.pkl'),'rb')); C=pickle.load(open(P('C.pkl'),'rb')); T=pickle.load(open(P('D.pkl'),'rb')); T=T[T[:,7]<=.86]; BP=[c['p'] for c in C]; BT=STRtree(BP)
 def job(name):
-    x0,y0,x1,y1,wpx=REG[name]; pad=0 if name=='gal' else 64   # presah, aby medzi snímkami nebol šev; to isté číslo je v ground.ts
+    x0,y0,x1,y1,wpx=SNIMKY[name]; pad=0 if name==SIROKY else 64   # presah, aby medzi snímkami nebol šev; to isté číslo je v ground.ts
     x0-=pad; y0-=pad; x1+=pad; y1+=pad; res=(x1-x0)/wpx; lo=ortho(x0,y0,x1,y1,res,16)
-    if name!='gal': im=ortho(x0,y0,x1,y1,res,18); miss=cv2.dilate((im.max(2)<4).astype(np.uint8),np.ones((5,5)))>0; im[miss]=lo[miss]; ch=float(miss.mean())
+    if name!=SIROKY: im=ortho(x0,y0,x1,y1,res,18); miss=cv2.dilate((im.max(2)<4).astype(np.uint8),np.ones((5,5)))>0; im[miss]=lo[miss]; ch=float(miss.mean())
     else: im=lo; ch=0
     prazdne=float((im.max(2)<4).mean()); im=im.astype(np.float32); b,g,r=im[...,0],im[...,1],im[...,2]; L=im.mean(2); ratio=(b+4)/(r+4); H,W=L.shape; Bx=box(x0,y0,x1,y1)
     def mask(polys):
@@ -18,7 +17,7 @@ def job(name):
             for p in getattr(q,'geoms',[q]):
                 if p.geom_type=='Polygon' and not p.is_empty: cv2.fillPoly(m,[Q(p.exterior.coords)]+[Q(i.coords) for i in p.interiors],1,cv2.LINE_8,3)
         return m
-    bl=mask([BP[i].buffer(1.0 if name!='gal' else .5) for i in BT.query(Bx)]); rd=mask([A['roads']]); tm=np.zeros((H,W),np.uint8)
+    bl=mask([BP[i].buffer(1.0 if name!=SIROKY else .5) for i in BT.query(Bx)]); rd=mask([A['roads']]); tm=np.zeros((H,W),np.uint8)
     for t in T:
         if x0<t[0]<x1 and y0<t[1]<y1 and t[2]>1.7: cv2.circle(tm,(int((t[0]-x0)/res),int((y1-t[1])/res)),max(1,int(t[2]*.9/res)),1,-1)
     sh=cv2.dilate(((ratio>1.24)&(L<96)).astype(np.uint8),np.ones((2,2),np.uint8)); mxc=im.max(2); mnc=im.min(2); vivid=(((mxc-mnc)/(mxc+1)>.30)&(((2*g-r-b)/(b+g+r+1))<.03)|((mxc-mnc)/(mxc+1)>.42)&(b>r)).astype(np.uint8); vivid=cv2.dilate(vivid,np.ones((5,5),np.uint8))
@@ -28,6 +27,6 @@ def job(name):
     b,g,r=out[...,0],out[...,1],out[...,2]; S=b+g+r+1; ex=(2*g-r-b)/S; L=S/3; ga=np.clip((ex-.02)/.09,0,1)[...,None]; tone=np.stack([54+0*L,121+0*L,101+0*L],-1)*(L/92)[...,None]**.72; neu=np.stack([b*.93,g*1.0,r*1.10],-1)*1.06; out=neu*(1-ga)+tone*ga*.88+neu*ga*.12
     out=np.clip(out,0,255).astype(np.uint8); os.makedirs(P('out'),exist_ok=True); f=P(f'out/ground_{name}.webp'); Image.fromarray(out[...,::-1]).save(f,quality=55,method=5); cv2.imwrite(P(f'f_{name}.jpg'),cv2.resize(out,(900,int(900*H/W)),interpolation=cv2.INTER_AREA),[1,82]); return name,out.shape,'bez z18 %.3f'%ch,'prazdne %.4f'%prazdne,os.path.getsize(f)//1024,'KB'
 if __name__=='__main__':
-    t0=time.time(); L=sys.argv[1:] or list(REG)
+    t0=time.time(); L=sys.argv[1:] or list(SNIMKY)
     with mp.get_context('fork').Pool(4) as p:
         for r in p.imap_unordered(job,L): print(r,round(time.time()-t0,1),flush=True)

@@ -48,7 +48,7 @@ function roof(k: K, cx: number, cz: number, ux: number, uz: number, L1: number, 
   for (const a of [-0.3, 0, 0.3]) for (const b of [-0.22, 0.22]) { const x = cx + ux * L1 * a + vx * L2 * b, z = cz + uz * L1 * a + vz * L2 * b; k.box(x, y + 0.03, z, 0.9, 0.05, 0.5, L.flat, 0xfffbf0, ux, uz, 63, 40); if (b > 0) poiLights.push({ x, y: y - 0.1, z, c: 0xf4f7ff, r: 15 }); }
 }
 /** ostrovček: žltá „plutva“ s tabuľou a výdajný stojan */
-function pump(k: K, x: number, z: number, ux: number, uz: number, no: number, fin = true, body = 0xd9dddd, top = YEL) {
+export function pump(k: K, x: number, z: number, ux: number, uz: number, no: number, fin = true, body = 0xd9dddd, top = YEL) {
   const vx = -uz, vz = ux, B = (a: number, y: number, o: number, l: number, h: number, w: number, c: number, r = 63) => k.box(x + ux * a + vx * o, y, z + uz * a + vz * o, l, h, w, L.flat, c, ux, uz, r, 60);
   k.box(x, 0, z, 3.8, 0.15, 1.05, L.concrete, 0xb9b5aa, ux, uz); B(0.1, 0.15, 0, 1.15, 1.5, 0.5, body); B(0.1, 1.65, 0, 1.15, 0.42, 0.54, 0x23282d); B(0.1, 0.15, 0, 1.19, 0.2, 0.54, 0x3b4146);
   if (fin) { for (let i = 0; i < 9; i++) { const t = i / 9; B(-0.72 - 0.16 * Math.sin(t * 2.6), 0.15 + t * 3.2, 0, 0.42 - 0.06 * t, 3.2 / 9 + 0.005, 0.62, top); } B(-0.1, 2.95, 0, 1.3, 0.42, 0.5, 0x2a3036); } else B(0.1, 2.07, 0, 1.19, 0.1, 0.56, top);

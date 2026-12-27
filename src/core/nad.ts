@@ -9,6 +9,8 @@ export interface Nad {
   /** 1 a 2: bez zábradlia vľavo a vpravo, 4 a 8: bez krajnej čiary vľavo a vpravo */
   fl: number[]; /** prvá a posledná stanica mosta */ b0: number; b1: number; /** dĺžka svahu pod koncom mosta */ kon: [number, number];
   pil: { s: number; o: number[]; k: number }[]; siet: number[]; jeden: boolean; cls: number;
+  /** 0 cesta, 1 hrádza s asfaltovou cestičkou, 2 hrádza s poľnou cestou */ typ: number;
+  /** čiary na vozovke zo snímky: druh, šírka, dĺžka čiary a medzery, body [po osi, odstup vľavo]; bez nich si ich hra nakreslí sama */ mk?: { w: number; dash: number; gap: number; p: Float32Array }[];
 }
 export const NAD: Nad[] = [];
 /** o koľko pod mostovkou je spodok nosníkov a horná hrana svahu pri opore */
@@ -18,7 +20,7 @@ export function nadLoad(L: any[]) {
   NAD.length = 0; cells.clear();
   for (const q of L) {
     const n = q.st.length, col = (i: number, k: number) => Float32Array.from(q.st, (v: number[]) => v[i] * k), c = 0.01;
-    const N: Nad = { id: q.id, n, s: Float32Array.from(q.s, (v: number) => v * c), x: col(0, c), z: col(1, -c), tx: col(2, 1e-4), tz: col(3, -1e-4), h: col(4, c), r: col(5, c), wl: col(6, c), wr: col(7, c), tl: col(8, c), tr: col(9, c), cl: col(10, c), cr: col(11, c), fl: q.st.map((v: number[]) => v[12]), b0: q.b[0], b1: q.b[1], kon: [q.kon[0] * c, q.kon[1] * c], pil: q.pil.map((p: any) => ({ s: p[0] * c, o: p[1].map((v: number) => v * c), k: p[2] || 0 })), siet: q.siet.map((v: number) => v * c), jeden: !!q.smer, cls: q.cls };
+    const N: Nad = { id: q.id, n, s: Float32Array.from(q.s, (v: number) => v * c), x: col(0, c), z: col(1, -c), tx: col(2, 1e-4), tz: col(3, -1e-4), h: col(4, c), r: col(5, c), wl: col(6, c), wr: col(7, c), tl: col(8, c), tr: col(9, c), cl: col(10, c), cr: col(11, c), fl: q.st.map((v: number[]) => v[12]), b0: q.b[0], b1: q.b[1], kon: [q.kon[0] * c, q.kon[1] * c], pil: q.pil.map((p: any) => ({ s: p[0] * c, o: p[1].map((v: number) => v * c), k: p[2] || 0 })), siet: q.siet.map((v: number) => v * c), jeden: !!q.smer, cls: q.cls, typ: q.typ || 0, mk: q.mk?.map((m: number[]) => ({ w: m[1] * c, dash: m[2] * c, gap: m[3] * c, p: Float32Array.from(m.slice(4), (v) => v * c) })) };
     const id = NAD.push(N) - 1;
     for (let i = 0; i + 1 < n; i++) {
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const j of [i, i + 1]) for (const o of [N.wl[j] + N.tl[j], -N.wr[j] - N.tr[j]]) { const x = N.x[j] + N.tz[j] * o, z = N.z[j] - N.tx[j] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -62,7 +64,7 @@ export function nadSurf(x: number, z: number, y?: number) {
   for (const { n, i, t, o, s } of nadHits(x, z, tmp)) {
     const L = o > 0, a = Math.abs(o), w = mix(L ? n.wl : n.wr, i, t), c = mix(L ? n.cl : n.cr, i, t), most = i >= n.b0 && i < n.b1;
     if (most && !(y !== undefined && y > mix(n.h, i, t) - NOSNIK)) { for (const e of [0, 1]) if ((e ? n.s[n.b1] - s : s - n.s[n.b0]) < n.kon[e] && a < w) r = 3; continue; }
-    if (a > w && mix(n.h, i, t) < 0.02) continue; if (a <= mix(n.r, i, t)) return n.cls ? 2 : 1; if (a <= w) r = Math.max(r, c && a > c && a < c + 1.8 ? 5 : most ? 3 : 6); else if (!most && r < 0 && a < w + mix(L ? n.tl : n.tr, i, t)) r = 0;
+    if (a > w && mix(n.h, i, t) < 0.02) continue; if (n.typ) { /* hrádza: cestička na korune, inak tráva */ if (a <= mix(n.r, i, t)) return n.typ === 1 ? 2 : 6; if (r < 0 && a < w + mix(L ? n.tl : n.tr, i, t)) r = 0; continue; } if (a <= mix(n.r, i, t)) return n.cls ? 2 : 1; if (a <= w) r = Math.max(r, c && a > c && a < c + 1.8 ? 5 : most ? 3 : 6); else if (!most && r < 0 && a < w + mix(L ? n.tl : n.tr, i, t)) r = 0;
   }
   return r;
 }

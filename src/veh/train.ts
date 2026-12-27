@@ -7,10 +7,10 @@ import { geo } from '../game/items';
 import { clamp, hypot2 } from '../core/util';
 
 /** Vlaky na trati Bratislava – Štúrovo a Galanta – Leopoldov, závory na priecestiach. Zastávky v súradniciach hry (x, z). */
-export const STATION: [string, number, number][] = [['Sládkovičovo', -926, 806], ['Galanta', 6033, 2005], ['Gáň', 6031, -3412]];
+export const STATION: [string, number, number][] = [['Sládkovičovo', -926, 806], ['Galanta', 6033, 2005], ['Gáň', 6031, -3412], ['Sereď', 6308, -9690]];
 const B = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z), C = (r: number, h: number, n = 12) => new THREE.CylinderGeometry(r, r, h, n), H = Math.PI / 2; type Part = Parameters<typeof geo>[0];
 const bog = (z: number): Part[] => [[B(2.2, 0.5, 2.9), 0x1d1e20, 0, 0.62, z], ...[-0.95, 0.95].flatMap((d) => [-0.75, 0.75].map((x) => [C(0.46, 0.13, 14), 0x4a4c50, x, 0.47, z + d, 0, 0, H] as Part))];
-const UNIT: Record<string, { L: number; H: number; g: () => THREE.BufferGeometry }> = {
+export const UNIT: Record<string, { L: number; H: number; g: () => THREE.BufferGeometry }> = {
   loko: { L: 16.8, H: 4.4, g: () => geo([B(2.9, 2.5, 15.6), 0xf2b90f, 0, 2.35, 0], [B(2.92, 0.5, 15.62), 0x23262a, 0, 1.35, 0], [B(2.7, 0.35, 14.6), 0x8a8d90, 0, 3.75, 0], [B(2.4, 0.9, 0.1), 0x16181b, 0, 3.0, 7.8], [B(2.4, 0.9, 0.1), 0x16181b, 0, 3.0, -7.8], [B(2.94, 0.8, 1.1), 0x16181b, 0, 3.0, 6.6], [B(2.94, 0.8, 1.1), 0x16181b, 0, 3.0, -6.6], [B(2.96, 0.5, 7), 0xffffff, 0, 2.2, 0], [B(1.6, 0.08, 0.1), 0x333333, 0, 4.75, 3.6], [B(0.06, 0.06, 1.6), 0x333333, 0.5, 4.35, 3.6, 0.5], [B(0.06, 0.06, 1.6), 0x333333, -0.5, 4.35, 3.6, 0.5], [B(0.3, 0.2, 0.06), 0xfff6d8, 0.95, 1.75, 7.82], [B(0.3, 0.2, 0.06), 0xfff6d8, -0.95, 1.75, 7.82], ...bog(5), ...bog(-5)) },
   vozen: { L: 26.4, H: 4.1, g: () => geo([B(2.84, 2.7, 25.4), 0xf2b90f, 0, 2.3, 0], [B(2.6, 0.3, 25), 0x9a9da0, 0, 3.78, 0], [B(2.87, 0.95, 21.4), 0x1b2329, 0, 2.75, 0], ...Array.from({ length: 10 }, (_, i) => [B(2.88, 0.96, 0.34), 0xf2b90f, 0, 2.75, -9.6 + i * 2.14] as Part), [B(2.88, 1.95, 0.9), 0x7e8488, 0, 2.1, 11.8], [B(2.88, 1.95, 0.9), 0x7e8488, 0, 2.1, -11.8], [B(2.6, 0.5, 9), 0x2a2c2e, 0, 0.75, 0], ...bog(9.2), ...bog(-9.2)) },
   cisterna: { L: 16, H: 4.1, g: () => geo([C(1.42, 14, 20), 0x8f9498, 0, 2.55, 0, H], [C(1.44, 0.3, 20), 0x5b6064, 0, 2.55, 4, H], [C(1.44, 0.3, 20), 0x5b6064, 0, 2.55, -4, H], [B(2.3, 0.3, 15), 0x33363a, 0, 1.1, 0], [C(0.35, 0.4), 0x5b6064, 0, 4.05, 0], ...bog(5), ...bog(-5)) },

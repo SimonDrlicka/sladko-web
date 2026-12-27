@@ -4,11 +4,11 @@ import { parseAst } from 'rolldown/parseAst';
 import { speaker, STREET, vkey } from '../../src/audio/vkey.ts';
 
 const root = new URL('../../', import.meta.url), read = (f) => fs.readFileSync(new URL(f, root), 'utf8');
-const NAMES = new Set(['dano', 'irma', 'zoli', 'betonik', 'rudo', 'cmelo', 'titulko', 'gugl', 'plavcik', 'lujza', 'fero', 'pista', 'vaha', 'risko', 'plavec', 'Irma', 'Babka Irma', 'Zoli', 'Betónik', 'Rudo', 'Čmelo', 'Lujza', 'Plavec', 'Fero', 'Pišta', 'Riško', /* Košúty */ 'etela', 'bozka', 'dodo', 'grof', 'zavora', 'mytnik', 'straznik', 'Etela', 'Božka', 'Dodo', 'Gróf', 'Závora', 'Mýtnik', 'Strážnik', /* Galanta a Gáň */ 'aranka', 'vendo', 'vonavka', 'technik1', 'technik2', 'milos', 'duri', 'pani', 'nika', 'strazca', 'bankarka', 'predajca', 'paragraf', 'kapelnik', 'vilma', 'bohus', 'klapka', 'lola', 'tono', 'blesk', 'zenich', 'nevesta', 'svokor', 'matrika', 'kameraman', 'Teta Aranka', 'Aranka', 'Vendo', 'Vendo Šachta', 'Režisér Klapka', 'Nika', 'Ďuri Kufrík', 'Riaditeľ Vôňavka', 'Nadporučík Paragraf', 'Strážnik banky', 'Dodo Hadica', 'Pán Bohuš', 'Technik', 'Dispečer', 'Estebán', 'Rozália', 'Výťah', 'Pani zo zastávky', 'Pani s dáždnikom', 'Pán so psom', 'Babka s taškou', 'Hlas z balkóna', 'Hlas z okna', 'Hlas zo skrine', 'Klientka', 'Klient', 'Diváčka', 'Teta z tretieho kolena']);
+const NAMES = new Set(['dano', 'irma', 'zoli', 'betonik', 'rudo', 'cmelo', 'titulko', 'gugl', 'plavcik', 'lujza', 'fero', 'pista', 'vaha', 'risko', 'plavec', 'Irma', 'Babka Irma', 'Zoli', 'Betónik', 'Rudo', 'Čmelo', 'Lujza', 'Plavec', 'Fero', 'Pišta', 'Riško', /* Košúty */ 'etela', 'bozka', 'dodo', 'grof', 'zavora', 'mytnik', 'straznik', 'Etela', 'Božka', 'Dodo', 'Gróf', 'Závora', 'Mýtnik', 'Strážnik', /* Galanta a Gáň */ 'aranka', 'vendo', 'vonavka', 'technik1', 'technik2', 'milos', 'duri', 'pani', 'nika', 'strazca', 'bankarka', 'predajca', 'paragraf', 'kapelnik', 'vilma', 'bohus', 'klapka', 'lola', 'tono', 'blesk', 'zenich', 'nevesta', 'svokor', 'matrika', 'kameraman', 'Teta Aranka', 'Aranka', 'Vendo', 'Vendo Šachta', 'Režisér Klapka', 'Nika', 'Ďuri Kufrík', 'Riaditeľ Vôňavka', 'Nadporučík Paragraf', 'Strážnik banky', 'Dodo Hadica', 'Pán Bohuš', 'Technik', 'Dispečer', 'Estebán', 'Rozália', 'Výťah', 'Pani zo zastávky', 'Pani s dáždnikom', 'Pán so psom', 'Babka s taškou', 'Hlas z balkóna', 'Hlas z okna', 'Hlas zo skrine', 'Klientka', 'Klient', 'Diváčka', 'Teta z tretieho kolena', /* Sereď */ 'medulka', 'gramo', 'nikel', 'janko', 'marienka', 'cista', 'siska', 'lupen', 'vaso', 'Medulka', 'Teta Medulka', 'Ing. Vratko Nikel', 'Janko', 'Marienka', 'PhDr. Čistá', 'Šiška', 'Lupeň', 'Kapitán Vašo', 'Kubko', 'Kurič', 'Lodník', 'Vedúci smeny', 'Stály dozor', 'Vodič SPÄŤPOŠLI', 'Perníkový panáčik', 'Hlas z reproduktora', 'Hlas z haldy', 'Hlas zo schodov', 'Suseda z druhého', 'Pani s taškou', 'Pán v obleku', 'Študentka', 'Rybár', 'Otec troch detí', 'Babka v treťom rade', 'Pani učiteľka', 'Pán s bicyklom']);
 /** misie v Galante a v Gáni */
-const GAL = ['gal', 'gal1', 'gal2', 'gal3', 'galudia', 'dron', 'podzemie', 'trezor', 'tabula', 'plan', 'prep', 'prep2', 'prep3', 'prep4', 'jazda', 'lup', 'lup2', 'lupk', 'gan1', 'gan2'], NOVE = new Set(GAL);
+const GAL = ['gal', 'gal1', 'gal2', 'gal3', 'galudia', 'dron', 'podzemie', 'trezor', 'tabula', 'plan', 'prep', 'prep2', 'prep3', 'prep4', 'jazda', 'lup', 'lup2', 'lupk', 'gan1', 'gan2'], SER = ['ser', 'ser1', 'ser2', 'ser3', 'ser4', 'ser5', 'ser6', 'sen', 'rieka', 'drezina', 'holuby', 'cesto', 'kuchar', 'serludia', 'serhry', 'serset'] /* Sereď */, NOVE = new Set([...GAL, ...SER]), JE_SER = new Set(SER);
 /** misie v Košútoch a ďalej na východ; ich pomocné funkcie: kto v nich hovorí */
-const KOS = new Set(['story3', 'kos', 'autobal', 'zamok', 'side3', ...GAL]), HELP = { say: true, rec: true, krik: 'dodo', wake: 'straznik' };
+const KOS = new Set(['story3', 'kos', 'autobal', 'zamok', 'side3', ...GAL, ...SER]), HELP = { say: true, rec: true, krik: 'dodo', wake: 'straznik' };
 /** výkriky nad hlavou v Galante: ktorá postava sa skrýva za premennou */
 const KRIK = { 'gal1:G.h': 'gauner', 'gal3:t': 'gauner', 'gal3:str': 'gauner', 'plan:str': 'strazca', 'prep:du': 'duri', 'prep:iny([ve, du])': ['vendo', 'duri'], 'prep2:V': 'vilma', 'prep2:sv': 'vilma', 'prep4:q.c.driver': 'muz', 'gan1:L': 'lola', 'gan1:z': 'zenich', 'pool:n.h': 'plavcik', 'pool:w.h': 'plavcik' };
 /** číslo známe až počas hry; veta s ním sa z nahrávky vynechá */
@@ -21,11 +21,11 @@ const walk = (n, f) => { if (f(n) !== false) for (const k of kids(n)) walk(k, f)
 /** tier 1 = príbeh a pomenované postavy, tier 2 = náhodní obyvatelia a klebety */
 export function lines() {
   const out = new Map(), miss = [], tables = {};
-  /** stále postavy s ponukou rozhovoru */ const stale = ['story', 'galudia'].flatMap((f) => { const s = read(`src/missions/${f}.ts`); return menus(parseAst(s, { lang: 'ts' }), (n) => s.slice(n.start, n.end)); });
+  /** stále postavy s ponukou rozhovoru */ const stale = ['story', 'galudia', 'serludia'].flatMap((f) => { const s = read(`src/missions/${f}.ts`); return menus(parseAst(s, { lang: 'ts' }), (n) => s.slice(n.start, n.end)); });
   const add = (who, text, tier) => { if (STREET[who]) { for (const w of STREET[who]) put1(w, text, tier); } else put1(who, text, tier); };
   const put1 = (who, text, tier) => { if (!/\p{L}/u.test(text) || NAMES.has(text)) return; const w = speaker(who), id = vkey(w, text.replace(/\u0001/g, '')), o = out.get(id); if (o) o.tier = Math.min(o.tier, tier); else if (spoken(text)) out.set(id, { id, who: w, text: spoken(text), tier }); };
   for (const n of parseAst(read('src/actors/lines.ts'), { lang: 'ts' }).body) for (const d of n.declaration?.declarations || []) if (d.init?.type === 'ArrayExpression') tables[d.id.name] = d.init;
-  for (const f of ['ai', 'story', 'story1', 'story2', 'scene', 'side', 'pool', 'story3', 'kos', 'autobal', 'zamok', 'side3', ...GAL]) {
+  for (const f of ['ai', 'story', 'story1', 'story2', 'scene', 'side', 'pool', 'story3', 'kos', 'autobal', 'zamok', 'side3', ...GAL, ...SER]) {
     const src = read(`src/missions/${f}.ts`), ast = parseAst(src, { lang: 'ts' }), cut = (n) => src.slice(n.start, n.end), decl = {};
     walk(ast, (n) => { if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && n.init) (decl[n.id.name] ??= []).push(n.init); });
     /** tabuľka viet, aj vnorená: PUB[0] */
@@ -41,8 +41,8 @@ export function lines() {
         case 'ObjectExpression': return join(n.properties.map((p) => p.value));
         case 'ParenthesizedExpression': case 'TSAsExpression': case 'TSNonNullExpression': return r(n.expression);
         case 'MemberExpression': if (!n.computed) return n.object.name === 'T' && tables[n.property.name] ? r(tables[n.property.name]) : null; return n.object.type === 'ArrayExpression' || n.object.type === 'ObjectExpression' || (KOS.has(f) && decl[n.object.name]?.length === 1 && decl[n.object.name][0].type === 'ArrayExpression') ? r(n.object) : NOVE.has(f) && tab(n.object) ? r(tab(n.object)) : null;
-        case 'CallExpression': return /(^|\.)(pick|iny)$/.test(cut(n.callee)) ? r(n.arguments[0]) : null;
-        case 'Identifier': return decl[n.name]?.length === 1 ? r(decl[n.name][0]) : null;
+        case 'CallExpression': return /(^|\.)(pick|iny)$/.test(cut(n.callee)) || (JE_SER.has(f) && /^(k|vyber)$/.test(cut(n.callee))) ? r(n.arguments[0]) : null;
+        case 'Identifier': if (f === 'ser2' && n.name === 'HL') return ['Hlas z reproduktora']; return decl[n.name]?.length === 1 ? r(decl[n.name][0]) : null;
         default: return null;
       }
     };
@@ -52,11 +52,12 @@ export function lines() {
     walk(ast, (n) => {
       if (n.type === 'CallExpression') {
         const c = cut(n.callee), [a, b] = n.arguments;
-        if (c === 'm.say') { if ((f === 'scene' || KOS.has(f)) && a.type === 'Identifier') return; /* pomocná funkcia, texty sú v jej volaniach */ const w = all(a); if (/^w\.s\[|^q\.s$/.test(cut(b)) || cut(b).includes('Správne!')) return; /* nižšie, z tabuliek */ if (w) put(w, b); else if (!/^LN\[/.test(cut(a)) && a.name !== 'w2') miss.push(`${f}.ts  ?: ${cut(n).slice(0, 120)}`); }
+        if (c === 'm.say') { if ((f === 'scene' || KOS.has(f)) && a.type === 'Identifier') { const w = JE_SER.has(f) && all(a); if (w && all(b)) put(w, b); return; } /* pomocná funkcia, texty sú v jej volaniach */ const w = all(a); if (/^w\.s\[|^q\.s$/.test(cut(b)) || cut(b).includes('Správne!')) return; /* nižšie, z tabuliek */ if (w) put(w, b); else if (!/^LN\[/.test(cut(a)) && a.name !== 'w2') miss.push(`${f}.ts  ?: ${cut(n).slice(0, 120)}`); }
         else if (c === 'g.snd.say' && NOVE.has(f) && NAMES.has(n.arguments[3]?.value) && a.type === 'Literal') put(n.arguments[3].value, a);
         else if (c === 'pyta') put('aranka', b);
-        else if (KOS.has(f) && HELP[c]) { const w = HELP[c] === true ? (n.arguments.length > 1 ? all(a) : null) : HELP[c], t = HELP[c] === true ? b : a; if (w && t) put(w, t); }
-        else if (c === 'g.peds.say') { const v = cut(a); if (/^(n\.)?h$/.test(v) && f === 'story') put(stale, b); else { const w = KRIK[`${f}:${v}`] || { 'p.h': 'dano', be: 'betonik', r: 'rudo', 'G[0]': 'gauner', 'G[0].h': 'gauner' }[v]; put(w || ['muz', 'zena'], b, w ? 1 : 2); } }
+        else if (JE_SER.has(f) && /\.kric$/.test(c)) put('nikel', a); else if (JE_SER.has(f) && /\.reptaj$/.test(c)) put(['muz', 'zena'], a, 2);
+        else if (KOS.has(f) && !JE_SER.has(f) && HELP[c]) { const w = HELP[c] === true ? (n.arguments.length > 1 ? all(a) : null) : HELP[c], t = HELP[c] === true ? b : a; if (w && t) put(w, t); }
+        else if (c === 'g.peds.say') { const v = cut(a); if (/^(n\.)?h$/.test(v) && f === 'story') put(stale, b); else { const w = KRIK[`${f}:${v}`] || { 'p.h': 'dano', be: 'betonik', r: JE_SER.has(f) ? '' : 'rudo', 'G[0]': 'gauner', 'G[0].h': 'gauner' }[v]; if (JE_SER.has(f) && !w && b.type === 'Identifier' && !all(b)) return; /* text príde ako parameter, je v tabuľke nižšie */ put(w || ['muz', 'zena'], b, w ? 1 : 2); } }
         else if (c === 'g.hud.dialog' && NAMES.has(a?.value) && n.arguments[3] && n.arguments[3].type !== 'Literal') put(a.value, b); /* dialóg s postavou znie nahlas */
         else if (c === 'menu' && a?.type === 'Literal') {
           for (const x of n.arguments.slice(1)) {
@@ -68,7 +69,7 @@ export function lines() {
       }
       if (n.type === 'ArrayExpression' && n.elements.length === 2 && n.elements[0]?.type === 'Literal' && NAMES.has(n.elements[0].value) && n.elements[1] && !/Function/.test(n.elements[1].type) && !NAMES.has(n.elements[1].value)) put(n.elements[0].value, n.elements[1]);
     });
-    walk(ast, (n) => { if (n.type === 'ArrayExpression' && n.elements.length === 5 && NAMES.has(n.elements[3]?.value)) put(n.elements[3].value, n.elements[4]); });
+    walk(ast, (n) => { if (n.type !== 'ArrayExpression' || n.elements.length !== 5) return; if (NAMES.has(n.elements[3]?.value)) put(n.elements[3].value, n.elements[4]); else if (JE_SER.has(f) && n.elements[3]?.type === 'Identifier') { const w = all(n.elements[3]); if (w?.every((e) => NAMES.has(e)) && all(n.elements[4])) put(w, n.elements[4]); } });
     if (NOVE.has(f)) walk(ast, (n) => {
       /* [kedy, kto, čo] */ if (n.type === 'ArrayExpression' && n.elements.length === 3 && NAMES.has(n.elements[1]?.value) && n.elements[0]?.type !== 'ArrayExpression') { put(n.elements[1].value, n.elements[2]); if (f === 'gan2' && n.elements[0].type === 'Literal' && typeof n.elements[0].value === 'string') put('dano', n.elements[0]); }
       /* { duri: '…', zoli: '…' }: hovorí ten, koho si hráč vybral do partie */ if (n.type === 'ObjectExpression' && n.properties.length && n.properties.every((p) => p.type === 'Property' && NAMES.has(p.key.name) && /^(Literal|TemplateLiteral|ConditionalExpression)$/.test(p.value.type) && all(p.value)) && n.properties.some((p) => all(p.value).some((s) => /\p{L} \p{L}/u.test(s)))) for (const p of n.properties) put(p.key.name, p.value);
@@ -89,19 +90,23 @@ export function lines() {
     /* vety, ktoré sa z tabuľky vyberú až počas hry */ const rows = (k, n) => (decl[k] || []).filter((q) => q.type === 'ArrayExpression').flatMap((q) => q.elements).filter((q) => q?.type === 'ArrayExpression' && q.elements.length === n).map((q) => q.elements);
     if (f === 'gal2') for (const q of rows('STOPY', 4)) { put('dano', q[2]); put('pani', q[3]); }
     if (f === 'gal3') rows('Q', 4).forEach((q, i) => put(i % 2 ? 'dano' : 'vendo', q[3]));
+    /* zákazníci Perníkovej chalúpky */ if (f === 'ser1') walk(ast, (n) => { if (n.type !== 'ObjectExpression') return; const p = Object.fromEntries(n.properties.map((q) => [q.key?.name, q.value])); if (p.n && p.q && p.zle && p.dik) for (const t of [p.q, p.zle, p.dik]) put(all(p.n), t); });
+    /* výhovorky pre technika */ if (f === 'ser5') walk(ast, (n) => { if (n.type === 'ArrayExpression' && n.elements.length === 2 && n.elements[0]?.type === 'Literal' && n.elements[1]?.type === 'ArrayExpression' && n.elements[1].elements[0]?.elements?.[0]?.value === 'Technik') put('dano', n.elements[0]); });
+    /* rybári pri Váhu */ if (f === 'ser3') walk(ast, (n) => { if (n.type === 'ArrayExpression' && n.elements.length === 3 && n.elements.slice(0, 2).every((e) => typeof all(e)?.[0] !== 'string') && n.elements[2]?.type === 'Literal' && typeof n.elements[2].value === 'string' && / /.test(n.elements[2].value)) put('Rybár', n.elements[2]); });
     if (f === 'gan1') put('lola', decl.NAL[0]);
     if (f === 'gan2') { put('klapka', decl.STRIH[0]); for (const q of rows('OT', 2)) put('lola', q[0]); }
     if (f === 'prep4') { for (const s of all(decl.MENA[0])) add('dodo', `${s} UŠLA! VRÁŤ SA, ${s}!`, 1); walk(ast, (n) => { if (n.type === 'CallExpression' && cut(n.callee) === 'otras') put('dodo', n.arguments[1]); }); }
-    if (f === 'story') for (const w of ['irma', 'lujza', 'bozka', 'aranka']) { put(w, decl.HINT[0]); put(w, decl.TU[0]); add(w, 'Všetko si vyriešil, Danko. Teraz sa choď poriadne najesť.', 1); }
+    if (f === 'story') for (const w of ['irma', 'lujza', 'bozka', 'aranka', 'medulka']) { put(w, decl.HINT[0]); put(w, decl.TU[0]); add(w, 'Všetko si vyriešil, Danko. Teraz sa choď poriadne najesť.', 1); }
   }
   for (const k in tables) if (k !== 'pick') { const t = tables[k].elements.map((e) => e.value ?? e.quasis?.[0].value.cooked).filter((s) => typeof s === 'string'); for (const s of t) for (const w of k === 'COP' ? ['policajt'] : ['muz', 'zena']) add(w, s, 2); }
   /* vety priamo v peds.ts; `b` je postava z príbehu, do ktorej hráč udrel */
   const peds = read('src/actors/peds.ts'), named = [...stale, 'plavcik'];
-  const vety = (x) => walk(x, (q) => { if (q.type === 'BinaryExpression') return false; /* porovnanie, nie veta */ if (q.type === 'Literal' && typeof q.value === 'string') for (const w of ['muz', 'zena']) add(w, q.value, 2); });
+  const jeHas = (q) => q.type === 'CallExpression' && /\.has$/.test(peds.slice(q.callee.start, q.callee.end)), ZENY = new Set(Object.entries(JSON.parse(read('tools/voice/cast.json'))).filter(([, c]) => c.pohlavie === 'female').map(([k]) => k));
+  const vety = (x) => walk(x, (q) => { if (q.type === 'BinaryExpression' || jeHas(q)) return false; /* porovnanie, nie veta */ if (q.type === 'Literal' && typeof q.value === 'string') for (const w of ['muz', 'zena']) add(w, q.value, 2); });
   walk(parseAst(peds, { lang: 'ts' }), (n) => {
     /* rozhovor s okoloidúcim */ if (n.type === 'AssignmentExpression' && n.left.name === 'first') vety(n.right); if (n.type === 'VariableDeclarator' && n.id.name === 'open' && n.init) vety(n.init); if (n.type === 'CallExpression' && peds.slice(n.callee.start, n.callee.end) === 'g.hud.dialog' && n.arguments[1].type === 'Literal') vety(n.arguments[1]);
     if (n.type !== 'CallExpression' || peds.slice(n.callee.start, n.callee.end) !== 'this.say') return; const b = n.arguments[0].name === 'b';
-    walk(n.arguments[1], (q) => { if (q.type === 'BinaryExpression' || (q.type === 'CallExpression' && /\.has$/.test(peds.slice(q.callee.start, q.callee.end)))) return false; if (q.type === 'Literal' && typeof q.value === 'string') for (const w of b ? named : ['muz', 'zena']) add(w, q.value, b ? 1 : 2); });
+    walk(n.arguments[1], (q) => { if (q.type === 'BinaryExpression' || jeHas(q)) return false; /* mužský a ženský tvar */ if (q.type === 'ConditionalExpression' && peds.slice(q.test.start, q.test.end) === 'b.female') { for (const w of b ? named : ['muz', 'zena']) add(w, (w === 'zena' || ZENY.has(speaker(w)) ? q.consequent : q.alternate).value, b ? 1 : 2); return false; } if (q.type === 'Literal' && typeof q.value === 'string') for (const w of b ? named : ['muz', 'zena']) add(w, q.value, b ? 1 : 2); });
   });
   const radio = read('src/audio/radio.ts'); walk(parseAst(radio, { lang: 'ts' }), (n) => { if (n.type !== 'ObjectExpression') return; const p = Object.fromEntries(n.properties.map((q) => [q.key?.name, q.value])); if (p.dj) for (const e of p.dj.elements) add(p.name.value.replace(/ [\d.]+$/, '').replace(/ /g, ''), e.value, 2); });
   return { lines: [...out.values()], miss };

@@ -9,7 +9,7 @@ import { Look, P } from '../actors/body';
 import { Marker, Run } from './core';
 import { clamp, hypot2, wrapPi } from '../core/util';
 
-/** Vzhľad hlavných postáv. Tváre 8–27 sú vlastné, nerozmazané. */
+/** Vzhľad hlavných postáv. Tváre 8–39 sú vlastné, nerozmazané. */
 export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = {
   irma: { n: 'Babka Irma', look: { skin: 0xe8b896, top: 0x6b2f4a, bottom: 0x3a3f5a, shoes: 0x3a2a1e, hair: 0xd0ccc4, extra: 0xc8281e, face: 9, mask: P.SCARF | P.APRON | P.SKIRT | P.GLASS | P.BELLY, h: 0.91, wide: 1.1 }, o: { female: true, old: true, voice: 0.62 } },
   zoli: { n: 'Zoli', look: { skin: 0xd9a582, top: 0xd9d2c2, bottom: 0x2f4a7a, shoes: 0x1a1a1c, hair: 0x17130f, extra: 0xe2558d, face: 11, mask: P.CAP | P.BEARD | P.BELLY | P.DUNG, h: 1.0, wide: 1.12, sleeve: false }, o: { voice: 0.3 } },
@@ -49,6 +49,16 @@ export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = 
   blesk: { n: 'Fotograf Blesk', look: { skin: 0xe8b896, top: 0x5a5a42, bottom: 0x3a3a30, shoes: 0x2a2a2c, hair: 0x23150d, extra: 0x2a2a2c, face: 15, mask: P.CAP | P.VEST, h: 1.0, wide: 1.0 }, o: { voice: 0.85 } },
   lola: { n: 'Lola Reflektorová', look: { skin: 0xf3d3b8, top: 0xb8142f, bottom: 0xb8142f, shoes: 0x101010, hair: 0xe9c65a, extra: 0xf5d76a, face: 26, mask: P.LONG | P.SKIRT, h: 1.0, wide: 0.92, sleeve: false }, o: { female: true, voice: 0.7 } },
   tono: { n: 'Ujo Tóno', look: { skin: 0xc98f6c, top: 0x4f5f3a, bottom: 0x3a3a30, shoes: 0x2f3a24, hair: 0xd0ccc4, extra: 0x5a4a30, face: 13, mask: P.HAT | P.MOUST | P.BELLY | P.DUNG, h: 0.95, wide: 1.1 }, o: { old: true, voice: 0.18 } },
+  /* Sereď */
+  medulka: { n: 'Teta Medulka', look: { skin: 0xf0c8a8, top: 0xf2ece0, bottom: 0x7a2e22, shoes: 0x3a2a1e, hair: 0xe4e0d8, extra: 0xc8281e, face: 32, mask: P.BUN | P.APRON | P.SKIRT | P.BELLY, h: 0.9, wide: 1.12 }, o: { female: true, old: true, voice: 0.45 } },
+  gramo: { n: 'Gramo', look: { skin: 0xe0b08c, top: 0x1f8f5a, bottom: 0x16181c, shoes: 0xf0f0ec, hair: 0x2a1c12, extra: 0xf2f0ea, face: 33, mask: P.CAP | P.HOOD | P.STRIPE, h: 1.0, wide: 0.92 }, o: { voice: 0.8 } },
+  nikel: { n: 'Ing. Vratko Nikel', look: { skin: 0xe8b896, top: 0xe8e4d8, bottom: 0xe8e4d8, shoes: 0x2a2a2c, hair: 0xb9b5ac, extra: 0x5a7a3a, face: 34, mask: P.HAIR | P.APRON | P.GASM, h: 0.98, wide: 0.98 }, o: { old: true, voice: 0.55 } },
+  janko: { n: 'Janko Strážny', look: { skin: 0xe8b896, top: 0x2f9ad0, bottom: 0xd9c9a0, shoes: 0x6a4a2a, hair: 0x3a2a1c, extra: 0xf5c518, face: 35, mask: P.HAT | P.SHADES | P.CHECK, h: 1.05, wide: 1.07, sleeve: false }, o: { voice: 0.3 } },
+  marienka: { n: 'Marienka Obušková', look: { skin: 0xf0c8a8, top: 0xe2558d, bottom: 0x2b2f3a, shoes: 0xf2f0ea, hair: 0xf2dc8a, extra: 0x2f7fd0, face: 36, mask: P.LONG | P.SHADES | P.PACK, h: 0.97, wide: 0.99 }, o: { female: true, voice: 0.35 } },
+  cista: { n: 'PhDr. Čistá', look: { skin: 0xf3d3b8, top: 0xf8f8f6, bottom: 0xf8f8f6, shoes: 0xc01838, hair: 0x1c1512, extra: 0x2fae6a, face: 37, mask: P.BUN | P.GLASS | P.SUIT | P.SKIRT, h: 1.02, wide: 0.94 }, o: { female: true, voice: 0.5 } },
+  siska: { n: 'Šiška', look: { skin: 0xe0a585, top: 0x17181b, bottom: 0x2a2c30, shoes: 0x101010, hair: 0x17130f, extra: 0x2fae6a, face: 38, mask: P.HOOD | P.BELLY, h: 1.1, wide: 1.28 }, o: { voice: 0.02 } },
+  lupen: { n: 'Lupeň', look: { skin: 0xd9b08c, top: 0x3a3f36, bottom: 0x1c1f24, shoes: 0x101010, hair: 0x5a3f28, extra: 0x2fae6a, face: 39, mask: P.HAIR | P.HOOD, h: 1.04, wide: 0.86 }, o: { voice: 0.9 } },
+  vaso: { n: 'Kapitán Vašo', look: { skin: 0xc98f6c, top: 0x2f4f7a, bottom: 0x4a4438, shoes: 0x2f3a24, hair: 0x8a8478, extra: 0xe8b01c, face: 31, mask: P.CAP | P.BEARD | P.VEST | P.STRIPE, h: 1.0, wide: 1.1 }, o: { old: true, voice: 0.22 } },
   /* gróf po finále: vesta, metla a dvesto hodín verejných prác */ zavora: { n: 'Jaro Závora', look: { skin: 0xf3d3b8, top: 0xd9d4c8, bottom: 0x43204f, shoes: 0xf4f2ec, hair: 0x2a1a12, extra: 0xf07818, face: 19, mask: P.HAIR | P.VEST, h: 1.0, wide: 0.92, sleeve: true }, o: { voice: 0.9 } },
 };
 /** postava príbehu */

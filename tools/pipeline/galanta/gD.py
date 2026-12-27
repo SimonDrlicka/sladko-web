@@ -32,7 +32,7 @@ def work(r):
         cv2.circle(taken,(int(x),int(y)),int(R0*.85/RES),1,-1); c=im[max(0,y-3):y+4,max(0,x-3):x+4].reshape(-1,3).mean(0)[::-1]; out.append((X,Y,R0,max(H,R0*1.1),float(c.mean()),float((2*c[1]-c[0]-c[2])/c.sum()),float(c[2]/c[0]),float(c[0]/c[1])))
     return out
 if __name__=='__main__':
-    t0=time.time(); REG=[(x,y,x+400,y+400) for x in range(3400,9200,400) for y in range(-3000,4000,400) if box(x,y,x+400,y+400).intersects(DET.intersection(WB))]
+    t0=time.time(); REG=[(x,y,x+400,y+400) for x in range(X0,X1,400) for y in range(Y0,Y1,400) if box(x,y,x+400,y+400).intersects(DET.intersection(WB))]
     with mp.get_context('fork').Pool(6) as p: res=p.map(work,REG,chunksize=2)
     T=np.array([t for r in res for t in r]); from shapely import contains_xy; T=T[contains_xy(WB,T[:,0],T[:,1])]; print(len(REG),len(T))
     for i,n in enumerate(['R','H','L','exg','b/r','r/g']): print(n,np.percentile(T[:,2+i],[5,25,50,75,95]).round(2))

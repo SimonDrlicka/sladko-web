@@ -1,12 +1,12 @@
-# krok K: raster plodín pre nové územie (R ornica, G ozimina, B repka; dole smer riadkov), 4 m na bod -> out/fields_g.webp
+# krok K: raster plodín pre nové územie (R ornica, G ozimina, B repka; dole smer riadkov), 4 m na bod -> súbor POLIA
 from g_common import *
 import cv2
 from shapely import STRtree
-d=json.load(open(P('galanta_4.json'))); pg=lambda a:clean(Polygon([(a[k]/100,a[k+1]/100) for k in range(0,len(a)-1,2)])); LU=[(l[0],pg(l[3])) for l in d['lu'] if len(l[3])>=8]; F=[g for k,g in LU if k=='field']
+d=json.load(open(P(MENO+'_4.json'))); pg=lambda a:clean(Polygon([(a[k]/100,a[k+1]/100) for k in range(0,len(a)-1,2)])); LU=[(l[0],pg(l[3])) for l in d['lu'] if len(l[3])>=8]; F=[g for k,g in LU if k=='field']
 # čo nie je zmapované a nie je pri domoch ani cestách, je v skutočnosti pole
 ED=[(e[2],e[5],e[4]/100,LineString([(e[7][k]/100,e[7][k+1]/100) for k in range(0,len(e[7])-1,2)])) for e in d['edges'] if len(e[7])>3]; use=unary_union([g for k,g in LU]+[l.buffer(w/2+7) for c,f,w,l in ED if c<4 or f&16]+[pg(b[11]).buffer(24) for b in d['b'] if len(b[11])>=6]+[pg(w[3]).buffer(6) for w in d['wat'] if len(w[3])>=6])
 hole=WB.difference(use).buffer(-16).buffer(16); H0=[p.simplify(1.5) for p in polysof(hole) if p.area>9000]; F+=H0; print('polia',len(F),'nezmapovane',len(H0),round(sum(p.area for p in H0)/1e4),'ha')
-im=cv2.imread(P('out/ground_gal.webp')).astype(float)/255; H,W=im.shape[:2]; im=im**2; T=STRtree(F); GX0,GY1,GW,GH=3400,4000,5800,7000
+im=cv2.imread(P('out/ground_%s.webp'%SIROKY)).astype(float)/255; H,W=im.shape[:2]; im=im**2; T=STRtree(F); GX0,GY1,GW,GH=X0,Y1,X1-X0,Y1-Y0
 def gex(x,y,r=45):
     a=int((x-r-GX0)/GW*W); b=int((x+r-GX0)/GW*W); c=int((GY1-y-r)/GH*H); e=int((GY1-y+r)/GH*H); q=im[max(0,c):max(1,e),max(0,a):max(1,b)].reshape(-1,3).mean(0); return (2*q[1]-q[0]-q[2])/(q.sum()+1e-4),q.mean()
 infld=lambda x,y:any(F[k].contains(Point(x,y)) for k in T.query(Point(x,y))); O=[];C=[]
@@ -53,4 +53,4 @@ for x,y,t_,a in O:
 new=np.zeros((H3,W3,3),np.uint8)
 for k in range(3): new[...,2-k]=np.where(ty==k,M,0)
 for k in(1,2): new[...,k]=np.where(LES>M,LES,new[...,k])
-new[...,0]=np.where(LES>M,0,new[...,0]); out=np.vstack([new,np.repeat(an[...,None],3,2)]); cv2.imwrite(P('out/fields_g.webp'),out,[cv2.IMWRITE_WEBP_QUALITY,101]); cv2.imwrite(P('fld.jpg'),cv2.resize(new,None,fx=.7,fy=.7),[1,86]); print(out.shape,os.path.getsize(P('out/fields_g.webp'))//1024,'KB','ha',[int((new[...,2-k]>127).sum()*16/1e4) for k in range(3)])
+new[...,0]=np.where(LES>M,0,new[...,0]); out=np.vstack([new,np.repeat(an[...,None],3,2)]); cv2.imwrite(P('out/'+POLIA),out,[cv2.IMWRITE_WEBP_QUALITY,101]); cv2.imwrite(P('fld.jpg'),cv2.resize(new,None,fx=.7,fy=.7),[1,86]); print(out.shape,os.path.getsize(P('out/'+POLIA))//1024,'KB','ha',[int((new[...,2-k]>127).sum()*16/1e4) for k in range(3)])

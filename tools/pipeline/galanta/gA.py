@@ -1,13 +1,14 @@
-# krok A: sieť ciest a spevnené plochy Galanty a Gáne; cesty, ktoré už mapa mesta má (presahy cez x=3400), sa druhýkrát nepridávajú, len sa rozdelia v nových križovatkách
+# krok A: sieť ciest a spevnené plochy; cesty, ktoré už stará mapa má (presahy cez hranicu), sa druhýkrát nepridávajú, len sa rozdelia v nových križovatkách
 from g_common import *
 from shapely import STRtree
+from shapely.ops import substring
 from scipy.spatial import cKDTree
-t0=time.time(); N,W,R,NT=union(); T=json.load(open(TOWN)); names=list(T['names']); nid={}
+t0=time.time(); N,W,R,NT=union(); T=stara(); names=list(T['names']); nid={}
 for i,n in enumerate(names): nid.setdefault(n,i)
 def ni(s):
     if s not in nid: nid[s]=len(names); names.append(s)
     return nid[s]
-DRIV={'primary':(10.5,0),'primary_link':(5.6,0),'secondary':(8,1),'secondary_link':(5.5,1),'tertiary':(6.8,1),'tertiary_link':(5.5,1),'residential':(5.6,2),'living_street':(5,2),'unclassified':(5.4,2),'service':(4.0,3),'track':(2.8,4),'construction':(5,3)}
+DRIV={'motorway':(11.4,0),'motorway_link':(5.8,0),'primary':(10.5,0),'primary_link':(5.6,0),'secondary':(8,1),'secondary_link':(5.5,1),'tertiary':(6.8,1),'tertiary_link':(5.5,1),'residential':(5.6,2),'living_street':(5,2),'unclassified':(5.4,2),'service':(4.0,3),'track':(2.8,4),'construction':(5,3)}
 geom=lambda w:[N[i] for i in w['nodes'] if i in N]; hw=lambda w:w.get('tags',{}).get('highway')
 ways=[w for w in W.values() if hw(w) in DRIV and w['tags'].get('area')!='yes' and len(geom(w))>1 and w['tags'].get('tunnel') not in('yes',) and LineString(geom(w)).intersects(WO)]
 # --- šírka a odtieň vozovky zo snímky
@@ -27,11 +28,13 @@ def measure(w):
     if len(ws)>=4: meas[w['id']]=(float(np.percentile(ws,40)),float(np.median(tn)),len(ws))
 for w in sorted(ways,key=lambda w:(geom(w)[0][0]//240,geom(w)[0][1])):
     if hw(w)!='track' and DET.contains(Point(geom(w)[len(geom(w))//2])): measure(w)
-for h in('primary','secondary','tertiary','residential','service'):
+for h in('motorway','motorway_link','primary','secondary','tertiary','residential','service'):
     v=[meas[w['id']] for w in ways if hw(w)==h and w['id'] in meas]
     if v: print(h,len(v),'sirka',np.percentile([m[0] for m in v],[10,50,90]).round(1),'jas',np.percentile([m[1] for m in v],[10,50,90]).round(0))
 def width(w):
     t=w['tags']; h=t['highway']; d,_=DRIV[h]
+    s=SIRKA(t,meas.get(w['id']))
+    if s: return s
     if h=='primary': return 7.5 if t.get('oneway')=='yes' or t.get('junction') else 8.0
     if h=='secondary' and int(t.get('lanes','2') if t.get('lanes','2').isdigit() else 2)>=3: return 10.5
     if t.get('service')=='driveway': d=3.4
@@ -43,7 +46,7 @@ def width(w):
     return round(d,2)
 def tint(w): m=meas.get(w['id']); return m[1] if m else {'primary':128,'secondary':134,'tertiary':140}.get(hw(w),160)
 # --- graf: staré uzly a hrany z mapy mesta
-ON=np.array(T['nodes'],float).reshape(-1,2)/100; kd=cKDTree(ON); OE=[(i,LineString(np.array(e[7],float).reshape(-1,2)/100),e) for i,e in enumerate(T['edges']) if max(e[7][::2])>330000 and max(e[7][1::2])>-350000]; ot=STRtree([o[1] for o in OE]); print('stare hrany na okraji',[(o[0],round(o[1].length)) for o in OE])
+ON=np.array(T['nodes'],float).reshape(-1,2)/100; kd=cKDTree(ON); OE=[(i,LineString(np.array(e[7],float).reshape(-1,2)/100),e) for i,e in enumerate(T['edges']) if OKRAJ(e[7])]; ot=STRtree([o[1] for o in OE]); print('stare hrany na okraji',[(o[0],round(o[1].length)) for o in OE])
 use=collections.Counter()
 for w in ways:
     for i in w['nodes']: use[i]+=1
@@ -58,34 +61,41 @@ def gnode(p):
     for j in ot.query(Point(p).buffer(.6)):
         if OE[j][1].distance(Point(p))<.6: s=OE[j][1].project(Point(p)); cutat[OE[j][0]].append((s,gn[k])); break
     return gn[k]
-def stara(L):
+def prekryta(L):
     q=[L.interpolate(L.length*f) for f in(.05,.3,.5,.7,.95)]; b=None
     for j in ot.query(L.buffer(1)):
         if all(OE[j][1].distance(x)<.7 for x in q): b=OE[j]
     return b
+def zvysok(g): # kde sa stará hrana končí uprostred novej cesty, tam sa cesta rozdelí; prekrytý kus sa potom vynechá
+    c=[]
+    for j in ot.query(g.buffer(1)) if ODREZ else []:
+        L=OE[j][1]; k=min(2,L.length/2)
+        for q,v in((L.coords[0],k),(L.coords[-1],L.length-k)):
+            if g.distance(Point(q))<.3 and g.distance(L.interpolate(v))<.3: c.append(round(g.project(Point(q)),2))
+    c=sorted({s for s in c if .5<s<g.length-.5}); return [substring(g,a,b) for a,b in zip([0,*c],[*c,g.length])] if c else [g]
 newids=set(); OW={}; todo=[]
 for w in ways:
     L=LineString(geom(w)); t=w['tags']; h=t['highway']
     if not L.intersects(WB): continue
     cls=DRIV[h][1]; W_=width(w); ow=1 if t.get('oneway') in('yes','1','true') or t.get('junction')=='roundabout' else(-1 if t.get('oneway')=='-1' else 0)
-    fl=(1 if ow else 0)|(2 if t.get('junction')=='roundabout' else 0)|(4 if t.get('service') in('driveway','parking_aisle') else 0)|(8 if t.get('bridge') else 0)|(16 if h=='track' else 0)
-    nm=t.get('name') or {'62':'Cesta I/62','75':'Cesta I/75','35':'Cesta I/35'}.get(t.get('ref'),''); ns=[i for i in w['nodes'] if i in N]; s=0; parts=[]
+    fl=(1 if ow else 0)|(2 if t.get('junction')=='roundabout' else 0)|(4 if t.get('service') in('driveway','parking_aisle') else 0)|(8 if t.get('bridge') else 0)|(16 if h=='track' else 0)|(32 if h=='motorway' else 64 if h=='motorway_link' else 0)
+    nm='' if t.get('name') in BEZ_MENA else t.get('name') or CESTY.get(t.get('ref'),''); ns=[i for i in w['nodes'] if i in N]; s=0; parts=[]
     for k in range(1,len(ns)):
         if use[ns[k]]>1 or k==len(ns)-1: parts.append([N[i] for i in ns[s:k+1]]); s=k
     for p in parts:
-        g=LineString(p)
-        if g.length<.3: continue
-        o=stara(g)
-        if o: OW[w['id']]=o[2][4]/100; continue
-        if not WO.contains(g):
-            if not g.intersects(WB): continue
-            g=g.intersection(WO); g=max(lns(g),key=lambda q:q.length) if lns(g) else None
-            if g is None: continue
-        p=list(g.coords); p=p[::-1] if ow<0 else p; todo.append((p,cls,nm,W_,fl,w,t))
+        g0=LineString(p)
+        if g0.length<.3: continue
+        for g in zvysok(g0):
+            o=prekryta(g)
+            if o: OW[w['id']]=o[2][4]/100; continue
+            if not WO.contains(g):
+                if not g.intersects(WB): continue
+                g=g.intersection(WO); g=max(lns(g),key=lambda q:q.length) if lns(g) else None
+                if g is None: continue
+            q=list(g.coords); q=q[::-1] if ow<0 else q; todo.append((q,cls,nm,W_,fl,w,t))
 for p,cls,nm,W_,fl,w,t in todo:
     newids.add(w['id']); edges.append((gnode(p[0]),gnode(p[-1]),cls,ni(nm),W_,fl,p,w['id'],float(t['maxspeed']) if str(t.get('maxspeed','')).isdigit() else(90 if cls==0 else 50)))
 split={}
-from shapely.ops import substring
 for i,L,e in OE:
     c=sorted((s,n) for s,n in cutat.get(i,[]) if 1<s<L.length-1)
     if not c: continue

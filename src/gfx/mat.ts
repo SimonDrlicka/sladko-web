@@ -34,6 +34,7 @@ export function uberMaterial(side: THREE.Side = THREE.FrontSide) {
         wetK = uWet * smoothstep( .2, .8, transformNormalByInverseViewMatrix( normalize( vNormal ), viewMatrix ).y + .35 ); diffuseColor.rgb *= 1. - .35 * wetK; roughnessFactor = mix( roughnessFactor, .28, wetK * .7 );`)
       .replace('#include <normal_fragment_maps>', `{ vec3 tn = vec3( nrmS.xy * 2. - 1., 0. ); tn.z = sqrt( max( 0., 1. - dot( tn.xy, tn.xy ) ) ); tn.xy *= 1.15; normal = normalize( cotFrame( normal, - vViewPosition, vUvM ) * tn ); }`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = vExt.z > 199.5 ? .75 : 0.;`)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n { float ma = smoothstep( 134., 140., vExt.y ) * ( 1. - wetK ); material.specularF90 = mix( material.specularF90, .1, ma ); material.specularColorBlended *= mix( 1., .3, ma ); } // drsnosť nad 140: hlina, štrk a lúženec proti slnku nezbelejú')
       .replace('#include <emissivemap_fragment>', `if ( vExt.z > 99.5 && vExt.z < 100.5 ) totalEmissiveRadiance += tint * uNight * 14.;\n if ( vExt.z > 100.5 && vExt.z < 101.5 ) totalEmissiveRadiance += tint * 5.;\n if ( vExt.z > 101.5 && vExt.z < 102.5 ) totalEmissiveRadiance += tint * mix( .85, .3, uNight ); /* biely podhľad: svetlo odrazené od zeme */`);
   }) as THREE.MeshStandardMaterial;
 }

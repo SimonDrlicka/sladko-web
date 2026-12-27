@@ -1,7 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { CH, ChunkData, ckey, cof, town } from '../core/data';
 import { GeoBuf } from '../core/geobuf';
-import { clamp } from '../core/util';
+import { mapa } from '../core/area';
+import { clamp, pointInRing } from '../core/util';
 import { layout } from '../world/buildings';
 import { fenceStyle } from '../world/fences';
 import { SPECIES, speciesOf } from '../world/trees';
@@ -17,12 +18,21 @@ export interface Own { k: string; o?: any }
 export interface Hit { x: number; y: number; z: number; nx: number; ny: number; nz: number; t: number; own?: Own; c: RAPIER.Collider }
 export const qY = (ux: number, uz: number) => { const a = Math.atan2(-uz, ux) / 2; return { x: 0, y: Math.sin(a), z: 0, w: Math.cos(a) }; };
 
+/** obdĺžniky krídel niekde presahujú obrys domu (zrezané rohy hál) alebo ho nezakryjú; vtedy je teleso presne podľa obrysu */
+function nesedi(b: any) {
+  if (b.obrys !== undefined) return b.obrys as boolean; b.obrys = false; if (b.custom || mapa(b.x, b.z) !== 2) return false; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < b.ring.length; i += 2) { x0 = Math.min(x0, b.ring[i]); x1 = Math.max(x1, b.ring[i]); z0 = Math.min(z0, b.ring[i + 1]); z1 = Math.max(z1, b.ring[i + 1]); }
+  x0 -= 5; z0 -= 5; x1 += 5; z1 += 5; const q = Math.max(0.7, Math.sqrt(((x1 - x0) * (z1 - z0)) / 500)); let a = 0, o = 0, u = 0; for (let x = x0; x < x1; x += q) for (let z = z0; z < z1; z += q) { const I = pointInRing(x, z, b.ring), W = b.wings.some((w: number[]) => { const dx = x - w[0], dz = z - w[1]; return Math.abs(dx * w[2] + dz * w[3]) < w[4] / 2 && Math.abs(dz * w[2] - dx * w[3]) < w[5] / 2; }); if (I) a++; if (W && !I) o++; if (I && !W) u++; }
+  const m = Math.max(12, a * q * q * 0.05); return (b.obrys = o * q * q > m || u * q * q > m);
+}
+
 export class Phys {
   w: RAPIER.World; ev: RAPIER.EventQueue; own = new Map<number, Own>(); private st = new Map<number, { b: RAPIER.RigidBody; h: number[] }>(); private acc = 0; alpha = 0; readonly dt = 1 / 60; pre: ((dt: number) => void)[] = []; post: (() => void)[] = []; onForce: ((a: Own | undefined, b: Own | undefined, f: number, c1: number, c2: number) => void)[] = [];
   private ray: RAPIER.Ray; private poleC = new Map<number, number[][]>(); private signC = new Map<number, any[]>(); private extra = new Map<number, number[][]>(); private solid = new Map<number, GeoBuf[]>();
   constructor(private g: GWorld) {}
   async init() {
-    await RAPIER.init(); this.w = new RAPIER.World({ x: 0, y: -11.5, z: 0 }); this.w.timestep = this.dt; this.ev = new RAPIER.EventQueue(true); this.ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+    await RAPIER.init(); const w = (this.w = new RAPIER.World({ x: 0, y: -11.5, z: 0 })); this.w.timestep = this.dt;
+    /* odstrániť niečo, čo už odstránené je, by natrvalo zastavilo celú fyziku; preto sa to radšej preskočí */ const rb = w.removeRigidBody.bind(w), rc = w.removeCollider.bind(w); w.removeRigidBody = (b) => { if (w.bodies.get(b.handle) === b) rb(b); }; w.removeCollider = (c, wake) => { if (w.colliders.get(c.handle) === c) rc(c, wake); };
+    this.ev = new RAPIER.EventQueue(true); this.ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     const put = (m: Map<number, any[]>, x: number, z: number, v: any) => { const k = ckey(cof(x), cof(z)); let l = m.get(k); if (!l) m.set(k, (l = [])); l.push(v); };
     for (const p of this.g.street.poles) put(this.poleC, p[0], p[1], p); for (const s of this.g.street.signs) put(this.signC, s.x, s.z, s);
     for (const c of conts) put(this.extra, c[0], c[1], [c[0], c[1], c[2], c[3], 6.1, 1.3 * c[4], 1.22]); for (const h of hangars) put(this.extra, h[0], h[1], [h[0], h[1], h[2], h[3], 9, 3, 7.6]); for (const b of billboards) for (const s of [-1.7, 1.7]) put(this.extra, b[0], b[1], [b[0] + b[2] * s, b[1] + b[3] * s, 1, 0, 0.12, 2.3, 0.12]); for (const r of rails) put(this.extra, r[0], r[1], r); if (POOL.solid) SOLIDS.push([POOL.x, POOL.z, POOL.solid]); for (const [x, z, q] of SOLIDS) put(this.solid as Map<number, any[]>, x, z, q);
@@ -44,7 +54,7 @@ export class Phys {
     if (!c || !c.gnd) add(RAPIER.ColliderDesc.cuboid(CH / 2, 2, CH / 2).setTranslation(cx * CH + CH / 2, -2, cz * CH + CH / 2), ground, G, 0.9);
     else { const t = new GeoBuf(512); for (const p of c.gnd) t.poly(p.ring, 0, p.holes); for (const s of c.slope) { let i = 0; const h = s.h.flatMap((q) => [...q]); t.poly(s.ring, () => h[i++], s.holes); } for (const w of c.wat) t.poly(w.ring, w.k ? -0.8 : -1.7, w.holes); for (const d of c.deck) t.poly(d.ring, 0.01, d.holes); if (t.i) add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES), ground, G, 0.9); }
     if (c) {
-      for (const q of c.b) { if (q.gone) continue; const Y = layout(q), H = q.type === 8 ? 0 : (q.wallH ?? Y.H); if (H < 0.5) continue; const o: Own = { k: 'bld', o: q }; for (const w of q.wings) box(w[0], H / 2, w[1], w[4] / 2, H / 2, w[5] / 2, w[2], w[3], o); }
+      for (const q of c.b) { if (q.gone) continue; const Y = layout(q), H = q.type === 8 ? 0 : (q.wallH ?? Y.H); if (H < 0.5) continue; const o: Own = { k: 'bld', o: q }; if (nesedi(q)) { const t = new GeoBuf(256); for (const r of [q.ring, ...q.holes]) for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; t.wall(r[i], r[i + 1], r[j], r[j + 1], 0, H); } t.poly(q.ring, H, q.holes); add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i)), o); continue; } for (const w of q.wings) box(w[0], H / 2, w[1], w[4] / 2, H / 2, w[5] / 2, w[2], w[3], o); }
       const nf = (i: number) => !!(town.b[i] as any)?.nf;
       for (const f of c.fences) { if (nf(f.b)) continue; const fs = fenceStyle(f.b), h = f.k === 2 ? 1.6 : fs.h; for (let i = 0; i + 3 < f.p.length; i += 2) seg(f.p[i], f.p[i + 1], f.p[i + 2], f.p[i + 3], h, 0.12, ground, f.k === 2 ? F : full(fs.k)); } for (const g of c.gates) if (!nf(g.b)) seg(g.x0, g.z0, g.x1, g.z1, fenceStyle(g.b).gh, 0.08, { k: 'gate', o: g }, full(fenceStyle(g.b).gate)); for (const f of c.side) if (!nf(f.b)) for (let i = 0; i + 3 < f.p.length; i += 2) seg(f.p[i], f.p[i + 1], f.p[i + 2], f.p[i + 3], 1.45, 0.06);
       for (const w of c.walls) for (let i = 0; i + 3 < w.p.length; i += 2) seg(w.p[i], w.p[i + 1], w.p[i + 2], w.p[i + 3], w.h === 'noise_barrier' ? 3.9 : 1.7, 0.12, undefined, FC); for (const w of c.walls as any[]) { const top = w.fs?.h ?? 2.15; if (w.h === 'noise_barrier' || (w.fs ? full(w.fs.k) === F : w.kind !== 'wall') || top < 1.8) continue; for (let i = 0; i + 3 < w.p.length; i += 2) seg(w.p[i], w.p[i + 1], w.p[i + 2], w.p[i + 3], top, 0.1, undefined, CO); } for (const q of c.hedges) if (q.h > 1.3) for (let i = 0; i + 3 < q.p.length; i += 2) seg(q.p[i], q.p[i + 1], q.p[i + 2], q.p[i + 3], q.h, q.w / 2, undefined, CO);

@@ -2,8 +2,8 @@
 from g_common import *
 from shapely import STRtree,affinity,contains_xy
 import multiprocessing as mp
-t0=time.time(); N,W,R,NT=union(); A=pickle.load(open(P('A.pkl'),'rb')); T=json.load(open(TOWN)); geom=lambda w:[N[i] for i in w['nodes'] if i in N]
-OLD={b[14] for b in T['b']}; OE=[(0,0,e[2],e[3],e[4]/100,e[5],[(e[7][k]/100,e[7][k+1]/100) for k in range(0,len(e[7]),2)]) for e in T['edges'] if max(e[7][::2])>330000 and max(e[7][1::2])>-350000]
+t0=time.time(); N,W,R,NT=union(); A=pickle.load(open(P('A.pkl'),'rb')); T=stara(); geom=lambda w:[N[i] for i in w['nodes'] if i in N]
+OLD={b[14] for b in T['b']}; OE=[(0,0,e[2],e[3],e[4]/100,e[5],[(e[7][k]/100,e[7][k+1]/100) for k in range(0,len(e[7]),2)]) for e in T['edges'] if OKRAJ(e[7])]
 E=OE+[tuple(e[:7]) for e in A['edges']]; roads=[LineString(e[6]) for e in E]; rt=STRtree(roads); B=[]
 def addb(ring,t,oid,holes=[]):
     p=Polygon(ring,holes)

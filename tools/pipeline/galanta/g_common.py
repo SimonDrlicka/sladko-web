@@ -1,5 +1,6 @@
-# Galanta a Gáň: spoločné veci pre všetky kroky. Súradnice ako mesto (x východ, y sever, počiatok v Sládkovičove).
-# Spúšťa sa z work/galanta (poradie krokov je vo vsetko.sh); o priečinok vyššie sú dlaždice ortofota (work/tiles, skript dlazdice.py).
+# Mapa obce: spoločné veci pre všetky kroky. Súradnice ako mesto (x východ, y sever, počiatok v Sládkovičove).
+# Spúšťa sa z work/<obec>, poradie krokov je vo vsetko.sh; o priečinok vyššie sú dlaždice ortofota (work/tiles, skript dlazdice.py).
+# Všetko, čo sa medzi obcami líši, je v tools/pipeline/<obec>/uzemie.py: hranice, snímky, hlavné koľaje, nadjazdy, mená budov.
 import sys,os,json,math,collections,pickle,time
 KOD=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.dirname(KOD); HERE=os.getcwd(); UP=os.path.dirname(HERE); sys.path.insert(0,SRC)
 import geo_common as G; G.ROOT=UP
@@ -8,11 +9,24 @@ import numpy as np
 from shapely.geometry import LineString,Polygon,MultiPolygon,Point,box
 from shapely.ops import unary_union,linemerge
 P=lambda n:os.path.join(HERE,n)
-TOWN=os.path.join(os.path.dirname(os.path.dirname(SRC)),'src/assets/data/town.json')   # mapa Sládkovičova a Košút; nemení sa, nové veci idú do galanta.json
-CH=200; X0,Y0,X1,Y1=3400,-3000,9200,4000
-WB=unary_union([box(3400,-3000,9200,1400),box(4800,1400,7400,4000)]); WO=WB.buffer(120,join_style=2)
+DATA=os.path.join(os.path.dirname(os.path.dirname(SRC)),'src/assets/data')   # hotové mapy; staršie sa nemenia, nové veci idú do vlastného súboru
+CH=200; MENO=os.path.basename(HERE); UZ=os.path.join(SRC,MENO)
+BEZ_MENA=set(); NAVYSE=[]     # ulice bez tabule; cesty dokreslené podľa ortofota: (značky, [(x,y),…]), bod pri existujúcom uzle sa naň napojí
+exec(compile(open(UZ+'/uzemie.py').read(),UZ+'/uzemie.py','exec')); WO=WB.buffer(120,join_style=2)
 INW=lambda cx,cy:WB.contains(Point(cx*CH+CH/2,cy*CH+CH/2))
-REG18=[(4400,-3000,9250,800),(5050,1350,7000,4050),(5900,480,7000,1370),(3340,-1900,4450,-450),(3340,-2650,4450,-1850)]; DET=unary_union([box(*r) for r in REG18])
+DET=unary_union([box(*r) for r in REG18])
+_s=None
+def stara():
+    """mapa, na ktorú sa nadväzuje: súbory zo STARE spojené rovnako ako join() v src/core/data.ts, aby sedeli čísla uzlov, ciest a domov"""
+    global _s
+    if _s is None:
+        _s=json.load(open(DATA+'/'+STARE[0]))
+        for f in STARE[1:]:
+            q=json.load(open(DATA+'/'+f)); E=_s['edges']; zv=[]; kus=lambda o,s:[s[0],s[1],*o[2:7],s[2]]
+            for i in sorted(q['split'],key=int): o=E[int(i)]; a,*b=q['split'][i]; zv+=[kus(o,s) for s in b]; E[int(i)]=kus(o,a)
+            _s['edges']=E+zv+q['edges']; _s['railmain']=q['railmain']
+            for k in('names','nodes','b','lu','rails','plines','surf','wat','walls'): _s[k]=_s.get(k,[])+q.get(k,[])
+    return _s
 _k=None
 def union():
     global _k
@@ -20,6 +34,14 @@ def union():
         d=json.load(open(P('osm.json')))['elements']; N={e['id']:xy(e['lat'],e['lon']) for e in d if e['type']=='node'}; W={}
         for e in d:
             if e['type']=='way' and (e['id'] not in W or 'tags' in e): W[e['id']]=e
+        cu=[(i,N[i]) for w in W.values() if 'highway' in w.get('tags',{}) for i in w['nodes'] if i in N] if NAVYSE else []
+        for k,(zn,body) in enumerate(NAVYSE):
+            ids=[]
+            for j,(x,y) in enumerate(body):
+                q=min(cu,key=lambda c:math.hypot(c[1][0]-x,c[1][1]-y)); i=q[0] if math.hypot(q[1][0]-x,q[1][1]-y)<1.5 else 10**13+k*1000+j
+                if i>=10**13: N[i]=(float(x),float(y))
+                ids.append(i)
+            W[10**13+k]=dict(type='way',id=10**13+k,nodes=ids,tags=dict(zn))
         _k=(N,W,[e for e in d if e['type']=='relation'],[e for e in d if e['type']=='node' and 'tags' in e])
     return _k
 clean=lambda g:g if g.is_valid else g.buffer(0)

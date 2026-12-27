@@ -97,6 +97,43 @@ export const GOSSIPL = [
   'Vrátili mi peniaze za voňavý stromček! Prišla nejaká teta a mala na to bloček.',
   'Vraj máme pod námestím riečnu dopravu. Zatiaľ jeden spoj a jeden plameniak.',
 ];
+/** Sereď: perník, niklovka a prevencia */
+export const GREETSE = [
+  'Dobrý deň! Hľadáte perník? Myslím ten na jedenie.',
+  'Vitaj v Seredi! Nič si odo mňa nekúpiš, ja predávam len slivky.',
+  'Zdravím! Máš na brade cukor. To je cukor, však?',
+  'Dobrý! Ja o ničom neviem. A o tom druhom tiež nie.',
+  'Ty nie si odtiaľto. Máš normálne zreničky.',
+  'Čau! Ak sa pýtaš, kde je to, tak je to za stanicou. Ak sa nepýtaš, tiež.',
+  'Dobrý deň. Tí dvaja v dodávke sú policajti. Hovorím to každému.',
+];
+export const GOSSIPSE = [
+  'U nás majú všetci doma naupratované. Aj v noci. Hlavne v noci.',
+  'Sused si rozobral práčku. Tento týždeň už štvrtýkrát. Vraj hľadá ponožku.',
+  'Perník je perník, hovorím vnukovi. A on, že so mnou je ale sranda.',
+  'Cukrovar zavreli, ale biely prášok chodí po meste ďalej.',
+  'Na čiernej púšti vraj býva chlap v plynovej maske. Zdraví slušne.',
+  'Niklovka nedymí už tridsať rokov. Minulý týždeň dymila. Vraj guláš.',
+  'Naše mesto dostalo cenu za boj proti drogám. Tá cena sa hneď stratila z vitríny.',
+  'Centrum Čistý život má nový autobus, nové kreslá a novú fontánu. Hlavne že bojuje.',
+  'Zubár má u nás plno. Otvorené má do polnoci a berie aj splátky.',
+  'V parku hrali divadlo o drogách. Herci to mali naštudované až podozrivo dobre.',
+  'Ten pán na lavičke pozoruje holuby od utorka. Ešte nežmurkol.',
+  'Po Váhu plávajú balíky. Rybári hovoria, že konečne niečo berie.',
+  'Pred obchoďákom sedia dvaja policajti v utajení. Nosíme im kávu.',
+  'Dcéra robí v keksičkárni. Domov nosí omrvinky. Normálne, z keksov.',
+  'Halda je vraj zdravá. Teda tak hovoril ten, čo ju predával.',
+  'Kedysi sme mali cukor, nikel aj keksíky. Dnes máme prevenciu.',
+];
+/** Sereď po páde Čistého života */
+export const GOSSIPSL = [
+  'Tá doktorka z prevencie? Vraj zo všetkého najviac predchádzala kontrole.',
+  'Autobus Čistý život teraz vozí deti na plaváreň. Konečne je na niečo dobrý.',
+  'Teta Medulka pečie od rána, rad má až po poštu. Normálny perník, prisahám!',
+  'Z komína padal práškový cukor. Vianoce v apríli, hovorím ti.',
+  'Tí dvaja utajení policajti dostali medailu. Utajenú, samozrejme.',
+  'Na čiernej púšti chcú sadiť stromy. Ten chlap v maske ich už polieva.',
+];
 /** Gáň */
 export const GOSSIPN = [
   'U nás je ticho. Keď prejde auto, zapíše sa do kroniky.',

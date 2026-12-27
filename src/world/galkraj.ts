@@ -1,4 +1,5 @@
 import { L } from '../core/assets';
+import { sever } from '../core/area';
 import { town } from '../core/data';
 import { GeoBuf } from '../core/geobuf';
 import { pointInRing, rng } from '../core/util';
@@ -77,7 +78,7 @@ function tribuna(k: K) {
 }
 /** čiary na ihrisku v sústave (t po dĺžke, w po šírke) od stredu */
 function ihriska(at: (x: number, y: number, f: (k: K) => void) => void) {
-  const E = (l: any) => l.ring[0] > 3400, box = (r: Float32Array) => { let q: any = null; const n = r.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[j * 2] - r[i * 2], dz = r[j * 2 + 1] - r[i * 2 + 1], l = Math.hypot(dx, dz); if (l < 0.3) continue; const ux = dx / l, uz = dz / l; let s0 = 1e9, s1 = -1e9, o0 = 1e9, o1 = -1e9; for (let m = 0; m < n; m++) { const s = r[m * 2] * ux + r[m * 2 + 1] * uz, o = -r[m * 2] * uz + r[m * 2 + 1] * ux; s0 = Math.min(s0, s); s1 = Math.max(s1, s); o0 = Math.min(o0, o); o1 = Math.max(o1, o); } const A = (s1 - s0) * (o1 - o0); if (!q || A < q.A - 0.01) { const s = (s0 + s1) / 2, o = (o0 + o1) / 2; q = { A, x: s * ux - o * uz, z: s * uz + o * ux, ux, uz, a: s1 - s0, b: o1 - o0 }; } } if (q && q.a < q.b) { const t = q.ux; q.ux = -q.uz; q.uz = t; [q.a, q.b] = [q.b, q.a]; } return q; };
+  const E = (l: any) => l.ring[0] > 3400 || sever(l.ring[0], l.ring[1]), box = (r: Float32Array) => { let q: any = null; const n = r.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[j * 2] - r[i * 2], dz = r[j * 2 + 1] - r[i * 2 + 1], l = Math.hypot(dx, dz); if (l < 0.3) continue; const ux = dx / l, uz = dz / l; let s0 = 1e9, s1 = -1e9, o0 = 1e9, o1 = -1e9; for (let m = 0; m < n; m++) { const s = r[m * 2] * ux + r[m * 2 + 1] * uz, o = -r[m * 2] * uz + r[m * 2 + 1] * ux; s0 = Math.min(s0, s); s1 = Math.max(s1, s); o0 = Math.min(o0, o); o1 = Math.max(o1, o); } const A = (s1 - s0) * (o1 - o0); if (!q || A < q.A - 0.01) { const s = (s0 + s1) / 2, o = (o0 + o1) / 2; q = { A, x: s * ux - o * uz, z: s * uz + o * ux, ux, uz, a: s1 - s0, b: o1 - o0 }; } } if (q && q.a < q.b) { const t = q.ux; q.ux = -q.uz; q.uz = t; [q.a, q.b] = [q.b, q.a]; } return q; };
   // bežecká dráha hlavného štadióna je ovál okolo ihriska
   { const l = town.lu.find((q: any) => q.kind === 'track' && q.sport === 'running' && E(q)); if (l) { const o: Q[] = []; for (let i = 0; i < l.ring.length; i += 2) o.push([l.ring[i], -l.ring[i + 1]]); const cx = 7438, cy = -981.5, inn = o.map(([x, y]) => { const d = Math.hypot(x - cx, y - cy); return [cx + ((x - cx) * (d - 7.4)) / d, cy + ((y - cy) * (d - 7.4)) / d] as Q; }); apron(o, 5, 0xb4694a, 0.03, [inn], L.gravel); } }
   for (const l of town.lu) {

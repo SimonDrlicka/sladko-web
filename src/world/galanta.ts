@@ -1,4 +1,5 @@
 import { L } from '../core/assets';
+import { sever } from '../core/area';
 import { town } from '../core/data';
 import { SG } from './facade';
 import { type Fr, even, flat, onWall, rect, roof, slab, toward } from './kosuty';
@@ -32,7 +33,7 @@ export const frame = (v: Fr, s0: number, o0: number, s1: number, o1: number) => 
 /* ------------------------------------------------------------------ štýly domov ------------------------------------------------------------------ */
 export function galantaStyles() {
   // verejné stavby, obchody a sklady na východe nemajú domové ploty
-  for (const b of town.b) if (b.x > 3400 && (b.type === 4 || b.type === 5 || b.type === 3)) (b as any).nf = true;
+  for (const b of town.b) if ((b.x > 3400 || sever(b.x, b.z)) && (b.type === 4 || b.type === 5 || b.type === 3)) (b as any).nf = true;
   mestoStyles(); krajStyles();
 }
 

@@ -37,6 +37,20 @@ const SAY: [RegExp, string][] = [
   [/ \[B\] = pohľad dozadu\./, ''],
   [/myšou sa rozhliadneš/, 'ťahom vpravo sa rozhliadneš'],
   [/klávesom \[E\]/, 'tlačidlom [E]'],
+  /* Sereď */
+  [/Beží sa so \*\[Shift\]\*/, 'Beží sa páčkou za okraj'],
+  [/so \*\[Shift\]\*, za úkrytom/, 'páčkou za okraj, za úkrytom'],
+  [/\*Úder\* ľavým tlačidlom, dá sa aj hádzať/, 'Bije sa tlačidlom *[ÚDER]*, dá sa aj hádzať'],
+  [/\*\[X\]\* je tichá chôdza/, 'Jemná páčka je tichá chôdza'],
+  [/\*\[A\]\* a \*\[D\]\* drží kaďu rovno\. \*\[S\]\* sa skrčí/, 'Páčkou do strán držíš kaďu rovno, páčkou dole sa skrčíš'],
+  [/Obyčajný balík \*\[A\]\* doľava, balík s pečiatkou \*NECHCEM\* \*\[D\]\* doprava/, 'Obyčajný balík posuň páčkou doľava, balík s pečiatkou *NECHCEM* doprava'],
+  [/Miešaj: striedaj \*\[A\]\* a \*\[D\]\*/, 'Miešaj: kývaj *páčkou* doľava a doprava'],
+  [/\*\[A\]\* uberá, \*\[D\]\* pridáva/, 'páčka vľavo uberá, vpravo pridáva'],
+  [/\[A\] \[D\] kormidluješ, \[W\] pridáš, \[S\] brzdíš/, 'Páčkou do strán kormidluješ, hore pridáš, dole brzdíš'],
+  [/\*\[H\]\* trúbi/, '*[TRÚB]* trúbi'],
+  [/Striedaj \*\[W\]\* a \*\[S\]\*: ťahaj páku vždy na opačnú stranu\. \*\[A\]\* a \*\[D\]\* prehodia koľaj/, 'Kývaj *páčkou* hore a dole, ťahaj páku vždy na opačnú stranu. Páčkou do strán prehodíš koľaj'],
+  [/ \*\[G\]\* vypína sirénu\./, ''],
+  [/Mier \*myšou\*, strieľaj \*ľavým tlačidlom\* alebo \[E\]/, 'Mier *ťahom vpravo*, strieľaj tlačidlom *[ÚDER]*'],
 ];
 const NAME: Record<string, string> = { W: 'PLYN', S: 'BRZDA', medzerník: 'SKOK', T: 'TEL', M: 'MAPA', R: 'E', Shift: 'NITRO', Esc: 'II' };
 /** klávesy v textoch prepíše na názvy dotykových tlačidiel */

@@ -42,3 +42,6 @@ export function segDist(px: number, py: number, ax: number, ay: number, bx: numb
 export const rgb = (h: number): [number, number, number] => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 export const nextFrame = () => new Promise<void>((r) => (document.hidden ? setTimeout(r, 0) : requestAnimationFrame(() => r())));
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const naposledy = new Map<string, unknown>();
+/** náhodná položka zoznamu; hlášku z toho istého zoznamu nepovie dvakrát po sebe */
+export const vyber = <T>(L: T[]): T => { let i = Math.floor(Math.random() * L.length); const k = typeof L[0] === 'string' || Array.isArray(L[0]) ? String(L[0]) : ''; if (k && L.length > 1) { if (naposledy.get(k) === i) i = (i + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length; naposledy.set(k, i); } return L[i]; };
