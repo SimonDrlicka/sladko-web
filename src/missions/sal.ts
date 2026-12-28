@@ -55,6 +55,7 @@ function obyvatelia() {
 const spolu = () => !!g.save?.flags?.pes;
 export function vezmiPsa(on: boolean) { if (g.save) (g.save.flags ??= {}).pes = on ? 1 : 0; const d = PES.d; if (!d) return; d.rob = on ? 'za' : 'nic'; d.sluzi = on; d.mod = on ? 'stoj' : 'sed'; }
 /** je pes v zábere? */ const vP = new THREE.Vector3(), vidno = (d: Dobry) => { vP.set(d.x, d.y + 0.3, d.z).project(g.cam); return vP.z < 1 && Math.abs(vP.x) < 1.15 && Math.abs(vP.y) < 1.2; };
+PES.kde = () => (!hotovo('anipes') ? null : PES.d ? [PES.d.x, PES.d.z] : [SA.pes[0], SA.pes[1]]);
 let pT = 0;
 function pesVMeste(dt: number) {
   if (g.mis.cur) { if (!PES.misia && PES.d) PES.d.off(); return; } if ((pT -= dt) > 0) return; pT = 0.5; const d = PES.d, so = spolu(); if (!hotovo('anipes')) { d?.off(); return; }

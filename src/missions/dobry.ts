@@ -170,7 +170,7 @@ const KOL = new Koleso();
 
 /* ------------------------------------------------------------------ jeden pes pre celú hru ------------------------------------------------------------------ */
 export const PES = {
-  d: null as Dobry | null, /** kedy naposledy niečo vyhrabal */ nalez: -99, /** misia si psa riadi sama */ misia: false, /** na mobile sú tlačidlá zmenené na povely */ dot: false, /** kedy sa povely na mobile samé skryjú */ dotT: 0,
+  d: null as Dobry | null, /** kedy naposledy niečo vyhrabal */ nalez: -99, /** misia si psa riadi sama */ misia: false, /** na mobile sú tlačidlá zmenené na povely */ dot: false, /** kedy sa povely na mobile samé skryjú */ dotT: 0, /** kde je pes teraz, pre hľadanie na mape; null, kým ho Dano nepozná */ kde: () => null as P2 | null,
   /** tlačidlo na mobile: v misii sú povely stále, vonku sa zapnú na jeden povel */ dotyk() { PES.dot = !PES.dot; PES.dotT = 5; }, povel(k: number) { if (k === 9) PES.d?.knohe(); else PES.d?.povel(k); if (!PES.misia) PES.dot = false; }, knohe() { PES.d?.knohe(); if (!PES.misia) PES.dot = false; },
   get tu() { const D = PES.d; return !!D && D.sluzi && !D.vo && P().st === 'foot'; },
 };

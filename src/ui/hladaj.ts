@@ -12,6 +12,7 @@ export function ludia(): [string, Blip][] { const L: [string, Blip][] = []; for 
 export function miesta(): Miesto[] {
   const L: Miesto[] = []; for (const [k, b] of g.hud.blips) { if (!b.name || !kde(b)) continue; const mi = k.startsWith('mis:') ? g.mis.list.find((m) => 'mis:' + m.id === k) : null, kto = mi?.npc && g.peds.npcs.get(mi.npc)?.name; let w: string[] = []; try { w = b.w?.().map((q) => q.t) || []; } catch { /* obchod bez zoznamu */ } L.push({ n: b.name, d: b.big ? (mi ? 'Misia' : k === 'moje' ? 'Auto' : 'Cieľ') : b.w ? 'Obchod' : 'Miesto', w: kto ? [kto] : w, b, r: b.big ? 0 : b.w ? 2 : 3, od: b.od }); }
   for (const [id, b] of ludia()) { let w: string[] = []; try { w = g.peds.npcs.get(id)!.sluzby?.() || []; } catch { /* bez ponuky */ } L.push({ n: b.name!, d: 'Postava', w, b, r: 1 }); }
+  { const q: [number, number] | null | undefined = (g as any).pes?.kde?.(); if (q) L.push({ n: 'Dobrý', d: 'Pes', w: [], b: { x: q[0], z: q[1], c: FARBA_LUDI, l: 'D', name: 'Dobrý' }, r: 1 }); }
   for (const [n, x, z] of g.hud.places) L.push({ n, d: 'Miesto', w: [], b: { x, z, c: '#8b93a0', name: n }, r: 4, skryte: true }); for (const m of L) { const q = kde(m.b)!; m.o = town.place(q[0], q[1]); } return L;
 }
 /** slovo sedí od začiatku; pri dlhších sa odpustí pád: repa = repu, petarda = petardy */
