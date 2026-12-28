@@ -54,7 +54,7 @@ export const WEATHER: Record<string, Weather> = {
 };
 const PRACH = new THREE.Color();
 export class Sky {
-  mesh: THREE.Mesh; envScene = new THREE.Scene(); hour = 10; w: Weather = { ...WEATHER.jasno }; target: Weather = WEATHER.jasno; exposure = 1; sunLight = new THREE.Color(); lightDir = new THREE.Vector3(); alt = 45; /** čierny prach z haldy, 0 až 1: zakryje všetko, čo je ďalej než pár metrov */ prach = 0; env: THREE.WebGLRenderTarget | null = null; flash = 0; /** pod zemou: bez slnka, mesiaca a oblohy */ under = false; /** ako hlboko pod hladinou jazera je kamera; 0 = nad vodou */ voda = 0;
+  mesh: THREE.Mesh; envScene = new THREE.Scene(); hour = 10; w: Weather = { ...WEATHER.jasno }; target: Weather = WEATHER.jasno; exposure = 1; sunLight = new THREE.Color(); lightDir = new THREE.Vector3(); alt = 45; /** čierny prach z haldy, 0 až 1: zakryje všetko, čo je ďalej než pár metrov */ prach = 0; env: THREE.WebGLRenderTarget | null = null; flash = 0; /** úplnok: koľkokrát silnejšie svieti mesiac, mení to misia */ mesiac = 1; /** pod zemou: bez slnka, mesiaca a oblohy */ under = false; /** ako hlboko pod hladinou jazera je kamera; 0 = nad vodou */ voda = 0;
   private pm: THREE.PMREMGenerator; private envT = 0; private envKey = ''; private envA = 99;
   U: any;
   constructor(private r: THREE.WebGLRenderer) {
@@ -74,7 +74,7 @@ export class Sky {
     const U = this.U, g = 1 - 0.5 * w.over; mix('zen', U.uZen.value, g); mix('mid', U.uMid.value, g); mix('hor', U.uHor.value, 1 - 0.35 * w.over); mix('sun', this.sunLight, 1 - 0.93 * w.over); mix('sun', U.uSunCol.value, 1);
     const grey = (c: THREE.Color, k: number) => { const l = c.r * 0.3 + c.g * 0.5 + c.b * 0.2; c.r = lerp(c.r, l, k); c.g = lerp(c.g, l, k); c.b = lerp(c.b, l * 1.04, k); }; grey(U.uZen.value, w.over * 0.9); grey(U.uMid.value, w.over * 0.9); grey(U.uHor.value, w.over * 0.75);
     if (this.flash > 0) { U.uMid.value.addScalar(this.flash * 0.8); U.uHor.value.addScalar(this.flash * 0.6); this.flash = Math.max(0, this.flash - dt * 5); }
-    const night = 1 - smooth(-7, 2, this.alt); G.uNight.value = night; const dayK = (G.uDay.value = smooth(-3, 9, this.alt)); const moon = this.alt < -3.5; this.lightDir.copy(moon ? U.uMoonDir.value : dir); if (moon) this.sunLight.setRGB(0.19, 0.25, 0.4).multiplyScalar(1 - 0.85 * w.over); else if (this.alt < 1) this.sunLight.multiplyScalar(smooth(-3.5, 1, this.alt)); if (!moon) this.lightDir.y = Math.max(this.lightDir.y, 0.045); this.lightDir.normalize();
+    const night = 1 - smooth(-7, 2, this.alt); G.uNight.value = night; const dayK = (G.uDay.value = smooth(-3, 9, this.alt)); const moon = this.alt < -3.5; this.lightDir.copy(moon ? U.uMoonDir.value : dir); if (moon) this.sunLight.setRGB(0.19, 0.25, 0.4).multiplyScalar((1 - 0.85 * w.over) * this.mesiac); else if (this.alt < 1) this.sunLight.multiplyScalar(smooth(-3.5, 1, this.alt)); if (!moon) this.lightDir.y = Math.max(this.lightDir.y, 0.045); this.lightDir.normalize();
     G.uSunCol.value.copy(this.sunLight); U.uCld.value.set(w.cloud, w.over, w.cirrus, w.trail);
     const day = Math.max(0.02, sa); U.uGnd.value.setRGB(0.10, 0.10, 0.07).multiplyScalar(day * 1.35 * (1 - 0.4 * w.over)).add(new THREE.Color(U.uMid.value).multiplyScalar(0.1));
     G.uFogCol.value.copy(U.uHor.value).lerp(U.uMid.value, 0.45).multiplyScalar(0.92 * (1 - 0.34 * dayK)); G.uFogSun.value.copy(U.uHor.value).lerp(this.sunLight, 0.22).multiplyScalar(1 - 0.34 * dayK); G.uFogP.value.x = 0.00021 * w.fog * (1 + 0.8 * (1 - smooth(0, 20, this.alt)));

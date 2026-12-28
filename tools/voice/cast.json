@@ -1033,5 +1033,14 @@
     "hlas": "",
     "ako": "plavec",
     "tempo": 0.96
+  },
+  "krik": {
+    "opis": "Človek firmy Kolóna v kostýme kríka, 35, urazený šepkár",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "titulko",
+    "tempo": 1.06
   }
 }

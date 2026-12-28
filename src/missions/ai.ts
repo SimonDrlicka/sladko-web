@@ -105,6 +105,7 @@ export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = 
   dovolenkar: { n: 'Dovolenkár Jozef', look: { skin: 0xd89468, top: 0xd89468, bottom: 0x2f8fb0, shoes: 0xd89468, hair: 0x6a4a2c, extra: 0xf0c419, face: 10, mask: P.HAT | P.SHADES | P.BELLY, m2: P2.PLAVKY, h: 1.0, wide: 1.12, sleeve: false }, o: { voice: 0.34 } },
   autobusar: { n: 'Šofér linky dvanásť', look: { skin: 0xe0a985, top: 0x8fb4d0, bottom: 0x28324a, shoes: 0x15171a, hair: 0x8f8a80, extra: 0x28324a, face: 14, mask: P.CAP | P.MOUST | P.BELLY, h: 0.98, wide: 1.12 }, o: { voice: 0.28 } },
   stevard: { n: 'Dozorca KOLÓNY', look: { skin: 0xe0ac88, top: 0x7a1c26, bottom: 0x2b2d33, shoes: 0x1a1a1c, hair: 0x3a2a1c, extra: 0xf0b429, face: 3, mask: P.VEST | P.CAP, h: 1.02, wide: 1.08 }, o: { voice: 0.3 } },
+  /** človek firmy KOLÓNA v kostýme kríka */ krik: { n: 'Krík', look: { skin: 0xd8a47e, top: 0x4c6a2e, bottom: 0x3a4a2a, shoes: 0xe8e4d8, hair: 0x2a1c12, extra: 0x5d7d33, face: 8, mask: P.HOOD, h: 1.0, wide: 1.0 }, o: { voice: 0.36 } },
   stevard2: { n: 'Nálepkár', look: { skin: 0xecc3a0, top: 0x7a1c26, bottom: 0x3a4a5a, shoes: 0x2a2a2c, hair: 0xa8783c, extra: 0xf0b429, face: 11, mask: P.VEST | P.GLASS | P.APRON, h: 0.97, wide: 0.92 }, o: { voice: 0.62 } },
   pizzar: { n: 'Pizzár Kvido', look: { skin: 0xe0a585, top: 0xf4f2ec, bottom: 0x2b2f3a, shoes: 0x1a1a1c, hair: 0x17130f, extra: 0xc8322c, face: 3, mask: P.CAP | P.APRON | P.BELLY | P.SCARF, h: 0.98, wide: 1.14, sleeve: false }, o: { voice: 0.66 } },
 };
