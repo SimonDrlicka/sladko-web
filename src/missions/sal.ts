@@ -75,4 +75,5 @@ export const HINT_SAL: Record<string, string> = {
   regul: 'Na kruhovom objazde vo Veči stojí rotmajster Semafor. Ruky má v rozpažení už od rána.',
   kompa: 'Most je zavretý. Prievozník Lano v Šali vraj má niečo väčšie ako čln.',
   predok: 'Prievozník Lano v Šali vraví, že na štrkovom ostrove niečo našli. Odvezie ťa.',
+  trava: 'Olívii pri obchvate zarástli kolíky. Cez noc a o dva metre.',
 };

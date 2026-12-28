@@ -80,3 +80,4 @@ body:not(.tch):has(>canvas.kompa) #help{top:calc(min(58vw,700px)*.2143 + 4.5vh)}
 /* krúžok lupy v strede obrazu */canvas.lupa{left:50%;top:50%;width:46vmin;transform:translate(-50%,-50%);opacity:.85}@media(orientation:portrait){body.tch>canvas.lupa{top:47%;width:62vw}}
 body:has(>canvas.lupa) :is(#mm,#addr){visibility:hidden}
 @media(orientation:portrait){body.tch:has(>canvas.lupa) #help{top:20em}body.tch:has(>canvas.lupa) #toasts{top:27em}}
+/* lúka zhora */canvas.luka{left:50%;top:1.6vh;width:min(38vw,470px);transform:translateX(-50%);opacity:.92;border-radius:.4em}body:has(>canvas.luka) :is(#mm,#addr){visibility:hidden}@media(orientation:portrait){body.tch>canvas.luka{width:92vw;top:3.6em}body.tch:has(>canvas.luka) #help{top:22em}body.tch:has(>canvas.luka) #tim{top:15em!important}}@media(orientation:landscape){body.tch>canvas.luka{width:29vw;left:44%}}

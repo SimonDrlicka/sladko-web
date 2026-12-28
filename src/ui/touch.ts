@@ -93,6 +93,7 @@ const SET: Record<string, Btn[]> = {
   lod: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['TRÚB', 'KeyH'], ['TURBO', 'ShiftLeft']),
   /** pri sledovaní */ kryt: top(['NOVINY', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
   /** archeologická sonda a lebka na stole */ sonda: [['ŠTETEC', 'KeyE'], ['ŠPACHTĽA', 'Space'], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS], lupa: [['UKÁŽ', 'KeyE'], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
+  /** na kosačke */ kosacka: [['HVIZD', 'KeyE'], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
   /** na kompe */ kompa: [['HOTOVO', 'KeyE'], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
   /** v strede kruhového objazdu */ regul: [['VĽAVO', 'KeyA'], ['PUSŤ', 'KeyW'], ['VPRAVO', 'KeyD'], ['VON', 'KeyE'], ['', ''], ['', ''], ...SYS],
   /** pri teodolite */ kol: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['BÚCHAJ', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS],
