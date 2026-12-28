@@ -12,8 +12,15 @@ P=lambda n:os.path.join(HERE,n)
 DATA=os.path.join(os.path.dirname(os.path.dirname(SRC)),'src/assets/data')   # hotové mapy; staršie sa nemenia, nové veci idú do vlastného súboru
 CH=200; MENO=os.path.basename(HERE); UZ=os.path.join(SRC,MENO)
 VYNECHAJ=set()                # čísla ciest OSM, ktoré sa do hry nedajú (napríklad obslužný pruh nalepený na násyp)
+PREMENUJ={}                   # ulice pomenované po skutočnej firme: názov v OSM -> názov v hre
+RIMSA=set()                   # rampy z kroku N, ktoré medzi dvoma mostami nesú rovnaké chodníky a zábradlie ako mosty
+ZVODIDLA=True                 # zvodidlá z OSM ako ploty; False = vynechať, na mostoch a pri cestách ich stavia hra sama
+VETVY3=False                  # True: cestička alebo účelová cesta, ktorá sama vychádza na násyp, neuberá z koruny hlavnej cesty
 BEZ_MENA=set(); NAVYSE=[]     # ulice bez tabule; cesty dokreslené podľa ortofota: (značky, [(x,y),…]), bod pri existujúcom uzle sa naň napojí
 ZAKL_PRUHY=2                  # koľko pruhov má pás diaľnice bez odbočovacích
+SIR_STAVBA=3                  # šírka zemnej pláne pod rozostavanou cestou
+SLNKO=None                    # iný deň snímkovania: SLNKO(x,y) -> (azimut slnka, výška slnka) v stupňoch alebo None; None = snímka ako v Galante, azimut 170,8° a výška 34°
+NASTUPISTIA={}                # nástupištia zakreslené len čiarou: číslo cesty -> (šírka naľavo, šírka napravo) v smere kreslenia
 JAZERA=None                   # veľké jazerá na kúpanie a člny (krok J): dict(id=[čísla plôch, relácie záporne], box=(x0,y0,x1,y1), subor='jazera')
 exec(compile(open(UZ+'/uzemie.py').read(),UZ+'/uzemie.py','exec')); WO=WB.buffer(120,join_style=2)
 INW=lambda cx,cy:WB.contains(Point(cx*CH+CH/2,cy*CH+CH/2))

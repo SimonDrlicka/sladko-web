@@ -11,7 +11,7 @@ import { nadY, podMostom } from '../core/nad';
 /** Zvodidlá pri I/62 a I/75. Úseky podľa pohľadu z ulice, medzery pri križovatkách, odbočkách a parkoviskách sa hľadajú samy. */
 const items = new Map<number, number[][]>(), posts = new Map<number, number[][]>(); const add = (m: Map<number, number[][]>, x: number, z: number, v: number[]) => { const k = ckey(cof(x), cof(z)); let q = m.get(k); if (!q) m.set(k, (q = [])); q.push(v); };
 const wanted = (n: string, x: number, y: number, side: number, tx: number) => { // side: 1 vľavo v smere hrany; y = sever
-  if (n === 'Rýchlostná cesta R1' || n === 'Diaľnica D1') return true; if (n === 'Cesta I/62') return x < 1190 && x > -4000; if (n === 'Cesta I/35') return true; if (n !== 'Cesta I/75') return false; const north = side * tx > 0;
+  if (n === 'Rýchlostná cesta R1' || n === 'Diaľnica D1') return true; if (n === 'Cesta I/62') return x < 1190 && x > -4000; if (n === 'Cesta I/35') return true; if (n !== 'Cesta I/75') return false; if (x > 9200) return x > 14418 && x < 14455; /* do Šale a za ňu sú len krátke kusy pri priepuste pred Kráľovou */ const north = side * tx > 0;
   if (y > 780) return true; if (x > 830 && x < 1345) return !north || x < 930; return x > 1700;
 };
 type Q = [number, number];

@@ -6,6 +6,7 @@ from scipy.spatial import cKDTree
 t0=time.time(); N,W,R,NT=union(); T=stara(); names=list(T['names']); nid={}
 for i,n in enumerate(names): nid.setdefault(n,i)
 def ni(s):
+    s=PREMENUJ.get(s,s)
     if s not in nid: nid[s]=len(names); names.append(s)
     return nid[s]
 DRIV={'motorway':(11.4,0),'motorway_link':(5.8,0),'primary':(10.5,0),'primary_link':(5.6,0),'secondary':(8,1),'secondary_link':(5.5,1),'tertiary':(6.8,1),'tertiary_link':(5.5,1),'residential':(5.6,2),'living_street':(5,2),'unclassified':(5.4,2),'service':(4.0,3),'track':(2.8,4),'construction':(5,3)}
@@ -146,7 +147,7 @@ for i,t,q in AREA:
     if not q.intersects(WB) or 'building' in t: continue
     if t.get('highway') in('pedestrian','footway','platform') or t.get('area:highway') or t.get('place')=='square' and 'surface' in t: (zam if t.get('surface') in PAV or(t.get('highway')=='pedestrian' and not t.get('surface')) else pth if t.get('surface') in UNP else fw).append(q)
 zm=closeR(unary_union(zam),.8).difference(taken); surf.append((7,zm)); taken2=unary_union([taken,zm]); walk=closeR(unary_union(fw),.8).difference(taken2); surf.append((4,walk)); t2=unary_union([taken2,walk]); paths=unary_union(pth).difference(t2) if pth else Polygon(); surf.append((6,paths))
-unpk=[q for _,t,q in park if t.get('surface','') in UNP]; tracks=unary_union([LineString(geom(w)).buffer(1.5,cap_style='round') for w in S_ if hw(w) in('track','construction') or(hw(w)=='service' and w['tags'].get('surface','') in UNP)]+unpk).difference(t2).difference(paths); surf.append((5,tracks.intersection(WB)))
+unpk=[q for _,t,q in park if t.get('surface','') in UNP]; tracks=unary_union([LineString(geom(w)).buffer(SIR_STAVBA/2 if hw(w)=='construction' else 1.5,cap_style='round') for w in S_ if hw(w) in('track','construction') or(hw(w)=='service' and w['tags'].get('surface','') in UNP)]+unpk).difference(t2).difference(paths); surf.append((5,tracks.intersection(WB)))
 print('zamkova dlazba',round(zm.area),'chodniky',round(walk.area),'cesticky',round(paths.area),'polne',round(tracks.area))
 refs=collections.defaultdict(list)
 for i,e in enumerate(edges):

@@ -1,7 +1,8 @@
 # krok N: nadjazdy. Mosty nad cestou alebo traťou dostanú výšku: os, výškový profil, násypy, piliere; spodná úroveň sa pod nimi scelí -> <obec>_5.json. Zoznam mostov je v uzemie.py:
 #   KDE    mosty zadané ručne po cestách (Galanta)
 #   AUTO   stačí číslo mosta, výška a dĺžka nábehov; cesta pred mostom a za ním sa nájde sama a z každej križovatky na násype sa spraví rampa až na zem
-#   HRADZE protipovodňové hrádze (embankment=dyke): násyp bez mosta s cestičkou na korune
+#   HRADZE protipovodňové hrádze (embankment=dyke): násyp bez mosta s cestičkou na korune; koruna = do akej vzdialenosti od osi patrí spevnená plocha z fotky na korunu, nie do cesty svahu
+#   nabeh None na jednej strane mosta = most tam končí vo výške: buď naň nadväzuje ďalší most (medzi nimi vznikne násyp), alebo je nedostavaný a visí do prázdna
 from g_common import *
 import shapely
 from shapely import STRtree,contains_xy
@@ -85,14 +86,18 @@ for q in globals().get('AUTO',[]):
     else: uz=E[prvy][0]
     _,kon=zloz(B,uz); used=set(B); PR=[];PO=[]
     for S_,i,u,kam in((PR,B[0],uz,q['nabeh'][0]),(PO,B[-1],kon,q['nabeh'][1])):
-        while sum(dl(j) for j in S_)<kam+3:
+        while kam is not None and sum(dl(j) for j in S_)<kam+3:
             j=dalej(i,u,used)
             if j is None: break
             S_.append(j); used.add(j); i=j; u=E[j][1] if E[j][0]==u else E[j][0]
     H=PR[::-1]+B+PO; z=uz
     for j in PR: z=E[j][1] if E[j][0]==z else E[j][0]
-    lp=sum(dl(j) for j in PR); lm=sum(dl(j) for j in B); kr=.015; he=q['H']-kr*lm/4
+    lp=sum(dl(j) for j in PR); lm=sum(dl(j) for j in B); kr=q.get('kr',.015); he=q['H']-kr*lm/4; n0,n1=q['nabeh']
     prof=lambda L,lp=lp,lm=lm,he=he,q=q:([(max(1,lp-q['nabeh'][0]),0,0),(lp,he,kr),(lp+lm/2,q['H'],0),(lp+lm,he,-kr),(min(L-1,lp+lm+q['nabeh'][1]),0,0)],lp,lp+lm)
+    if n0 is None or n1 is None: # otvorený koniec: najvyššie miesto je tam, kde most končí
+        def prof(L,lp=lp,lm=lm,q=q,n0=n0,n1=n1,kr=kr):
+            K=[(lp,q['H'],0),(lp+lm,q['H'],0)] if n0 is None and n1 is None else [(lp,q['H'],0),(lp+lm,q['H']-kr*lm/2,-kr),(min(L-1,lp+lm+n1),0,0)] if n0 is None else [(max(1,lp-n0),0,0),(lp,q['H']-kr*lm/2,kr),(lp+lm,q['H'],0)]
+            return K,lp,lp+lm
     nadjazd(H=H,uz=z,profil=prof,most=prvy,**{k:v for k,v in q.items() if k not in('most','H')})
 if globals().get('AUTO'): # rampy: z každého uzla na násype vedie odbočka až na zem alebo na ďalší násyp
     VYS={}; hotove={i for n in NAD for i in n['U']}
@@ -178,6 +183,11 @@ def poly(s):
     for h in s[4:]: p=p.difference(pg(h))
     return p
 SP=[(i,s[0],poly(s)) for i,s in enumerate(D['surf'])]; blizko=[(i,m,p) for i,m,p in SP if p.intersects(Z)]; park=unary_union([p for i,m,p in blizko if m==3]).buffer(.2)
+if VETVY3: VET=unary_union([LineString(E[i][6]).buffer(E[i][4]/2+.8) for i in HORE if E[i][2]>=3]); blizko=[(i,m,p.difference(VET) if m==3 else p) for i,m,p in blizko]; park=park.difference(VET)
+if HR and HR.get('koruna'): # spevnená cestička na korune hrádze (našla sa na fotke) nie je prekážka pre svah; kde je po väčšine dĺžky, má hrádza asfalt
+    KO=unary_union([n['L'].buffer(HR['koruna']) for n in NAD if n.get('typ')]); KP=[p for i,m,p in blizko if m==3 and p.intersects(KO) and p.intersection(KO).area>.6*p.area]; park=unary_union([p for i,m,p in blizko if m==3 and p not in KP]).buffer(.2).difference(KO); KP=unary_union(KP).buffer(1.2)
+    for n in NAD:
+        if n.get('typ')==2 and n['L'].intersection(KP).length>.5*n['L'].length: n['typ']=1; n['SW']=[(0,n['L'].length,3.0)]; print(n['id'],'podľa fotky asfalt')
 ln=lambda f,o:LineString([(f[k]/100,f[k+1]/100) for k in range(o,len(f)-1,2)])
 # zábradlie a zvodidlo z mapy, ktoré patrí na nadjazd: postaví ho hra vo výške
 def nahore(l):
@@ -225,7 +235,12 @@ for n in NAD:
     S=np.array(n['st'])
     for sd in(1,-1):
         c=[chodn(n,s,sd,w) for s,w in zip(S,n['r'])]
-        if any(v is not None for v in c):
+        if n['id'] in RIMSA: # násyp medzi dvoma mostami: chodník plynule nadväzuje na oba
+            k=[]
+            for M,s in zip((n['pri'][0],n['pri'][-1]),(S[0],S[-1])):
+                x,y,tx,ty=os_(n,s); sm=M['L'].project(Point(x,y)); q=os_(M,sm); k.append(float(np.interp(sm,M['st'],M['ch'][sd if q[2]*tx+q[3]*ty>0 else -sd])))
+            n['ch'][sd]=np.interp(S,[S[0],S[-1]],k)
+        elif any(v is not None for v in c):
             ok=np.array([v is not None for v in c]); v=np.interp(S,S[ok],np.array([k for k in c if k is not None])); v=np.maximum(hladko(S,v,12),n['r']+.02); most=(S>=n['b0'])&(S<=n['b1']); v=np.where(most,np.minimum(v,n['r']+.4),v); n['ch'][sd]=np.maximum(hladko(S,v,6),n['r']+.02)
         w=np.maximum(n['W'],n['r']+(1.9 if not n.get('typ') else .9))
         if sd in n['ch']: w=np.maximum(w,n['ch'][sd]+1.8+.55)
@@ -244,6 +259,7 @@ for n in NAD:
     n['kon']=[]; n['pil']=[]; n['siet']=[]
     if n['most'] is None: n['kon']=[0,0]; continue
     for s,d in((n['b0'],1),(n['b1'],-1)):
+        if n['q'].get('nabeh',(1,1))[0 if d>0 else 1] is None and n['q'].get('visi'): n['kon'].append(-1.0); continue
         c=99
         for o in np.arange(-(n['W'] or 6),(n['W'] or 6)+.1,1.5):
             x,y,tx,ty=os_(n,s); X,Y=x-ty*o,y+tx*o; r=prek(LineString([(X,Y),(X+tx*d*16,Y+ty*d*16)]))
@@ -398,6 +414,14 @@ for n in NAD:
     ed=[]
     for i in n['U']: g=LineString(E[i][6]); a=n['L'].project(Point(E[i][6][0])); b=n['L'].project(Point(E[i][6][-1])); ed.append([i,cm(a),cm(b)])
     e=E[n['most'] if n['most'] is not None else n['U'][0]] if n['U'] else [0,0,4,0,0,1]; D['nad'].append(dict(id=n['id'],e=ed,s=[cm(s) for s in S],st=st,b=[int(np.argmin(abs(np.array(S)-n['b0']))),int(np.argmin(abs(np.array(S)-n['b1'])))] if n['most'] is not None else [0,0],kon=[cm(k) for k in n['kon']],pil=[[cm(q[0]),[cm(o) for o in q[1]],*q[2:]] for q in n['pil']],siet=[cm(v) for v in n['siet']],smer=e[5]&1,cls=e[2],**({'mk':n['mk'],'typ':n.get('typ',0)} if 'mk' in n else {})))
+# násyp z RIMSA a mosty pred ním a za ním: v styku spoločný priečny rez (smer aj poloha), inak by na vonkajšej strane zákruty ostala škára až na zem
+for n in [q for q in D['nad'] if q['id'] in RIMSA]:
+    for i in(0,-1):
+        for m in D['nad']:
+            if m is n: continue
+            for j in(0,-1):
+                a,b=n['st'][i],m['st'][j]
+                if math.hypot(a[0]-b[0],a[1]-b[1])<30 and (a[2]*b[2]+a[3]*b[3])/1e8>.9: tx,ty=a[2]+b[2],a[3]+b[3]; l=math.hypot(tx,ty); a[:4]=b[:4]=[b[0],b[1],round(tx/l*1e4),round(ty/l*1e4)]; print('spoločný rez',n['id'],m['id'],b[:4])
 s=json.dumps(D,ensure_ascii=False,separators=(',',':')); open(P(MENO+'_5.json'),'w').write(s); print('nadjazdy',[(q['id'],len(q['st']),sum(1 for k in q['st'] if k[12])) for q in D['nad']],len(s)//1024,'KB')
 if OBR:
     import cv2

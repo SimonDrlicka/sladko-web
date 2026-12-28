@@ -1,6 +1,6 @@
 import { CH, ckey, cof, town } from '../core/data';
 import { canvas, pixels } from '../core/assets';
-import { EAST, UNDER, mapa } from '../core/area';
+import { EAST, SALA, UNDER, mapa } from '../core/area';
 import { nadSurf } from '../core/nad';
 import { cierna, haldaSurf } from './halda';
 
@@ -33,8 +33,8 @@ export async function loadGreen() {
   await Promise.all(GREEN.map(async (q) => { const p = await pixels(`data/ground_${q.f}.webp`), sx = p.width / q.w, sy = p.height / q.h; for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) { const i = (Math.floor((y + 0.5) * sy) * p.width + Math.floor((x + 0.5) * sx)) * 4, k = q.o + y * q.w + x, r = p.data[i] / 255, g = p.data[i + 1] / 255, b = p.data[i + 2] / 255, R = r * r, Q = g * g, B = b * b; greenRGB.set([p.data[i], p.data[i + 1], p.data[i + 2]], k * 3); G[k] = Math.max(0, Math.min(255, ((2 * Q - R - B) / (R + Q + B + 1e-4)) * 600)); } })); green = G;
 }
 const cell = (x: number, z: number) => { for (const q of GREEN) { const i = Math.floor((x - q.x0) / 2), j = Math.floor((z - q.z0) / 2); if (i >= 0 && j >= 0 && i < q.w && j < q.h) return q.o + j * q.w + i; } return -1; };
-/** zeleň nových máp (4 m na bod) sa číta, až keď sa hráč priblíži: 1 Galanta, 2 Sereď, 3 Senec */
-const GN = [{ f: 'gal', x0: EAST, z0: -4000, w: 1450, h: 1750 }, { f: 'ser', x0: 2600, z0: -11800, w: 1600, h: 2600 }, { f: 'sen', x0: -21200, z0: -5600, w: 4300, h: 1750 }].map((q) => ({ ...q, g: null as Uint8Array | null, rgb: null as unknown as Uint8Array, busy: false }));
+/** zeleň nových máp (4 m na bod) sa číta, až keď sa hráč priblíži: 1 Galanta, 2 Sereď, 3 Senec, 4 Šaľa */
+const GN = [{ f: 'gal', x0: EAST, z0: -4000, w: 1450, h: 1750 }, { f: 'ser', x0: 2600, z0: -11800, w: 1600, h: 2600 }, { f: 'sen', x0: -21200, z0: -5600, w: 4300, h: 1750 }, { f: 'sal', x0: SALA, z0: 600, w: 3500, h: 1700 }].map((q) => ({ ...q, g: null as Uint8Array | null, rgb: null as unknown as Uint8Array, busy: false }));
 export function greenNear(X: number, Z: number) { for (const q of GN) if (!q.busy && Math.hypot(Math.max(q.x0 - X, 0, X - q.x0 - q.w * 4), Math.max(q.z0 - Z, 0, Z - q.z0 - q.h * 4)) < 1600) zelen(q); }
 function zelen(GE: (typeof GN)[0]) {
   GE.busy = true; void pixels(`data/ground_${GE.f}.webp`).then((p) => { const n = GE.w * GE.h, G = new Uint8Array(n), rgbE = new Uint8Array(n * 3); const sx = p.width / GE.w, sy = p.height / GE.h; for (let y = 0; y < GE.h; y++) for (let x = 0; x < GE.w; x++) { const i = (Math.floor((y + 0.5) * sy) * p.width + Math.floor((x + 0.5) * sx)) * 4, k = y * GE.w + x, r = p.data[i] / 255, g = p.data[i + 1] / 255, b = p.data[i + 2] / 255, R = r * r, Q = g * g, B = b * b; rgbE[k * 3] = p.data[i]; rgbE[k * 3 + 1] = p.data[i + 1]; rgbE[k * 3 + 2] = p.data[i + 2]; G[k] = Math.max(0, Math.min(255, ((2 * Q - R - B) / (R + Q + B + 1e-4)) * 600)); } GE.rgb = rgbE; GE.g = G; }).catch(() => (GE.busy = false));

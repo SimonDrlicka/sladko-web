@@ -5,6 +5,7 @@ from shapely import STRtree,clip_by_rect,contains_xy,distance,points
 t0=time.time(); A=pickle.load(open(P('A.pkl'),'rb')); Bb=pickle.load(open(P('B.pkl'),'rb')); C=pickle.load(open(P('C.pkl'),'rb')); T=pickle.load(open(P('D.pkl'),'rb')); F=pickle.load(open(P('E.pkl'),'rb')); N,W,R,NT=union(); OLD=stara(); names=A['names']; nid={}
 for i,n in enumerate(names): nid.setdefault(n,i)
 def ni(s):
+    s=PREMENUJ.get(s,s)
     if s not in nid: nid[s]=len(names); names.append(s)
     return nid[s]
 nE,nB,nN=len(OLD['edges']),len(OLD['b']),len(OLD['nodes'])//2

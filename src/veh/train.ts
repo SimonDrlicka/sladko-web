@@ -7,7 +7,7 @@ import { geo } from '../game/items';
 import { clamp, hypot2 } from '../core/util';
 
 /** Vlaky na trati Bratislava – Štúrovo a Galanta – Leopoldov, závory na priecestiach. Zastávky v súradniciach hry (x, z). */
-export const STATION: [string, number, number][] = [['Sládkovičovo', -926, 806], ['Galanta', 6033, 2005], ['Gáň', 6031, -3412], ['Sereď', 6308, -9690], ['Senec', -16899, -1177], ['Reca', -13843, -1810], ['Pusté Úľany', -7340, -573]];
+export const STATION: [string, number, number][] = [['Sládkovičovo', -926, 806], ['Galanta', 6033, 2005], ['Gáň', 6031, -3412], ['Sereď', 6308, -9690], ['Senec', -16899, -1177], ['Reca', -13843, -1810], ['Pusté Úľany', -7340, -573], ['Topoľnica', 11357, 4058], ['Šaľa', 16319, 6217]];
 const B = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z), C = (r: number, h: number, n = 12) => new THREE.CylinderGeometry(r, r, h, n), H = Math.PI / 2; type Part = Parameters<typeof geo>[0];
 const bog = (z: number): Part[] => [[B(2.2, 0.5, 2.9), 0x1d1e20, 0, 0.62, z], ...[-0.95, 0.95].flatMap((d) => [-0.75, 0.75].map((x) => [C(0.46, 0.13, 14), 0x4a4c50, x, 0.47, z + d, 0, 0, H] as Part))];
 export const UNIT: Record<string, { L: number; H: number; g: () => THREE.BufferGeometry }> = {

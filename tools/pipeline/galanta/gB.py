@@ -101,6 +101,8 @@ old=[[(r[k]/100,r[k+1]/100) for k in range(0,len(r),2)] for r in T['railmain']]
 RM=[inside(m) for m in KOLAJE(chain,old)]; print('koľaje',len(rails),'hlavné',[(round(LineString(m).length),[round(v) for v in m[0]],[round(v) for v in m[-1]]) for m in RM])
 ballast=unary_union([r[3].buffer(1.9 if r[0]==0 else 1.5,cap_style='flat',quad_segs=2) for r in rails if r[0]<2]).buffer(1.2).buffer(-1.2).intersection(WB)
 platf=[(w['id'],clean(Polygon(geom(w)))) for w in W.values() if w.get('tags',{}).get('railway')=='platform' and w['nodes'][0]==w['nodes'][-1] and clean(Polygon(geom(w))).intersects(WB)]
+for i,(l,r) in NASTUPISTIA.items():   # nástupište zakreslené len čiarou: koľko metrov plochy patrí naľavo a napravo od nej
+    L=LineString(geom(W[i])); platf.append((i,clean(unary_union([L.buffer(d,cap_style='flat',join_style='mitre',single_sided=True) for d in(l,-r) if d]))))
 lc=[N[n['id']] for n in NT if n['tags'].get('railway')=='level_crossing' and WB.contains(Point(N[n['id']]))]
 # --- voda
 wat=[]
@@ -153,7 +155,7 @@ for l in lu:
     p=Polygon(l[3]).buffer(0)
     if not any(q.intersection(p).area>.9*max(p.area,1) for q in O[l[0]] if q.intersects(p)): keep.append(l)
 print('uzemie',collections.Counter(l[0] for l in lu),'nove',collections.Counter(l[0] for l in keep),'ihriska',collections.Counter(l[1] for l in keep if l[0]=='pitch'))
-walls=[(t.get('barrier'),t.get('wall',t.get('fence_type','')),t.get('height',''),geom(w),w['id']) for w in W.values() for t in[w.get('tags',{})] if t.get('barrier') in('wall','fence','hedge','retaining_wall','city_wall','guard_rail') and 'building' not in t and len(geom(w))>1 and WB.contains(Point(geom(w)[0]))]
+walls=[(t.get('barrier'),t.get('wall',t.get('fence_type','')),t.get('height',''),geom(w),w['id']) for w in W.values() for t in[w.get('tags',{})] if t.get('barrier') in('wall','fence','hedge','retaining_wall','city_wall','guard_rail') and(ZVODIDLA or t['barrier']!='guard_rail') and 'building' not in t and len(geom(w))>1 and WB.contains(Point(geom(w)[0]))]
 bus=[(N[n['id']],n['tags'].get('name',''),n['tags'].get('shelter','')) for n in NT if(n['tags'].get('highway')=='bus_stop' or n['tags'].get('public_transport')=='platform' and n['tags'].get('bus')=='yes') and WB.contains(Point(N[n['id']]))]
 pole=[(N[n['id']],n['tags']['power']) for n in NT if n['tags'].get('power') in('pole','tower') and WB.contains(Point(N[n['id']]))]; pl=[]
 for w in W.values():

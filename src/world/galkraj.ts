@@ -1,6 +1,6 @@
 import { vAqua } from './senecaqua';
 import { L } from '../core/assets';
-import { sever } from '../core/area';
+import { SALA, sever } from '../core/area';
 import { town } from '../core/data';
 import { GeoBuf } from '../core/geobuf';
 import { pointInRing, rng } from '../core/util';
@@ -85,7 +85,7 @@ function ihriska(at: (x: number, y: number, f: (k: K) => void) => void) {
   // bežecká dráha hlavného štadióna je ovál okolo ihriska
   { const l = town.lu.find((q: any) => q.kind === 'track' && q.sport === 'running' && E(q)); if (l) { const o: Q[] = []; for (let i = 0; i < l.ring.length; i += 2) o.push([l.ring[i], -l.ring[i + 1]]); const cx = 7438, cy = -981.5, inn = o.map(([x, y]) => { const d = Math.hypot(x - cx, y - cy); return [cx + ((x - cx) * (d - 7.4)) / d, cy + ((y - cy) * (d - 7.4)) / d] as Q; }); apron(o, 5, 0xb4694a, 0.03, [inn], L.gravel); } }
   for (const l of town.lu) {
-    if (!E(l) || (l.kind !== 'pitch' && l.kind !== 'playground' && l.kind !== 'pool')) continue; const q = box(l.ring); if (!q || q.a < 3 || q.a > 125) continue; if (l.ring[0] < -4000 && l.kind !== 'pool') ustup(q, 1.3); if (q.a < 3 || q.b < 2) continue; const { x, z, ux, uz, a, b } = q, F = (t: number, w: number): Q => [x + ux * t - uz * w, -(z + uz * t + ux * w)], full = (m = 0): Q[] => [F(-a / 2 - m, -b / 2 - m), F(a / 2 + m, -b / 2 - m), F(a / 2 + m, b / 2 + m), F(-a / 2 - m, b / 2 + m)].reverse() as Q[], s = l.sport || '';
+    if (!E(l) || (l.kind !== 'pitch' && l.kind !== 'playground' && l.kind !== 'pool')) continue; const q = box(l.ring); if (!q || q.a < 3 || q.a > 125) continue; if ((l.ring[0] < -4000 || l.ring[0] >= SALA) && l.kind !== 'pool') ustup(q, 1.3); if (q.a < 3 || q.b < 2) continue; const { x, z, ux, uz, a, b } = q, F = (t: number, w: number): Q => [x + ux * t - uz * w, -(z + uz * t + ux * w)], full = (m = 0): Q[] => [F(-a / 2 - m, -b / 2 - m), F(a / 2 + m, -b / 2 - m), F(a / 2 + m, b / 2 + m), F(-a / 2 - m, b / 2 + m)].reverse() as Q[], s = l.sport || '';
     if (l.kind === 'pool') { if (Math.hypot(x - 7308, z - 730) < 45 || vAqua(x, -z)) continue; at(x, -z, (k) => bazen(k, full(-0.3), full(1.3), 0x4fb4d8)); continue; }
     if (l.kind === 'playground') { at(x, -z, (k) => detske(k, x, z, ux, uz, a, b)); continue; }
     const big = s.startsWith('soccer') && a > 60, tenis = s === 'tennis', kone = s === 'equestrian', beach = s === 'beachvolleyball'; if (s === 'skateboard' || s === 'table_tennis' || s.startsWith('athletics')) continue;

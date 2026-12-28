@@ -68,6 +68,25 @@ def wings(p):
         cx,cy=(x0+x1)/2,(y0+y1)/2; w,h=x1-x0,y1-y0; X=cx*ca-cy*sa; Y=cx*sa+cy*ca; r.append((X,Y,ca,sa,w,h) if w>=h else(X,Y,-sa,ca,h,w))
     return r,skew
 SD=np.array([-.16,.987]); SK=.65
+def tien(sm,p,big,az,el):
+    """snímka z iného dňa: slnko má iný smer a výšku a vysoké domy sú na nej naklonené, takže strecha zakrýva začiatok tieňa"""
+    a=math.radians(az+180); D=np.array([math.sin(a),math.cos(a)]); c=np.array(p.exterior.coords); res=[]; t=np.arange(.6,46 if big else 14,.3)
+    for a,b in zip(c,c[1:]):
+        d=b-a; l=np.hypot(*d)
+        if l<2 or np.array([d[1],-d[0]])@D/l<.45: continue
+        for s in np.arange(.8,l-.6,.9 if l<40 else 2.5):
+            Q=a+d*s/l+np.outer(t,D); v=sm(Q[:,0],Q[:,1]); L=v.mean(1); dk=((v[:,0]+4)/(v[:,2]+4)>1.2)&(L<100)&(L>0); m=(0,0,0); k=0
+            while k<len(t) and k*.3<14:
+                if not dk[k]: k+=1; continue
+                j=k
+                while j<len(t)-4 and dk[j:j+5].any(): j+=1
+                if j-k>m[0]: m=(j-k,k,j)
+                k=j+1
+            if m[0]>3 and m[1]<=.58*m[2]+2 and m[2]<len(t)-5: res.append(m[2]*.3+.6)      # tmavé až po koniec dosahu je pole alebo les, nie tieň
+    return res
+def modus(s):
+    """najčastejšia dĺžka: kde sa k tieňu domu pridá tieň stromu, sú dĺžky rozhádzané, hrana strechy dá veľa rovnakých"""
+    s=np.array(s); n=(np.abs(s[:,None]-s)<.8).sum(1)/np.sqrt(np.maximum(s,3)); e=s[n>=n.max()*.999].min(); return float(s[np.abs(s-e)<.8].mean())
 def shadow(sm,p,big):
     c=np.array(p.exterior.coords); res=[]; t=np.arange(.6,62 if big else 30,.3)
     for a,b in zip(c,c[1:]):
@@ -114,14 +133,16 @@ def one(sm,idx):
         if L.max()>8:
             hi=v[(L>=np.percentile(L,45))&(L<=np.percentile(L,92))]; r['col']=np.median(hi,0)[::-1]; r['std']=float(L.std())
             if p.area>35:
-                s=shadow(sm,p,p.area>150)
-                if len(s)>=3: r['h']=float(np.percentile(s,40))*SK; r['hs']=len(s)
+                z=SLNKO and SLNKO(*r['c']); s=tien(sm,p,p.area>150,*z) if z else shadow(sm,p,p.area>150)
+                if len(s)>=3: r['h']=modus(s)*math.tan(math.radians(z[1]))-.9 if z else float(np.percentile(s,40))*SK; r['hs']=len(s)      # 0,9 m pridá presah strechy
+                if z and r['h'] and p.area<260 and r['h']>10: r['h']=None      # pri malom dome je to tieň stromu
     # tvar strechy podľa osvetlenia strán
     r['fits']=[rooffit(sm,x) for x in(r['w'] or [])] if DET.contains(p) else []
     return idx,r
-az,el=math.radians(170.8),math.radians(34); SV=np.array([math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el)])
+def luc(az,el): az,el=math.radians(az),math.radians(el); return np.array([math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el)])
+SV0=luc(170.8,34)
 def rooffit(sm,w):
-    cx,cy,ux,uy,L,Wd=w
+    cx,cy,ux,uy,L,Wd=w; z=SLNKO and SLNKO(cx,cy); SV=luc(*z) if z else SV0
     if Wd<3 or L>90: return 0,0,0
     a=np.arange(-L/2+.7,L/2-.6,.35); b=np.arange(-Wd/2+.7,Wd/2-.6,.35)
     if len(a)<4 or len(b)<4: return 0,0,0

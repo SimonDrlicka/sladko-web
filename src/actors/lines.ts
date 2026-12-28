@@ -178,6 +178,33 @@ export const GOSSIPSNL = [
   'Z jazera vylovili práčku. A bola v nej ponožka, čo hľadám od Silvestra.',
   'Deka na pláži je zadarmo. Za ušetrené mám druhý lángoš.',
 ];
+/** Šaľa a Veča: jeden most, chemička, povesti a pes, ktorý nie je dobrý */
+export const GREETSA = [
+  'Dobrý deň! Zo Šale ani pes není dobrý, ale ja som výnimka.',
+  'Zdravím! Ideš cez most? Tak si zober desiatu.',
+  'Nazdar! Most stojí a my na ňom tiež.',
+  'Ahoj! Ty nie si odtiaľto, ty sa usmievaš.',
+  'Dobrý deň! Obchvat bude. Na dátum sa nepýtaj, je to citlivé.',
+  'Zdravím! Váh dnes tečie správnym smerom. Aspoň niekto.',
+  'Čau! Ja nehryziem. To len pes, a ten je zo Šale.',
+  'Dobrý, dobrý! Kolóna je až po kaštieľ, takže všetko stíhaš.',
+];
+export const GOSSIPSA = [
+  'Máme jeden most. Keď naň niekto kýchne, stojí doprava až po Galantu.',
+  'Hovorí sa, že zo Šale ani pes není dobrý. Môj sa urazil a odsťahoval sa do Veče.',
+  'Našli u nás čelovú kosť neandertálca. Ten čakal na obchvat ako prvý.',
+  'Obchvat stavajú z oboch strán naraz. Uprostred sa snáď stretnú. Ak nie, budú dva.',
+  'Vo Veči máme okrúhly kostol. Do kúta sa tam nepostaví nikto.',
+  'V chemičke robil otec, strýko aj ja. Repa nám rastie aj na balkóne.',
+  'Plaváreň je zavretá už roky. Plávať sa chodí do Váhu a papierovať na úrad.',
+  'Povesti u nás rozpráva každý. Najlepšie tí, čo práve meškajú do práce.',
+  'Keď fúka od Veče, cítiť hnojivo. Keď fúka od Šale, cítiť závisť.',
+  'Veča je mesto samo pre seba. Len to ešte nikto nepovedal mestu.',
+  'Na priehrade vypustia vodu a rybári hneď vedia, koľko je hodín.',
+  'Kaštieľ máme renesančný, cesty barokové a parkovanie žiadne.',
+  'Sused tvrdí, že vo Váhu žije sumec väčší ako jeho auto. To auto je naozaj malé.',
+  'Kto chce vidieť celé mesto, nech si sadne do autobusu na most. Času bude mať dosť.',
+];
 /** opaľovanie */
 export const PLAZ = ['Natrel si si chrbát? Vyzeráš ako paradajka.', 'Neclonil by si mi? Platím za slnko.', 'Ešte päť minút a otočím sa. Ako rezeň.', 'Kto mi zobral šľapku? Ráno boli dve!', 'Dnes je voda teplá. Viem aj prečo, ale nepovedzte deťom.', 'Kukurica! Volal niekto kukuricu?', 'Tá osa ide po mne od desiatej.', 'Nestúpaj mi na deku, mám ju prenajatú do štvrtej.'];
 /** misia KUKURICA!: ako si kto pýta kukuricu; na poradí tabuliek záleží (soľ, maslo, oboje) */

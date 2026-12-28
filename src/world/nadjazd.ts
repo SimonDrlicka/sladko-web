@@ -1,12 +1,12 @@
 import { L } from '../core/assets';
 import { GeoBuf } from '../core/geobuf';
 import { LAVICA, NAD, NOSNIK, type Nad, nadCudzi, nadHits, nadHlavny } from '../core/nad';
-import { mapa } from '../core/area';
+import { mapa, SALA } from '../core/area';
 import { town } from '../core/data';
 import { DEC } from './decals';
 import { SURF } from './ground';
-import { FE } from './facade';
-import { SOLIDS, rails, type K } from './landmarks';
+import { FE, SG } from './facade';
+import { SOLIDS, poiLights, rails, type K } from './landmarks';
 
 /** Nadjazdy, rampy a hrádze: násypy, vozovka vo výške, mostovka s nosníkmi, piliere, zábradlie a zvodidlá. Vzhľad podľa pohľadu z ulice, rozmery počíta krok N mapy. */
 type V3 = [number, number, number];
@@ -17,6 +17,8 @@ function bod(n: Nad, s: number) { let i = 0; while (i < n.n - 2 && n.s[i + 1] < 
 const naMoste = (n: Nad, i: number) => i >= n.b0 && i < n.b1;
 /** koľko bráni v ceste iný nadjazd: zábradlie končí tam, kde sa mosty spájajú */
 const volna = (n: Nad, i: number, sd: number) => !(n.fl[i] & (sd > 0 ? 1 : 2)) && !(n.fl[i + 1] & (sd > 0 ? 1 : 2));
+/** chodník z hrádze na most v Šali: bez čiar a zvodidiel, na vozovke mosta sa nekreslí */
+const zHradze = (n: Nad) => n.cls === 3 && n.r[0] < 2 && n.x[0] > SALA;
 /** štvoruholník a-b-c-d, ktorého líce mieri na stranu vektora v */
 function face(b: GeoBuf, a: number[], c: number[], d: number[], e: number[], v: number[], uv = [0, 0, 1, 1]) {
   const ux = d[0] - a[0], uy = d[1] - a[1], uz = d[2] - a[2], wx = e[0] - c[0], wy = e[1] - c[1], wz = e[2] - c[2], x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx, l = Math.hypot(x, y, z); if (l < 1e-5) return;
@@ -26,12 +28,12 @@ type Buf = (kind: string, x: number, z: number) => { b: GeoBuf; ox: number; oz: 
 /** násypy, vozovka, chodníky a čiary jednej z máp; volá sa pri stavbe terénu */
 export function nadGround(buf: Buf, m: number) {
   for (const n of NAD) {
-    if (mapa(n.x[n.n >> 1], n.z[n.n >> 1]) !== m) continue; const R = n.typ === 2 ? SURF[5] : SURF[n.cls ? 1 : 0], asf = n.typ || n.cls ? R.c : 0x615f60;
+    if (mapa(n.x[n.n >> 1], n.z[n.n >> 1]) !== m) continue; const R = n.typ === 2 ? SURF[5] : SURF[n.cls ? 1 : 0], asf = n.typ || n.cls ? R.c : 0x615f60, cesticka = zHradze(n);
     /** pás medzi odstupmi a (vľavo) a b (vpravo) na úseku i, textúra podľa polohy na mape */
     const pas = (o: { b: GeoBuf; ox: number; oz: number }, i: number, a0: number, b0: number, a1: number, b1: number, y: number) => { const A = P(n, i, a0, y, o.ox, o.oz), C = P(n, i, b0, y, o.ox, o.oz), D = P(n, i + 1, b1, y, o.ox, o.oz), E = P(n, i + 1, a1, y, o.ox, o.oz), l = Math.max(0.1, n.s[i + 1] - n.s[i]), g = (n.h[i + 1] - n.h[i]) / l, k = Math.hypot(1, g), N = [(-n.tx[i] * g) / k, 1 / k, (-n.tz[i] * g) / k], v = [A, C, D, E].map((q) => o.b.v(q[0], q[1], q[2], N[0], N[1], N[2], q[0], q[2])); o.b.t(v[0], v[1], v[2]); o.b.t(v[0], v[2], v[3]); };
     for (let i = 0; i + 1 < n.n; i++) {
       const X = n.x[i], Z = n.z[i], j = i + 1, most = naMoste(n, i), r = buf('r', X, Z);
-      r.b.mat(R.l, asf, R.r, R.k); pas(r, i, n.r[i], -n.r[i], n.r[j], -n.r[j], R.y);
+      r.b.mat(R.l, asf, R.r, R.k); if (!cesticka || !nadCudzi(n, X, Z)) pas(r, i, n.r[i], -n.r[i], n.r[j], -n.r[j], R.y);
       if (most) { const e = 0.42; r.b.mat(R.l, 0x73716e, 122, R.k); pas(r, i, n.wl[i] - e, n.r[i], n.wl[j] - e, n.r[j], R.y - 0.002); pas(r, i, -n.r[i], -n.wr[i] + e, -n.r[j], -n.wr[j] + e, R.y - 0.002); }
       else {
         const g = buf('G', X, Z), T = [[n.wl[i], n.tl[i], n.wl[j], n.tl[j], 1], [n.wr[i], n.tr[i], n.wr[j], n.tr[j], -1]]; g.b.mat(0, 0xffffff); pas(g, i, n.wl[i], -n.wr[i], n.wl[j], -n.wr[j], 0);
@@ -44,7 +46,7 @@ export function nadGround(buf: Buf, m: number) {
         const U = buf('U', X, Z); U.b.mat(L.concrete, 0x9c9992, 128); const D = [-n.tz[i] * sd, 0, n.tx[i] * sd]; face(U.b, P(n, i, c[i] * sd, 0, U.ox, U.oz), P(n, j, c[j] * sd, 0, U.ox, U.oz), P(n, j, c[j] * sd, 0.12, U.ox, U.oz), P(n, i, c[i] * sd, 0.12, U.ox, U.oz), D); face(U.b, P(n, i, c[i] * sd, 0.12, U.ox, U.oz), P(n, j, c[j] * sd, 0.12, U.ox, U.oz), P(n, j, (c[j] + 0.14) * sd, 0.12, U.ox, U.oz), P(n, i, (c[i] + 0.14) * sd, 0.12, U.ox, U.oz), [0, 1, 0]); if (!most) face(U.b, P(n, i, e0 * sd, 0.1, U.ox, U.oz), P(n, j, e1 * sd, 0.1, U.ox, U.oz), P(n, j, e1 * sd, -0.02, U.ox, U.oz), P(n, i, e0 * sd, -0.02, U.ox, U.oz), [-D[0], 0, -D[2]]);
       }
     }
-    if (n.typ) continue; // čiary a vyjazdené pásy
+    if (n.typ || cesticka) continue; // čiary a vyjazdené pásy
     const strip = (kind: string, s0: number, s1: number, off: (i: number, t: number) => number, w: number, y: number, uv: number[]) => { let i = 0; for (let s = s0; s < s1 - 0.01; ) { while (i < n.n - 2 && n.s[i + 1] <= s + 1e-4) i++; const e = Math.min(s1, n.s[i + 1]), f = (q: number) => (q - n.s[i]) / (n.s[i + 1] - n.s[i] || 1), a = f(s), c = f(e), o = buf(kind, n.x[i], n.z[i]), M = (t: number, k: number): V3 => { const A = P(n, i, off(i, t) + k, y, o.ox, o.oz), C = P(n, i + 1, off(i, t) + k, y, o.ox, o.oz); return [A[0] + (C[0] - A[0]) * t, A[1] + (C[1] - A[1]) * t, A[2] + (C[2] - A[2]) * t]; }; o.b.quad(M(a, -w / 2), M(c, -w / 2), M(c, w / 2), M(a, w / 2), uv[0] + 0.004, uv[1] + 0.004, uv[0] + uv[2] - 0.004, uv[1] + uv[3] - 0.004, [0, 1, 0]); s = e; } };
     const rr = (i: number, t: number) => n.r[i] + (n.r[Math.min(n.n - 1, i + 1)] - n.r[i]) * t, S0 = n.s[0], S1 = n.s[n.n - 1];
     buf('m', n.x[0], n.z[0]); const biela = () => { for (let i = 0; i < n.n; i += 1) buf('m', n.x[i], n.z[i]).b.mat(0, 0xe6e4de, 128, 1); }; biela();
@@ -73,7 +75,7 @@ function stavba(k: K, n: Nad) {
   }
   // opory: čelná stena, krídla a dláždený svah pod mostom
   if (n.b1 > n.b0) for (const e of [0, 1]) {
-    const b = e ? n.b1 : n.b0, f = e ? -1 : 1, hb = n.h[b] - LAVICA, D = n.kon[e], T = [n.tz[b], -n.tx[b]], F = [n.tx[b] * f, n.tz[b] * f], M = (o: number, y: number, d = 0): V3 => [n.x[b] + T[0] * o + F[0] * d - k.ox, y, n.z[b] + T[1] * o + F[1] * d - k.oz], h = n.h[b], wl = n.wl[b], wr = n.wr[b], tl = n.tl[e ? b : b - 1] || n.tl[b], tr = n.tr[e ? b : b - 1] || n.tr[b], v = [F[0], 0, F[1]];
+    if (n.kon[e] < 0) { koniec(k, n, e); continue; } const b = e ? n.b1 : n.b0, f = e ? -1 : 1, hb = n.h[b] - LAVICA, D = n.kon[e], T = [n.tz[b], -n.tx[b]], F = [n.tx[b] * f, n.tz[b] * f], M = (o: number, y: number, d = 0): V3 => [n.x[b] + T[0] * o + F[0] * d - k.ox, y, n.z[b] + T[1] * o + F[1] * d - k.oz], h = n.h[b], wl = n.wl[b], wr = n.wr[b], tl = n.tl[e ? b : b - 1] || n.tl[b], tr = n.tr[e ? b : b - 1] || n.tr[b], v = [F[0], 0, F[1]];
     u.mat(L.concrete, 0xaaa59a, 150); u.ao = 190; face(u, M(wl, hb - 0.1, 0.05), M(-wr, hb - 0.1, 0.05), M(-wr, h - 0.3, 0.05), M(wl, h - 0.3, 0.05), v, [0, 0, wl + wr, LAVICA]); u.ao = 255;
     for (const [w, t, sd, vo] of [[wl, tl, 1, volna(n, e ? b : b - 1, 1)], [wr, tr, -1, volna(n, e ? b : b - 1, -1)]] as [number, number, number, boolean][]) { if (!vo) continue; const t2 = (t * hb) / h; u.mat(L.concrete, 0xb0aba0, 150); face(u, M((w - 0.02) * sd, hb - 0.1, 0.06), M((w + t2) * sd, -0.1, 0.06), M((w + t + 0.1) * sd, -0.1, 0.06), M((w - 0.02) * sd, h + 0.13, 0.06), v, [0, 0, t, h]); face(u, M((w - 0.02) * sd, h + 0.13, 0.06), M((w + t + 0.1) * sd, -0.1, 0.06), M((w + t + 0.1) * sd, -0.1, -0.24), M((w - 0.02) * sd, h + 0.13, -0.24), [T[0] * sd, 1, T[1] * sd], [0, 0, t, 0.3]); u.mat(L.dirt, 0x7f7a5c, 200); face(u, M(w * sd, hb), M(w * sd, -0.04, D), M((w + t2) * sd, -0.04), M((w + t2) * sd, -0.04), [T[0] * sd, 1, T[1] * sd], [0, 0, D, t2]); }
     u.mat(L.pavers, 0xa8a398, 150); u.ao = 200; face(u, M(wl, hb), M(-wr, hb), M(-wr, -0.02, D), M(wl, -0.02, D), [F[0], 1, F[1]], [0, 0, wl + wr, Math.hypot(D, hb)]); u.ao = 255;
@@ -92,15 +94,34 @@ function stavba(k: K, n: Nad) {
     for (let i = 0; i + 1 < n.n; i++) {
       const most = naMoste(n, i), h = Math.min(n.h[i], n.h[i + 1]), ok = volna(n, i, sd), L1 = n.s[i + 1] - n.s[i], mx = (n.x[i] + n.x[i + 1]) / 2, mz = (n.z[i] + n.z[i + 1]) / 2, ux = (n.x[i + 1] - n.x[i]) / L1, uz = (n.z[i + 1] - n.z[i]) / L1, g = (n.h[i + 1] - n.h[i]) / L1; if (!ok) { run = 0; continue; }
       const O = Math.min(w[i], w[i + 1]) - 0.2, tele = (o: number, y: number, hh: number) => rails.push([mx + n.tz[i] * o * sd, mz - n.tx[i] * o * sd, ux, uz, L1 / 2 + 0.05, hh, 0.07, 1, (n.h[i] + n.h[i + 1]) / 2 + y]);
-      if (most || (c[i] && h > 1.1)) { // stĺpiky a vodorovné tyče
+      const mo = MODRE.get(n.id), modre = mo && (most || mo[0]);
+      if (!most && modre) tah(i, [[(w[i] - 0.42) * sd, 0], [(w[i] - 0.42) * sd, 0.16], [(w[i] + 0.02) * sd, 0.13], [(w[i] + 0.02) * sd, -0.45]], L.concrete, BET, 150);
+      if (modre) { // modré zvislé tyče v ráme, ako na moste v Šali
+        const o = O * sd, m = Math.max(1, Math.round(L1 / 2)), C = FE.bars, f = k.O.f; for (const [y, a] of [[1.2, 0.045], [0.2, 0.025]]) tyc(i, o, y, a, MODRA); for (let q = 0; q < m; q++) { const A = Q(i, o, 0), B = Q(i + 1, o, 0), M = (t: number, y: number) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + y, A[2] + (B[2] - A[2]) * t], p = M(q / m, 0); u.mat(L.flat, MODRA, 90); u.box(p[0], p[1], p[2], 0.07, 1.24, 0.07, ux, uz, 63 - 8); f.mat(0, MODRA, 110); f.quad(M(q / m, 0.16), M((q + 1) / m, 0.16), M((q + 1) / m, 1.2), M(q / m, 1.2), C.u0, C.v0, C.u1, C.v1, [n.tz[i] * sd, 0, -n.tx[i] * sd]); } tele(O, 0, 0.62);
+        if (i % 16 === (sd > 0 ? 3 : 11)) { /* lampy na rímse striedavo po oboch stranách, vzdialenosti podľa ortofota */ const p = Q(i, o + 0.12 * sd, 0), X = n.tz[i] * sd, Z = -n.tx[i] * sd; u.mat(L.flat, 0x8f979a, 80); u.tube(p, [p[0], p[1] + 7.4, p[2]], 0.09, 0.055, 8); u.tube([p[0], p[1] + 7.3, p[2]], [p[0] - X * 1.7, p[1] + 7.7, p[2] - Z * 1.7], 0.045, 0.035, 6); u.box(p[0] - X * 2, p[1] + 7.62, p[2] - Z * 2, 0.7, 0.12, 0.26, X, Z); poiLights.push({ x: p[0] + k.ox - X * 2, y: p[1] + 7.5, z: p[2] + k.oz - Z * 2, c: 0xffe2ba, r: 19 }); rails.push([p[0] + k.ox, p[2] + k.oz, 1, 0, 0.1, 2, 0.1, 0, p[1]]); }
+      } else if (most || (c[i] && h > 1.1)) { // stĺpiky a vodorovné tyče
         for (const y of [0.42, 0.68, 0.94, 1.2]) tyc(i, O * sd, y + (most ? 0.02 : -0.08), y > 1.1 ? 0.04 : 0.022, OCEL); const m = Math.max(1, Math.round(L1 / 2)); u.mat(L.flat, OCEL, 90); for (let q = 0; q < m; q++) { const t = q / m, a = Q(i, O * sd, 0), b = Q(i + 1, O * sd, 0); u.box(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - (most ? 0 : 0.2), a[2] + (b[2] - a[2]) * t, 0.06, most ? 1.22 : 1.32, 0.06, ux, uz, 63 - 8); } tele(O, 0, 0.62);
         if (most && n.siet.length && n.s[i + 1] > n.siet[0] && n.s[i] < n.siet[1]) { const f = k.O.f, C = FE.mesh, o = (O + 0.09) * sd, A = Q(i, o, 0.2), D = Q(i + 1, o, 0.2), y1 = 2.15; f.mat(0, 0x6f8478, 110); f.quad(A, D, [D[0], D[1] + y1, D[2]], [A[0], A[1] + y1, A[2]], C.u0, C.v0, C.u0 + (C.u1 - C.u0) * Math.min(1, L1 / 4), C.v1, [n.tz[i] * sd, 0, -n.tx[i] * sd]); u.mat(L.flat, 0x7e878a, 90); for (const q of [A, D]) u.box(q[0], q[1], q[2], 0.06, y1 + 0.03, 0.06, ux, uz, 63 - 8); tyc(i, o, 0.2 + y1, 0.025, 0x7e878a); }
       }
-      if (c[i] || h < (most ? -1 : 0.7) || w[i] < n.r[i] + 1.15 || w[i + 1] < n.r[i + 1] + 1.15) { run = 0; continue; }
+      const zv = mo && i >= mo[1] && i < (sd > 0 ? mo[2] : mo[3]); // zvodidlo medzi vozovkou a chodníkom
+      if ((c[i] && !zv) || zHradze(n) || h < (most || zv ? -1 : 0.7) || w[i] < n.r[i] + 1.15 || w[i + 1] < n.r[i + 1] + 1.15) { run = 0; continue; }
       // zvodidlo: pás s prelisom, konce klesajú do zeme
-      const o0 = n.r[i] + (most ? 1.1 : 0.95), o1 = n.r[i + 1] + (most ? 1.1 : 0.95), y0 = run++ ? 0 : -0.42; u.mat(L.flat, 0xb4babd, 92); u.a = 235; for (const s of [1, -1]) for (let q = 0; q + 1 < ZV.length; q++) { const [ya, da] = ZV[q], [yb, db] = ZV[q + 1]; face(u, Q(i, (o0 + da * s) * sd, ya + y0), Q(i + 1, (o1 + da * s) * sd, ya), Q(i + 1, (o1 + db * s) * sd, yb), Q(i, (o0 + db * s) * sd, yb + y0), [n.tz[i] * s * sd * (yb - ya) * 9, (da - db) * 9, -n.tx[i] * s * sd * (yb - ya) * 9]); } u.a = 255; u.mat(L.flat, 0x8d9599, 110); { const a = Q(i, ((o0 + o1) / 2) * sd, 0), b = Q(i + 1, ((o0 + o1) / 2) * sd, 0); u.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.05, (a[2] + b[2]) / 2, 0.12, 0.72, 0.07, ux, uz, 63 - 8); } tele((o0 + o1) / 2, 0, 0.42); void g;
+      const dz = zv ? 0.24 : most ? 1.1 : 0.95, o0 = n.r[i] + dz, o1 = n.r[i + 1] + dz, y0 = run++ ? 0 : -0.42; u.mat(L.flat, 0xb4babd, 92); u.a = 235; for (const s of [1, -1]) for (let q = 0; q + 1 < ZV.length; q++) { const [ya, da] = ZV[q], [yb, db] = ZV[q + 1]; face(u, Q(i, (o0 + da * s) * sd, ya + y0), Q(i + 1, (o1 + da * s) * sd, ya), Q(i + 1, (o1 + db * s) * sd, yb), Q(i, (o0 + db * s) * sd, yb + y0), [n.tz[i] * s * sd * (yb - ya) * 9, (da - db) * 9, -n.tx[i] * s * sd * (yb - ya) * 9]); } u.a = 255; u.mat(L.flat, 0x8d9599, 110); { const a = Q(i, ((o0 + o1) / 2) * sd, 0), b = Q(i + 1, ((o0 + o1) / 2) * sd, 0); u.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.05, (a[2] + b[2]) / 2, 0.12, 0.72, 0.07, ux, uz, 63 - 8); } tele((o0 + o1) / 2, 0, 0.42); void g;
     }
   }
+}
+/** mosty s modrým zvislým zábradlím: či je modré aj na násype, od ktorej stanice a po ktorú vľavo a vpravo stojí zvodidlo pri chodníku */
+const MODRE = new Map<string, [number, number, number, number]>([['snp', [0, 22, 99, 99]], ['snp-v2', [1, 0, 99, 99]], ['vah-sala', [0, 0, 97, 122]]]), MODRA = 0x2d64b4;
+/** nedostavaný most: odrezaná mostovka s trčiacou výstužou, betónové zvodidlá naprieč, zábrany a tabuľa */
+function koniec(k: K, n: Nad, e: number) {
+  const u = k.u, b = e ? n.b1 : n.b0, f = e ? 1 : -1, F = [n.tx[b] * f, n.tz[b] * f], T = [n.tz[b], -n.tx[b]], wl = n.wl[b], wr = n.wr[b], h = n.h[b], M = (o: number, y: number, d = 0): V3 => [n.x[b] + T[0] * o + F[0] * d - k.ox, h + y, n.z[b] + T[1] * o + F[1] * d - k.oz], v = [F[0], 0, F[1]], bl = (o: number, d: number, w: number, y: number, hh: number, t: number, c: number, l = L.concrete) => { const p = M(o, y, d); u.mat(l, c, 150); u.box(p[0], p[1], p[2], w, hh, t, T[0], T[1]); };
+  u.mat(L.concrete, 0x9d988c, 160); face(u, M(wl, -0.5), M(-wr, -0.5), M(-wr, 0.13), M(wl, 0.13), v, [0, 0, wl + wr, 0.63]); face(u, M(wl - 0.16, -0.62), M(-wr + 0.16, -0.62), M(-wr + 0.16, -0.32), M(wl - 0.16, -0.32), v, [0, 0, wl + wr, 0.3]);
+  const N = Math.max(2, Math.round((wl + wr - 1.4) / 1.5)); for (let q = 0; q <= N; q++) { const o = -wr + 0.7 + ((wl + wr - 1.4) * q) / N; u.mat(L.concrete, 0xa39e94, 150); face(u, M(o - 0.28, -NOSNIK, 0.02), M(o + 0.28, -NOSNIK, 0.02), M(o + 0.28, -NOSNIK + 0.22, 0.02), M(o - 0.28, -NOSNIK + 0.22, 0.02), v); face(u, M(o - 0.09, -NOSNIK + 0.2, 0.02), M(o + 0.09, -NOSNIK + 0.2, 0.02), M(o + 0.09, -0.3, 0.02), M(o - 0.09, -0.3, 0.02), v); }
+  u.mat(L.flat, 0x7c4a30, 150); for (let o = -wr + 0.35, i = 0; o < wl - 0.2; o += 0.36, i++) for (const y of [-0.08, -0.4]) { const l = 0.7 + ((i * 7) % 5) * 0.13; u.tube(M(o, y, -0.1), M(o + ((i % 3) - 1) * 0.05, y + (y > -0.2 ? 0.08 : -0.05), l), 0.018, 0.018, 4); }
+  for (let o = -wr + 1.4, i = 0; o < wl - 0.6; o += 2.08, i++) { bl(o, -4.6, 2, 0, 0.82, 0.24, 0xc4bfb2); bl(o, -4.6, 2, 0, 0.28, 0.58, 0xb9b4a7); }
+  for (let o = -wr + 0.9, i = 0; o < wl - 0.5; o += 0.5, i++) bl(o, -1.6, 0.5, 0.78, 0.24, 0.05, i % 2 ? 0xf0f0ea : 0xc8281f, L.flat); for (let o = -wr + 0.7; o < wl; o += (wl + wr - 1.4) / 5) bl(o, -1.6, 0.08, 0, 1.05, 0.08, 0xc9a12c, L.flat);
+  { const w = 4.2, hh = (w * 0.75) / 3.6; for (const o of [-1.7, 1.7]) bl(o, -4.9, 0.1, 0, 2.5, 0.1, 0x7d8487, L.flat); bl(0, -4.9, w + 0.12, 1.45, hh + 0.12, 0.07, 0x3a3f41, L.flat); const p = M(0, 1.51, -4.95); k.cell(SG.vobch, p[0] + k.ox, p[1], p[2] + k.oz, -F[0], -F[1], w, hh, 120); } for (const o of [-wr + 0.8, 0, wl - 0.8]) { const p = M(o, 1.02, -4.6); u.mat(L.flat, 0xffa62a, 60, 200); u.box(p[0], p[1] - 0.2, p[2], 0.2, 0.24, 0.12, T[0], T[1]); poiLights.push({ x: p[0] + k.ox, y: p[1], z: p[2] + k.oz, c: 0xffa63a, r: 5 }); }
+  for (const [d, hh] of [[-4.6, 0.41], [-1.6, 0.55]]) { const p = M((wl - wr) / 2, 0, d); rails.push([p[0] + k.ox, p[2] + k.oz, T[0], T[1], (wl + wr) / 2 - 0.5, hh, d < -3 ? 0.28 : 0.06, 1, h]); }
 }
 /** pevný povrch: násypy a mostovka, po blokoch asi 40 m */
 function pevne(n: Nad) {
@@ -110,7 +131,7 @@ function pevne(n: Nad) {
     SOLIDS.push([n.x[(a + b) >> 1], n.z[(a + b) >> 1], t]);
   }
   if (n.b1 > n.b0) for (const e of [0, 1]) { // svah a stena opory
-    const b = e ? n.b1 : n.b0, f = e ? -1 : 1, hb = n.h[b] - LAVICA, D = n.kon[e], t = new GeoBuf(64), M = (o: number, y: number, d = 0) => t.v(n.x[b] + n.tz[b] * o + n.tx[b] * f * d, y, n.z[b] - n.tx[b] * o + n.tz[b] * f * d, 0, 1, 0, 0, 0), wl = n.wl[b], wr = n.wr[b], tl = (n.tl[b] || n.tl[b - 1]), tr = (n.tr[b] || n.tr[b - 1]), h = n.h[b], q = hb / h;
+    if (n.kon[e] < 0) continue; const b = e ? n.b1 : n.b0, f = e ? -1 : 1, hb = n.h[b] - LAVICA, D = n.kon[e], t = new GeoBuf(64), M = (o: number, y: number, d = 0) => t.v(n.x[b] + n.tz[b] * o + n.tx[b] * f * d, y, n.z[b] - n.tx[b] * o + n.tz[b] * f * d, 0, 1, 0, 0, 0), wl = n.wl[b], wr = n.wr[b], tl = (n.tl[b] || n.tl[b - 1]), tr = (n.tr[b] || n.tr[b - 1]), h = n.h[b], q = hb / h;
     const A = M(wl, hb), B = M(-wr, hb), C = M(-wr, -0.02, D), E = M(wl, -0.02, D), L0 = M(wl + tl * q, -0.02), R0 = M(-wr - tr * q, -0.02); t.t(A, B, C); t.t(A, C, E); t.t(A, E, L0); t.t(B, R0, C); const T0 = M(wl + tl, -0.05), T1 = M(wl, h), T2 = M(-wr, h), T3 = M(-wr - tr, -0.05), G0 = M(wl + tl, -0.05), G1 = M(-wr - tr, -0.05); t.t(T0, T1, T2); t.t(T0, T2, T3); void G0; void G1; SOLIDS.push([n.x[b], n.z[b], t]);
   }
   for (const p of n.pil) { const q = bod(n, p.s); for (const o of p.o) rails.push([q.x + (q.tz + q.tx * p.k) * o, q.z + (-q.tx + q.tz * p.k) * o, q.tx, q.tz, 0.52, (q.h - NOSNIK) / 2, 0.52, 0]); }
