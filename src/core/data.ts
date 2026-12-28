@@ -154,8 +154,8 @@ export class Town {
   /** vyvýšené stavby, po ktorých sa chodí (kúpalisko); f vráti −99 mimo stavby */
   tops: { x: number; z: number; r: number; f: (x: number, z: number) => number }[] = [];
   /** obývané podlažia vežiakov: kto je vo výške okolo y, stojí na tejto podlahe; ostatní pod ním chodia po zemi */
-  floors: { y: number; in: (x: number, z: number) => boolean }[] = [];
-  podl(x: number, z: number, y?: number) { if (y === undefined || y < 9) return 0; for (const f of this.floors) if (Math.abs(y - f.y) < 3.4 && f.in(x, z)) return f.y; return 0; }
+  floors: { y: number; /** pokiaľ nad podlahou ešte platí */ h?: number; in: (x: number, z: number) => boolean }[] = [];
+  podl(x: number, z: number, y?: number) { if (y === undefined || y < 9) return 0; for (const f of this.floors) if (Math.abs(y - f.y) < (y > f.y ? f.h ?? 3.4 : 3.4) && f.in(x, z)) return f.y; return 0; }
   /** výška terénu (brehy, hrádze, mosty); všade inde 0 */
   /** podlaha pod hráčom: povrch, alebo kanál, kým je v ňom */
   height(x: number, z: number, y?: number) { return UNDER.on ? UNDER.floor(x, z) : this.ground(x, z, y); }

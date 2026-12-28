@@ -118,8 +118,9 @@ export class Human {
     if (this.hand) { const w = 9 * 12; this.hand.set(W[w], W[w + 1], W[w + 2], T[27], W[w + 4], W[w + 5], W[w + 6], T[28], W[w + 8], W[w + 9], W[w + 10], T[29], 0, 0, 0, 1); }
     if (this.nohy) for (let j = 0; j < 2; j++) { const b = 12 + j * 3, w = b * 12; this.nohy[j].set(W[w], W[w + 1], W[w + 2], T[b * 3], W[w + 4], W[w + 5], W[w + 6], T[b * 3 + 1], W[w + 8], W[w + 9], W[w + 10], T[b * 3 + 2], 0, 0, 0, 1); }
     if (this.hrud) { const w = 2 * 12; this.hrud.set(W[w], W[w + 1], W[w + 2], T[6], W[w + 4], W[w + 5], W[w + 6], T[7], W[w + 8], W[w + 9], W[w + 10], T[8], 0, 0, 0, 1); }
+    if (this.hlava) { const w = 3 * 12; this.hlava.set(W[w], W[w + 1], W[w + 2], T[9], W[w + 4], W[w + 5], W[w + 6], T[10], W[w + 8], W[w + 9], W[w + 10], T[11], 0, 0, 0, 1); }
   }
-  hand: THREE.Matrix4 | null = null; /** hrudník vo svete; počíta sa, len keď si ho niekto vypýta (kravata na holom bruchu) */ hrud: THREE.Matrix4 | null = null;
+  hand: THREE.Matrix4 | null = null; /** hrudník vo svete; počíta sa, len keď si ho niekto vypýta (kravata na holom bruchu) */ hrud: THREE.Matrix4 | null = null; /** hlava vo svete (prilba), počíta sa tiež len na požiadanie */ hlava: THREE.Matrix4 | null = null;
   private emit(d: Float32Array, o0: number, i: number, w: number, px: number, py: number, pz: number, H: number) { const j = JOINT[i], a = o0 + i * 12; for (let r = 0; r < 3; r++) { const A = W[w + r * 4] * H, B = W[w + r * 4 + 1] * H, C = W[w + r * 4 + 2] * H; d[a + r * 4] = A; d[a + r * 4 + 1] = B; d[a + r * 4 + 2] = C; d[a + r * 4 + 3] = (r === 0 ? px : r === 1 ? py : pz) - (A * j[0] + B * j[1] + C * j[2]); } }
   private ragBones(d: Float32Array, o0: number) {
     const p = this.rp!, H = this.h, G = (i: number) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nrm = (a: number[]) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cr = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

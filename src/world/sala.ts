@@ -13,6 +13,7 @@ import { bench, bin } from './props';
 import { P3, gula, kvety, pumpa, stena } from './senec';
 import { dusnoMarks, dusnoStyles } from './dusno';
 import { vahMarks, vahStyles } from './salavah';
+import { parkMarks } from './parkdom';
 import { V, thin } from './works';
 
 /** Šaľa a Veča podľa skutočnosti: renesančný kaštieľ, kostol sv. Margity, námestie s Trojičným stĺpom, dom kultúry, obe stanice, kostoly vo Veči, štadión, pumpy a dedinské kostoly. Súradnice [x, sever]; nápisy sú vymyslené. */
@@ -293,5 +294,5 @@ export function salaMarks(at: At) {
   pumpS(18817.5, -3746.4, 18819, -3744, [18830.5, -3750.3], [18816.6, -3730.8], 11.5, 3, OH, [18836, -3758], [18811, -3743.1, 18804.5, -3748.3, 18814.1, -3762, 18821.2, -3757]);
   pumpS(17928.7, -4480, 17929, -4477, [17920.9, -4485], [17939.8, -4478.4], 10, 3, SK, [17946, -4466], [17925.1, -4483.6, 17935.8, -4479.7, 17938.4, -4487.4, 17927.6, -4491.1], [[[17917, -4486], [17926.4, -4490.6], [17942.4, -4486], [17938.6, -4477], [17917, -4480]]]);
   pumpS(18006.2, -4369.2, 18006, -4371, [17996.8, -4367.8], [18007.8, -4380.6], 10.3, 2, SL, [17996, -4384], [18004.6, -4361.1, 18009.8, -4367.1, 18013.7, -4363.9, 18008.5, -4357.8]);
-  dusnoMarks(at); vahMarks(at);
+  dusnoMarks(at); vahMarks(at); parkMarks(at);
 }

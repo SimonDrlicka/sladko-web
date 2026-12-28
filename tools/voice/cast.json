@@ -1042,5 +1042,50 @@
     "hlas": "",
     "ako": "titulko",
     "tempo": 1.06
+  },
+  "kukatkova": {
+    "opis": "Drahomíra Kukátková, domová dôverníčka na dôchodku, 74, prísna, zvedavá a nakoniec dojatá",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "etela",
+    "tempo": 1.04
+  },
+  "ondrej": {
+    "opis": "Ondrej Horváth, majster a šachista z Veče, 58, pokojný, hovorí málo a vtipne",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cmelo",
+    "tempo": 0.97
+  },
+  "nina": {
+    "opis": "Nina Horváthová, budúca statička, 24, rýchla a presná",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cukorfm",
+    "tempo": 1.04
+  },
+  "kristina": {
+    "opis": "Kristína Horváthová, záchranárka, 31, pokojná aj v najväčšom zhone",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "bankarka",
+    "tempo": 1.0
+  },
+  "slusny": {
+    "opis": "Ing. Slušný z firmy Kolóna, 44, priveľmi zdvorilý",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "zoli",
+    "tempo": 0.95
   }
 }

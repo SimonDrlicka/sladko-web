@@ -6,6 +6,7 @@ const TIE: Record<string, string> = { sachta: 'vendo', kufrik: 'duri', hadica: '
   /* Senec */ pena: 'avivaz', snorchel: 'palo', mobil: 'vytah', vincko: 'muz3', vnucka: 'zena2', turista: 'muz2', turistka: 'zena', dovolenkar: 'muz', dovolenkarka: 'zena2', uterakom: 'muz2', kolesom: 'zena', pokladnicka: 'zena3', bazene: 'zena', laco: 'muz2', emil: 'muz', vierka: 'zena2', plutva: 'muz', vlnka: 'zena2',
   /* gymnázium v Galante */ rovnikova: 'klara', desiata: 'miso',
   /* pán Polovica */ rozhlas: 'vytah', masinfira: 'muz3', rusnovodic: 'muz3', kvido: 'pizzar',
+  /* Veča: susedia z paneláka */ sach: 'muz3', remizova: 'zena3', pesiak: 'muz', ticha: 'zena', tichy: 'muz2', sprava: 'muz3', pedal: 'muz2', prachova: 'zena', fikusova: 'zena3', mokry: 'muz', sekera: 'muz2', marek: 'muz', novotny: 'muz3',
   /* Šaľa */ nevestak: 'nevesta', zenichk: 'zenich', langosom: 'muz2', cestujuci: 'muz3' };
 /** Obyvatelia bez mena: tri mužské a tri ženské hlasy, každý chodec má ten svoj podľa čísla. */
 export const STREET: Record<string, string[]> = { muz: ['muz', 'muz2', 'muz3'], zena: ['zena', 'zena2', 'zena3'] };
