@@ -92,6 +92,7 @@ const SET: Record<string, Btn[]> = {
   plav: top(['PONOR', 'KeyX'], ['', ''], ['KRAUL', 'ShiftLeft'], ['HORE', 'Space']),
   lod: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['TRÚB', 'KeyH'], ['TURBO', 'ShiftLeft']),
   /** pri sledovaní */ kryt: top(['NOVINY', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
+  /** v strede kruhového objazdu */ regul: [['VĽAVO', 'KeyA'], ['PUSŤ', 'KeyW'], ['VPRAVO', 'KeyD'], ['VON', 'KeyE'], ['', ''], ['', ''], ...SYS],
   /** pri teodolite */ kol: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['BÚCHAJ', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS],
   /** povely pre psa */ pes: [['HĽADAJ', 'pes0'], ['K NOHE', 'pes9'], ['E', 'KeyE'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3'], ...SYS],
   /** na streche vlaku a pri zakrádaní */ strecha: top(['ČUPNI', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),

@@ -22,7 +22,7 @@ export const SA: Record<string, P3> = {
   /** stánok KOLÓNA pri nájazde na most a pán majiteľ pred ním */ stanok: [17380.6, 5152.4, -2.36], rampa: [17377.6, 5151.4, -2.5],
   /** čajovňa stojí vo vymyslenom dvore, nie na adrese skutočnej čajovne */ cajovna: [17145, 5855.5, 1.32], salka: [17150.2, 5855.4, 1.5], hmla: [17148.1, 5859.1, 1.6], dymo: [17147.6, 5858.0, 1.6],
   /** Olívia meria pri nedostavanom obchvate */ olivia: [14031, 2446, 1.2],
-  /** autobusová stanica: šofér linky dvanásť a pes */ autobusar: [16331.6, 6146.4, -1.1], pes: [16334.8, 6143.2, -0.6],
+  /** autobusová stanica: šofér linky dvanásť a pes */ autobusar: [16331.6, 6146.4, -1.1], /** rotmajster pri kruhovom objazde vo Veči */ semafor: [18043.6, 4290.6, Math.PI / 2], pes: [16334.8, 6143.2, -0.6],
 };
 /** vždy vypočítané až po načítaní mapy: závora na chodníku, prievoz na oboch brehoch, Lanov čln */
 export const SB: Record<string, P3> = {};
@@ -49,7 +49,7 @@ let T = 0, paT = 0, ampT = 20;
 export const AMPLION = ['Vážení stojaci! Rýchlejší pruh je vždy ten vedľa.', 'Pripomíname, že kto stojí, ten nezablúdi.', 'Káva za šesť eur. Pohár k nej za osem.', 'Hľadá sa majiteľ bielej dodávky. Nič sa nestalo, len ho hľadá manželka.', 'Koniec kolóny sa z technických príčin presúva. Dozadu.', 'Dnešná kolóna vám prináša včerajšia kolóna.'];
 function obyvatelia() {
   miesta(); for (const [k, q] of Object.entries(KUSS)) { const w = q.p(), d = near(w[0], w[1]), on = q.on() && !bezK.has(k); if (q.off && (!on || d > 520)) { q.off(); q.off = null; } else if (!q.off && on && d < 430) q.off = q.stav(); }
-  if (g.mis.cur) return; clovek('rampa', true, 'cross', SA.rampa); clovek('lano', true, 'lean', SB.lano); clovek('salka', true, 'drink', SA.salka); clovek('hmla', true, 'sit', SA.hmla, (h) => (h.y += 0.36)); clovek('dymo', true, 'sit', SA.dymo, (h) => (h.y += 0.36)); clovek('olivia', hotovo('anipes'), 'cross', SA.olivia); clovek('autobusar', hotovo('zapcha'), 'idle', SA.autobusar);
+  if (g.mis.cur) return; clovek('rampa', true, 'cross', SA.rampa); clovek('lano', true, 'lean', SB.lano); clovek('salka', true, 'drink', SA.salka); clovek('hmla', true, 'sit', SA.hmla, (h) => (h.y += 0.36)); clovek('dymo', true, 'sit', SA.dymo, (h) => (h.y += 0.36)); clovek('olivia', hotovo('anipes'), 'cross', SA.olivia); clovek('autobusar', hotovo('zapcha'), 'idle', SA.autobusar); clovek('semafor', hotovo('koliky'), hotovo('regul') ? 'idle' : 'tpoza', SA.semafor);
 }
 /* ---------- Dobrý mimo misií: býva pri zastávke, alebo chodí s Danom ---------- */
 const spolu = () => !!g.save?.flags?.pes;
@@ -72,4 +72,5 @@ export function sala(dt: number) {
 export const HINT_SAL: Record<string, string> = {
   zapcha: 'V Šali pri moste stojí kolóna a nikto nevie, na čo čaká. Babka Irma tam potrebuje niečo doručiť.', anipes: 'Na autobusovej stanici v Šali miznú desiaty. Vinia z toho psa. Pes sa urazil.', koliky: 'Za Šaľou meria Olívia nový most. Každé ráno jej chýba meter.',
   galaxia: 'Hmla a Dymo pred čajovňou v Šali vraj videli ufo, ktoré sadilo kolíky. Každý iné ufo.',
+  regul: 'Na kruhovom objazde vo Veči stojí rotmajster Semafor. Ruky má v rozpažení už od rána.',
 };
