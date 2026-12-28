@@ -545,6 +545,123 @@
     "ako": "radiorepa",
     "tempo": 1.18
   },
+  "avivaz": {
+    "opis": "Ing. Pena, prezývaný Aviváž, šéf BIELEJ PENY v župane, 54, zamatový a hebký, nikdy nekričí",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "titulko",
+    "tempo": 0.92
+  },
+  "sona": {
+    "opis": "Kapitánka Soňa z vodnej hliadky v Senci, 41, vecná a rázna",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "etela",
+    "tempo": 1.05
+  },
+  "palo": {
+    "opis": "Paľo Šnorchel, potápač, 33, všetko hovorí potichu a pokojne",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl",
+    "tempo": 0.97
+  },
+  "kukurica": {
+    "opis": "Ujo Kukurica, predavač na pláži, 66, vyvoláva na celé jazero",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "pista",
+    "tempo": 1.06
+  },
+  "blockova": {
+    "opis": "Inšpektorka Bločková z finančnej kontroly, 47, zdvorilá, suchá, presná",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "bankarka",
+    "tempo": 1.02
+  },
+  "berta": {
+    "opis": "Teta Berta, bufetárka s poctivým lángošom, 63, hlasná a srdečná",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "bozka",
+    "tempo": 1.04
+  },
+  "bubon": {
+    "opis": "DJ Bubon, 29, hovorí ako do mikrofónu",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "radiorepa",
+    "tempo": 1.1
+  },
+  "vrtula": {
+    "opis": "Vrtuľa, vodný pretekár, 27, namyslený",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner",
+    "tempo": 1.1
+  },
+  "nulicka": {
+    "opis": "Účtovník Nulička, 43, nervózny a presný na dve desatinné miesta",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "fero",
+    "tempo": 1.1
+  },
+  "zehlicka": {
+    "opis": "Žehlička, vysoký poskok inžiniera Penu, 45, odmeraný",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "grof",
+    "tempo": 0.96
+  },
+  "kolik": {
+    "opis": "Kolík, dlhý chudý poskok so štipcom na nose, 38, všetko mu trvá",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "dodo",
+    "tempo": 0.93
+  },
+  "klucik": {
+    "opis": "Pán Kľúčik, strážnik Tureckého domu, 68, šepká aj cez deň",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cmelo",
+    "tempo": 0.9
+  },
+  "papagaj": {
+    "opis": "Papagáj Faktúra, vresklavý, kričí čísla",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nevesta",
+    "tempo": 1.3
+  },
   "zak0": {
     "opis": "Hasič Laco, 40",
     "pohlavie": "male",

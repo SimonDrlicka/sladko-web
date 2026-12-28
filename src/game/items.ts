@@ -4,7 +4,7 @@ import { g } from './ctx';
 import { GR, RAPIER, ig } from '../phys/phys';
 import { town } from '../core/data';
 import { UNDER } from '../core/area';
-import { surfAt } from '../world/surf';
+import { surfBod } from '../world/surf';
 import { clamp, hypot2, rng } from '../core/util';
 
 /** Pohyblivé predmety: repa, debny, kužele, trpaslíci, balíky, petardy… a zberateľské veci. */
@@ -82,8 +82,8 @@ export class Items {
   pick(k: string, x: number, z: number, on: () => boolean | void, y = 0.75, r = 1.3, tag?: string) { const o = this.pg[k](), Y = town.height(x, z) + y; o.position.set(x, Y, z); g.gfx.scene.add(o); const q: Pick = { k, x, y: Y, z, r, on, o, t: Math.random() * 6, base: Y, tag }; this.picks.push(q); return q; }
   /** rozmiestnenie drobností po meste */
   scatter() {
-    const r = rng(777), free = (x: number, z: number) => { const s = surfAt(x, z); return s !== 30 && s !== 40; }; for (const c of town.chunks.values()) for (const q of c.gates) { const b = town.b[q.b]; if (!b || (b as any).nf || b.type !== 0) continue; if (r.chance(0.05)) { const x = (q.x0 + q.x1) / 2 + q.nx * 2.4 + q.nz * 1.9, z = (q.z0 + q.z1) / 2 + q.nz * 2.4 - q.nx * 1.9; if (free(x, z) && surfAt(x, z) === 0) this.home('trpaslik', x, z, Math.atan2(-q.nx, -q.nz), 0.31, 'trpaslik'); } if (r.chance(0.035)) { const x = (q.x0 + q.x1) / 2 + q.nx * 4 - q.nz * 2.2, z = (q.z0 + q.z1) / 2 + q.nz * 4 + q.nx * 2.2; if (free(x, z)) { const k = r.pick(['debna', 'sud', 'vrece', 'klada']); this.home(k, x, z, r() * 6, k === 'sud' ? 0.45 : k === 'klada' ? 1.62 : 0.34); } } }
-    for (const l of town.lu) if (l.kind === 'field') { const R = l.ring as Float32Array, n = r.int(0, 5); let cx = 0, cz = 0; for (let i = 0; i < R.length; i += 2) { cx += R[i]; cz += R[i + 1]; } cx /= R.length / 2; cz /= R.length / 2; for (let i = 0; i < n; i++) { const x = cx + r.range(-60, 60), z = cz + r.range(-60, 60); if (surfAt(x, z) === 0 && !town.nearest(x, z, 9)) this.home('balik', x, z, r() * 6, 0.76); } }
+    const r = rng(777), free = (x: number, z: number) => { const s = surfBod(x, z); return s !== 30 && s !== 40; }; for (const c of town.chunks.values()) for (const q of c.gates) { const b = town.b[q.b]; if (!b || (b as any).nf || b.type !== 0) continue; if (r.chance(0.05)) { const x = (q.x0 + q.x1) / 2 + q.nx * 2.4 + q.nz * 1.9, z = (q.z0 + q.z1) / 2 + q.nz * 2.4 - q.nx * 1.9; if (free(x, z) && surfBod(x, z) === 0) this.home('trpaslik', x, z, Math.atan2(-q.nx, -q.nz), 0.31, 'trpaslik'); } if (r.chance(0.035)) { const x = (q.x0 + q.x1) / 2 + q.nx * 4 - q.nz * 2.2, z = (q.z0 + q.z1) / 2 + q.nz * 4 + q.nx * 2.2; if (free(x, z)) { const k = r.pick(['debna', 'sud', 'vrece', 'klada']); this.home(k, x, z, r() * 6, k === 'sud' ? 0.45 : k === 'klada' ? 1.62 : 0.34); } } }
+    for (const l of town.lu) if (l.kind === 'field') { const R = l.ring as Float32Array, n = r.int(0, 5); let cx = 0, cz = 0; for (let i = 0; i < R.length; i += 2) { cx += R[i]; cz += R[i + 1]; } cx /= R.length / 2; cz /= R.length / 2; for (let i = 0; i < n; i++) { const x = cx + r.range(-60, 60), z = cz + r.range(-60, 60); if (surfBod(x, z) === 0 && !town.nearest(x, z, 9)) this.home('balik', x, z, r() * 6, 0.76); } }
     for (const [x, y, a] of [[560, 40, 0.3], [585, 25, 1], [545, 70, 2], [140, -250, 0.6], [175, -262, 1.4], [372, -40, 0.7], [470, -175, 1.2], [262, -88, 0.3]]) for (let i = 0; i < 5; i++) { const X = x + r.range(-2.4, 2.4), Z = -y + r.range(-2.4, 2.4); if (free(X, Z)) this.home(r.pick(['debna', 'debna', 'sud', 'vrece']), X, Z, a + r() * 0.6, i > 3 ? 1.0 : 0.34); }
   }
 }

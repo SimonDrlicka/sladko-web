@@ -11,7 +11,10 @@ from shapely.ops import unary_union,linemerge
 P=lambda n:os.path.join(HERE,n)
 DATA=os.path.join(os.path.dirname(os.path.dirname(SRC)),'src/assets/data')   # hotové mapy; staršie sa nemenia, nové veci idú do vlastného súboru
 CH=200; MENO=os.path.basename(HERE); UZ=os.path.join(SRC,MENO)
+VYNECHAJ=set()                # čísla ciest OSM, ktoré sa do hry nedajú (napríklad obslužný pruh nalepený na násyp)
 BEZ_MENA=set(); NAVYSE=[]     # ulice bez tabule; cesty dokreslené podľa ortofota: (značky, [(x,y),…]), bod pri existujúcom uzle sa naň napojí
+ZAKL_PRUHY=2                  # koľko pruhov má pás diaľnice bez odbočovacích
+JAZERA=None                   # veľké jazerá na kúpanie a člny (krok J): dict(id=[čísla plôch, relácie záporne], box=(x0,y0,x1,y1), subor='jazera')
 exec(compile(open(UZ+'/uzemie.py').read(),UZ+'/uzemie.py','exec')); WO=WB.buffer(120,join_style=2)
 INW=lambda cx,cy:WB.contains(Point(cx*CH+CH/2,cy*CH+CH/2))
 DET=unary_union([box(*r) for r in REG18])

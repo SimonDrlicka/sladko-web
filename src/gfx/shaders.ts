@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /** Uniformy spoločné pre všetky materiály (zdieľané referenciou). */
 export const G = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0.3, 0.8, 0.4) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uFogCol: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() },
-  uFogP: { value: new THREE.Vector4(0.00022, 1, 0, 0) }, uLampMap: { value: null as any }, uLampXf: { value: new THREE.Vector4(0, 0, 1 / 320, 0) }, /** výška terénu pod kamerou: na halde svietia lampy rovnako ako v rovine */ uLampY: { value: 0 }, uWet: { value: 0 }, uNight: { value: 0 }, /** okná: podiel zapnutých teliek, ich jas a odtieň, podiel rozsvietených bytov */ uTv: { value: new THREE.Vector4(0, 1, 0, 0) }, uDay: { value: 1 }, uWind: { value: new THREE.Vector4(1, 0.3, 0.5, 0) },
+  uFogP: { value: new THREE.Vector4(0.00022, 1, 0, 0) }, uLampMap: { value: null as any }, uLampXf: { value: new THREE.Vector4(0, 0, 1 / 320, 0) }, /** výška terénu pod kamerou: na halde svietia lampy rovnako ako v rovine */ uLampY: { value: 0 }, /** sieň, v ktorej lampy svietia aj cez deň: stred x, z a polovičné rozmery; smer šírky a sila svetla (0 = vypnuté) */ uDnu: { value: new THREE.Vector4() }, uDnuU: { value: new THREE.Vector4() }, uWet: { value: 0 }, uNight: { value: 0 }, /** okná: podiel zapnutých teliek, ich jas a odtieň, podiel rozsvietených bytov */ uTv: { value: new THREE.Vector4(0, 1, 0, 0) }, uDay: { value: 1 }, uWind: { value: new THREE.Vector4(1, 0.3, 0.5, 0) },
   uNoise: { value: null as any }, uAlb: { value: null as any }, uNrm: { value: null as any }, uScale: { value: [] as number[] }, uEye: { value: new THREE.Vector3() }, uPxW: { value: 0.001 },
 };
 const C = THREE.ShaderChunk as any;
@@ -12,7 +12,7 @@ export function installChunks() {
   C.fog_pars_vertex = `#ifdef USE_FOG\n varying vec3 vWPos;\n#endif`;
   C.fog_vertex = `#ifdef USE_FOG\n vWPos = ( ( mvPosition - viewMatrix[ 3 ] ) * viewMatrix ).xyz;\n#endif`;
   C.fog_pars_fragment = `#ifdef USE_FOG
-  varying vec3 vWPos; uniform vec3 uFogCol, uFogSun, uSunDir; uniform vec4 uFogP; uniform sampler2D uLampMap; uniform vec4 uLampXf; uniform float uLampY;
+  varying vec3 vWPos; uniform vec3 uFogCol, uFogSun, uSunDir; uniform vec4 uFogP; uniform sampler2D uLampMap; uniform vec4 uLampXf, uDnu, uDnuU; uniform float uLampY;
   vec3 applyFog( vec3 c, vec3 wp ) {
     vec3 rd = wp - cameraPosition; float d = length( rd ); rd /= max( d, 1e-3 );
     float a = uFogP.x * d; float hk = exp( - max( 0., .5 * ( wp.y + cameraPosition.y ) ) * .006 );
@@ -54,10 +54,11 @@ export function installChunks() {
 ` + s.slice(b);
   s = s.replace('vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
   #ifdef USE_FOG
-  if ( uLampXf.w > 0. ) {
+  if ( uLampXf.w > 0. || uDnuU.z > 0. ) {
     vec3 lw = vWPos; vec3 ln = transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ); lw += ln * .8;
     vec3 lm = texture2D( uLampMap, ( lw.xz - uLampXf.xy ) * vec2( uLampXf.z, - uLampXf.z ) + .5 ).rgb; // horný okraj snímky je sever (−z)
-    irradiance += lm * uLampXf.w * smoothstep( 11., 0., lw.y - uLampY ) * ( .62 + .38 * ln.y );
+    float lk = uLampXf.w; if ( uDnuU.z > 0. ) { vec2 dq = lw.xz - uDnu.xy; if ( abs( dot( dq, uDnuU.xy ) ) < uDnu.z && abs( dq.x * uDnuU.y - dq.y * uDnuU.x ) < uDnu.w ) lk = max( lk, uDnuU.z ); }
+    irradiance += lm * lk * smoothstep( 11., 0., lw.y - uLampY ) * ( .62 + .38 * ln.y );
   }
   #endif`);
   C.lights_fragment_begin = s;

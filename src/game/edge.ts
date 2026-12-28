@@ -1,18 +1,18 @@
 import { g } from './ctx';
 import { town } from '../core/data';
-import { AREA, EAST, mapa, outside, sever } from '../core/area';
+import { AREA, EAST, WEST, mapa, outside, sever } from '../core/area';
 import { clamp } from '../core/util';
 
 /** Kraj sveta: za hranicou mapy sú už len polia. Najprv upozornenie, o kus ďalej návrat na najbližšiu cestu. */
 const EDGE = { x0: -4000, z0: -2800, x1: 3400, z1: 5200 };
-/** kam sa hráč otočí a ako sa volá najbližšie mesto: Sládkovičovo, Galanta, Sereď */
-const STRED: [number, number, string][] = [[0, 1200, 'Sládkovičovo'], [6400, 1200, 'Galanta'], [7100, -9200, 'Sereď']];
+/** kam sa hráč otočí a ako sa volá najbližšie mesto: Sládkovičovo, Galanta, Sereď, Senec */
+const STRED: [number, number, string][] = [[0, 1200, 'Sládkovičovo'], [6400, 1200, 'Galanta'], [7100, -9200, 'Sereď'], [-18180, -1880, 'Senec']];
 export const stred = (x: number, z: number) => STRED[mapa(x, z)];
-const TXT: Record<string, string> = { v: 'Ďalej je už len *Šaľa*. Tam sa chodí iba na úrad a naspäť.', z: 'Ďalej je *Senec* a za ním kolóna až do Bratislavy. Radšej sa otoč.', s: 'Ďalej sú už len *polia*. A za nimi ďalšie polia.', l: 'Ďalej je *Leopoldov*. Tam sa chodí na dlhšie a s doprovodom.', n: 'Ďalej je *Nitra*. Kým by si tam došiel, bude z teba starý rodák.', t: 'Ďalej je *Trnava*. Malý Rím, veľká zápcha. Radšej sa otoč.', o: 'Ďalej je *Šoporňa*. Tam sa bez pozvania nechodí.', k: 'Ďalej je už len *kukurica*. Smrad z Galanty končí presne tu.', j: 'Ďalej na juh je už len *kukurica* a potom Maďarsko. Radšej sa otoč.' };
+const TXT: Record<string, string> = { v: 'Ďalej je už len *Šaľa*. Tam sa chodí iba na úrad a naspäť.', z: 'Ďalej je *Bratislava*. Tam sa chodí za robotou a naspäť v kolóne. Radšej sa otoč.', p: 'Ďalej je *Pezinok*. Samé vínne pivnice, dnes by si sa už nevrátil.', m: 'Ďalej je *Šamorín* a za ním Dunaj. Radšej sa otoč.', w: 'Ďalej sú už len *vinice* a burčiakové stánky. Radšej sa otoč.', s: 'Ďalej sú už len *polia*. A za nimi ďalšie polia.', l: 'Ďalej je *Leopoldov*. Tam sa chodí na dlhšie a s doprovodom.', n: 'Ďalej je *Nitra*. Kým by si tam došiel, bude z teba starý rodák.', t: 'Ďalej je *Trnava*. Malý Rím, veľká zápcha. Radšej sa otoč.', o: 'Ďalej je *Šoporňa*. Tam sa bez pozvania nechodí.', k: 'Ďalej je už len *kukurica*. Smrad z Galanty končí presne tu.', j: 'Ďalej na juh je už len *kukurica* a potom Maďarsko. Radšej sa otoč.' };
 let told = false, busy = false;
-const over = (x: number, z: number, o = 0): [number, string] => { const d = outside(x, z); if (z < -11800 + o) return [d, 'l']; if (sever(x, z)) return [d, x > 9000 - o ? 'n' : x < (z < -5400 ? 4400 : 2600) + o || z < -5400 + o ? 't' : 's']; if (x > EAST + 60) return [d, x > 9200 - o ? 'v' : x > 7400 - o && z < -1400 + o ? 'o' : 'k']; const D: [number, string][] = [[x - EDGE.x1, z > 3000 ? 'j' : 's'], [EDGE.x0 - x, 'z'], [EDGE.z0 - z, 's'], [z - EDGE.z1, 'j']]; return [d, D.reduce((a, q) => (q[0] > a[0] ? q : a))[1]]; };
+const over = (x: number, z: number, o = 0): [number, string] => { const d = outside(x, z); if (x < WEST) return [d, x < (z < -3600 ? -21200 : z < -2400 ? -21200 : -19800) + o ? 'z' : z < -5600 + o ? 'p' : z < -1600 && x > -16400 ? 'w' : z > -200 ? 'm' : z < -2400 && x < -16200 ? 'w' : 's']; if (z < -11800 + o) return [d, 'l']; if (sever(x, z)) return [d, x > 9000 - o ? 'n' : x < (z < -5400 ? 4400 : 2600) + o || z < -5400 + o ? 't' : 's']; if (x > EAST + 60) return [d, x > 9200 - o ? 'v' : x > 7400 - o && z < -1400 + o ? 'o' : 'k']; const D: [number, string][] = [[x - EDGE.x1, z > 3000 ? 'j' : 's'], [EDGE.x0 - x, 'z'], [EDGE.z0 - z, 's'], [z - EDGE.z1, 'j']]; return [d, D.reduce((a, q) => (q[0] > a[0] ? q : a))[1]]; };
 /** čo je za najbližším krajom mapy; o = ako ďaleko pred krajom sa to pýtame */
-export const kraj = (x: number, z: number, o = 0) => ({ v: 'Šaľa', z: 'Senec', s: 'pole', l: 'Leopoldov', n: 'Nitra', t: 'Trnava', o: 'Šoporňa', k: 'kukurica', j: 'Maďarsko' })[over(x, z, o)[1]];
+export const kraj = (x: number, z: number, o = 0) => ({ v: 'Šaľa', z: 'Bratislava', p: 'Pezinok', m: 'Šamorín', w: 'vinice', s: 'pole', l: 'Leopoldov', n: 'Nitra', t: 'Trnava', o: 'Šoporňa', k: 'kukurica', j: 'Maďarsko' })[over(x, z, o)[1]];
 export function edge() {
   const p = g.player; if (busy || p.dead || p.busted || g.freeze || g.busy || p.st === 'seat' || p.seat) return; const [d, k] = over(p.pos.x, p.pos.z);
   if (d < -60) told = false; if (d > 25 && !told) { told = true; g.hud.toast(TXT[k]); } if (d > 330) void back();

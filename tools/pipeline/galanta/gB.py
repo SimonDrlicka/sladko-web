@@ -12,7 +12,7 @@ def pruhy(i,t,w):
     """čiary medzi pruhmi a krajné čiary: [(odstup vľavo od osi, čiara, medzera, šírka)]; čiara 0 = súvislá. Bez pruhov v dátach None."""
     l=int(t['lanes']) if t.get('lanes','').isdigit() else 0
     if t['highway']=='motorway': # vľavo 0,5 m, pruhy po 3,75 m, vpravo krajnica
-        o=[(w/2-.5,0,0,.25)]+[(w/2-.5-3.75*k,6,12,.15) if k<2 else (w/2-.5-3.75*k,3,3,.25) for k in range(1,max(l,2))]; return o+[(w/2-.5-3.75*max(l,2),0,0,.25)]
+        o=[(w/2-.5,0,0,.25)]+[(w/2-.5-3.75*k,6,12,.15) if k<ZAKL_PRUHY else (w/2-.5-3.75*k,3,3,.25) for k in range(1,max(l,2))]; return o+[(w/2-.5-3.75*max(l,2),0,0,.25)]
     if l<3 or t.get('oneway')=='yes' and l<2: return None
     b=int(t['lanes:backward']) if t.get('lanes:backward','').isdigit() else None; f=int(t['lanes:forward']) if t.get('lanes:forward','').isdigit() else None
     if b is None and f is None: return None
@@ -85,9 +85,12 @@ for w in W.values():
         main=1 if t.get('usage')=='main' else 0; rails.append((0 if main or t.get('electrified')=='contact_line' else(1 if r=='rail' else 2),main,t.get('railway:track_ref',''),g))
 def chain(ids):
     o=[]
-    for i in ids:
+    for k,i in enumerate(ids):
         g=geom(W[i])
         if o and math.dist(o[-1],g[0])>.5: g=g[::-1]
+        if not o and k+1<len(ids): # prvý kus sa otočí tak, aby naň nadväzoval druhý
+            q=geom(W[ids[k+1]])
+            if min(math.dist(g[-1],q[0]),math.dist(g[-1],q[-1]))>.6: g=g[::-1]
         if o: assert math.dist(o[-1],g[0])<.6,(i,o[-1],g[0],g[-1])
         o+=g if not o else g[1:]
     return o
@@ -119,6 +122,8 @@ for w in W.values():
     if t.get('waterway') in WW and t.get('tunnel') not in('culvert','yes') and len(geom(w))>1:
         L=LineString(geom(w)).intersection(WB.buffer(60))
         if not L.is_empty: wl.append((t['waterway'],t.get('name',''),L,t.get('intermittent','')))
+# móla: OSM ich vyrezáva z plochy jazera ako súš, v hre by pod nimi vyrástol násyp; voda preto zaplní všetko užšie než 8 m
+if JAZERA: wat=[(g.buffer(4).buffer(-4) if i in JAZERA['id'] else g,n,i) for g,n,i in wat]
 print('toky',[(k,n,round(L.length)) for k,n,L,_ in wl],'\nplochy',[(i,n,round(g.area),round(g.centroid.x),round(g.centroid.y)) for g,n,i in wat])
 river=unary_union([L.buffer((WW[k] if n!='Derňa' else 6)/2) for k,n,L,_ in wl if k not in('ditch','drain')]); ditch=unary_union([L.buffer(1.1) for k,_,L,_ in wl if k in('ditch','drain')]); lakes=unary_union([g for g,_,_ in wat])
 KEY=[('landuse',{'forest':'forest','orchard':'orchard','plant_nursery':'orchard','vineyard':'orchard','cemetery':'cemetery','farmland':'field','meadow':'meadow','grass':'grass','residential':'resid','industrial':'indus','farmyard':'indus','commercial':'indus','retail':'retail','village_green':'grass','recreation_ground':'grass','landfill':'indus','railway':'rail','greenfield':'meadow','brownfield':'indus','construction':'indus','allotments':'resid','flowerbed':'grass'}),('natural',{'wood':'forest','scrub':'scrub','grassland':'meadow','wetland':'reed','tree_row':'treerow','heath':'meadow'}),('leisure',{'pitch':'pitch','playground':'playground','park':'park','garden':'park','swimming_pool':'pool','track':'track'})]

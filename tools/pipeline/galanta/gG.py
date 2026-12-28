@@ -74,20 +74,21 @@ wood=unary_union([clean(Polygon(l[3])) for l in Bb['luall'] if l[0] in('forest',
 town=unary_union([clean(Polygon(l[3])) for l in Bb['luall'] if l[0] in('resid','indus','park','cemetery','retail') and len(l[3])>3]).buffer(40); it=contains_xy(town,T[:,0],T[:,1]); rnd=np.random.RandomState(7); T=T[it|(rnd.rand(len(T))<np.where(T[:,2]>2.6,.8,.45))]; print('stromy',n0,'->',len(T),'v meste',int(contains_xy(town,T[:,0],T[:,1]).sum()),'lesne',int((T[:,7]==.5).sum()))
 trees=[k for t in T for k in(int(round(t[0]*10)),int(round(t[1]*10)),int(t[2]*10),int(min(t[3],24)*10),int(np.clip(t[4],0,255)),int(np.clip(t[5]*500+50,0,255)),int(np.clip(t[6]*100,0,255)),int(np.clip(t[7]*100,0,255)))]
 # reliéf: brehy tokov a jazier, priekopy, mostovky (nádrže čističky sú betónové, tie stavia hra)
-ZW=WB.buffer(30); lakes=unary_union([q for q,k,_ in Bb['wat'] if k!='wastewater']); big=unary_union([Bb['river'],lakes]).intersection(ZW).buffer(0).simplify(.5); dit=clean(unary_union(polysof(Bb['ditch'],0)).intersection(ZW)).simplify(.4).difference(big.buffer(4)); BB,BD=3.6,1.7
-bank=big.buffer(BB,join_style=1,quad_segs=2).simplify(.4); dbank=dit.buffer(1.8,quad_segs=2).simplify(.3).difference(bank); BR=unary_union([LineString([N[i] for i in w['nodes'] if i in N]).buffer(1.4 if w['tags']['highway'] in('path','footway','cycleway') else 2.4) for w in W.values() if w.get('tags',{}).get('bridge') and w['tags'].get('highway') in('path','footway','cycleway','track','steps') and len([1 for i in w['nodes'] if i in N])>1]); road=unary_union([g for m,g in Bb['surf'] if m<=4 or m==7]+[BR]).intersection(WB); gnd=[];slope=[];deck=[];wat=[]; RG=lambda r:[int(round(v*100)) for p in list(r.coords)[:-1] for v in p]; pl=lambda g:polysof(g,.4); parts=pl(unary_union([bank,dbank])); tr=STRtree(parts)
+ZW=WB.buffer(30); JZ=unary_union([q for q,_,i in Bb['wat'] if i in JAZERA['id']]).intersection(ZW).buffer(0).simplify(.2) if JAZERA else Polygon(); lakes=unary_union([q for q,k,i in Bb['wat'] if k!='wastewater' and not(JAZERA and i in JAZERA['id'])]); big=unary_union([Bb['river'],lakes]).intersection(ZW).buffer(0).simplify(.5); big=big.difference(JZ.buffer(5)) if JAZERA else big; dit=clean(unary_union(polysof(Bb['ditch'],0)).intersection(ZW)).simplify(.4).difference(big.buffer(4)); dit=dit.difference(JZ.buffer(4)) if JAZERA else dit; BB,BD=3.6,1.7; JB,JD=3.2,.8; jbank=JZ.buffer(JB,join_style=1,quad_segs=2).simplify(.3)   # jazero na kúpanie: hladina 0,8 m pod brehom, dno podľa rastra z kroku J
+bank=big.buffer(BB,join_style=1,quad_segs=2).simplify(.4); dbank=dit.buffer(1.8,quad_segs=2).simplify(.3).difference(bank); BR=unary_union([LineString([N[i] for i in w['nodes'] if i in N]).buffer(1.4 if w['tags']['highway'] in('path','footway','cycleway') else 2.4) for w in W.values() if w.get('tags',{}).get('bridge') and w['tags'].get('highway') in('path','footway','cycleway','track','steps') and len([1 for i in w['nodes'] if i in N])>1]); road=unary_union([g for m,g in Bb['surf'] if m<=4 or m==7]+[BR]).intersection(WB); gnd=[];slope=[];deck=[];wat=[]; RG=lambda r:[int(round(v*100)) for p in list(r.coords)[:-1] for v in p]; pl=lambda g:polysof(g,.4); parts=pl(unary_union([bank,dbank]+[jbank]*bool(JAZERA))); tr=STRtree(parts)
 for cx,cy in CELL:
     b=box(cx*CH,cy*CH,(cx+1)*CH,(cy+1)*CH)
     if not any(parts[i].intersects(b) for i in tr.query(b)): continue
-    b2=b.buffer(12); lb,ld,lw,lq=[g.intersection(b2) for g in(bank,dbank,big,dit)]; g=b.difference(lb).difference(ld); gnd.append([cx,cy]+[[RG(p.exterior)]+[RG(h) for h in p.interiors if Polygon(h).area>.5] for p in pl(g)])
+    b2=b.buffer(12); lb,ld,lw,lq,lj,jw=[g.intersection(b2) for g in(bank,dbank,big,dit,jbank,JZ)]; g=b.difference(lb).difference(ld); g=g.difference(lj) if JAZERA else g; gnd.append([cx,cy]+[[RG(p.exterior)]+[RG(h) for h in p.interiors if Polygon(h).area>.5] for p in pl(g)])
     def add(area,inner,depth,wid):
         for p in pl(area.difference(inner).intersection(b)):
             p=p.segmentize(12); rs=[p.exterior]+[h for h in p.interiors if Polygon(h).area>.3]; hs=[[int(round(100*depth*(1-min(1,Point(q).distance(inner)/wid)))) for q in list(r.coords)[:-1]] for r in rs]; slope.append([cx,cy]+[[RG(r),h] for r,h in zip(rs,hs)])
     if not lb.is_empty: add(lb,lw,-BD,BB)
     if not ld.is_empty: add(ld,lq,-.8,1.8)
-    for k,g2 in((0,lw),(1,lq)):
+    if not lj.is_empty: add(lj.difference(lb),jw,-JD,JB)
+    for k,g2 in((0,lw),(1,lq),(2,jw)):
         for p in pl(g2.intersection(b)): wat.append([cx,cy,k]+[RG(r) for r in [p.exterior]+list(p.interiors)])
-    for p in pl(road.intersection(b).intersection(unary_union([lb.buffer(.6),ld.buffer(.6)]))):
+    for p in pl(road.intersection(b).intersection(unary_union([lb.buffer(.6),ld.buffer(.6)]+[lj.buffer(.6)]*bool(JAZERA)))):
         if p.area>3: deck.append([cx,cy]+[RG(r) for r in [p.exterior,*p.interiors]])
 print('blokov',len(CELL),'s vodou',len(gnd),'svahy',len(slope),'mostovky',len(deck),'plochy',len(SF))
 g=lambda i:i+nB

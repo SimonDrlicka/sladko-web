@@ -1,3 +1,4 @@
+import { dnoSiet } from '../core/jaz';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { CH, ChunkData, ckey, cof, town } from '../core/data';
 import { GeoBuf } from '../core/geobuf';
@@ -20,7 +21,7 @@ export const qY = (ux: number, uz: number) => { const a = Math.atan2(-uz, ux) / 
 
 /** obdĺžniky krídel niekde presahujú obrys domu (zrezané rohy hál) alebo ho nezakryjú; vtedy je teleso presne podľa obrysu */
 function nesedi(b: any) {
-  if (b.obrys !== undefined) return b.obrys as boolean; b.obrys = false; if (b.custom || mapa(b.x, b.z) !== 2) return false; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < b.ring.length; i += 2) { x0 = Math.min(x0, b.ring[i]); x1 = Math.max(x1, b.ring[i]); z0 = Math.min(z0, b.ring[i + 1]); z1 = Math.max(z1, b.ring[i + 1]); }
+  if (b.obrys !== undefined) return b.obrys as boolean; b.obrys = false; if (b.custom || mapa(b.x, b.z) < 2) return false; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < b.ring.length; i += 2) { x0 = Math.min(x0, b.ring[i]); x1 = Math.max(x1, b.ring[i]); z0 = Math.min(z0, b.ring[i + 1]); z1 = Math.max(z1, b.ring[i + 1]); }
   x0 -= 5; z0 -= 5; x1 += 5; z1 += 5; const q = Math.max(0.7, Math.sqrt(((x1 - x0) * (z1 - z0)) / 500)); let a = 0, o = 0, u = 0; for (let x = x0; x < x1; x += q) for (let z = z0; z < z1; z += q) { const I = pointInRing(x, z, b.ring), W = b.wings.some((w: number[]) => { const dx = x - w[0], dz = z - w[1]; return Math.abs(dx * w[2] + dz * w[3]) < w[4] / 2 && Math.abs(dz * w[2] - dx * w[3]) < w[5] / 2; }); if (I) a++; if (W && !I) o++; if (I && !W) u++; }
   const m = Math.max(12, a * q * q * 0.05); return (b.obrys = o * q * q > m || u * q * q > m);
 }
@@ -52,7 +53,7 @@ export class Phys {
     const seg = (ax: number, az: number, bx: number, bz: number, h: number, t = 0.09, own?: Own, gr = F) => { const l = Math.hypot(bx - ax, bz - az); if (l > 0.1) box((ax + bx) / 2, h / 2, (az + bz) / 2, l / 2, h / 2, t, (bx - ax) / l, (bz - az) / l, own, gr); }, full = (q: string) => (q === 'wall' || q === 'panel' || q === 'sheet' || q === 'wood' ? FC : F);
     const ground: Own = { k: 'ground' };
     if (!c || !c.gnd) add(RAPIER.ColliderDesc.cuboid(CH / 2, 2, CH / 2).setTranslation(cx * CH + CH / 2, -2, cz * CH + CH / 2), ground, G, 0.9);
-    else { const t = new GeoBuf(512); for (const p of c.gnd) t.poly(p.ring, 0, p.holes); for (const s of c.slope) { let i = 0; const h = s.h.flatMap((q) => [...q]); t.poly(s.ring, () => h[i++], s.holes); } for (const w of c.wat) t.poly(w.ring, w.k ? -0.8 : -1.7, w.holes); for (const d of c.deck) t.poly(d.ring, 0.01, d.holes); if (t.i) add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES), ground, G, 0.9); }
+    else { const t = new GeoBuf(512); for (const p of c.gnd) t.poly(p.ring, 0, p.holes); for (const s of c.slope) { let i = 0; const h = s.h.flatMap((q) => [...q]); t.poly(s.ring, () => h[i++], s.holes); } for (const w of c.wat) if (w.k !== 2) t.poly(w.ring, w.k ? -0.8 : -1.7, w.holes); if (c.wat.some((w) => w.k === 2)) dnoSiet(cx, cz, t); for (const d of c.deck) t.poly(d.ring, 0.01, d.holes); if (t.i) add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES), ground, G, 0.9); }
     if (c) {
       for (const q of c.b) { if (q.gone) continue; const Y = layout(q), H = q.type === 8 ? 0 : (q.wallH ?? Y.H); if (H < 0.5) continue; const o: Own = { k: 'bld', o: q }; if (nesedi(q)) { const t = new GeoBuf(256); for (const r of [q.ring, ...q.holes]) for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; t.wall(r[i], r[i + 1], r[j], r[j + 1], 0, H); } t.poly(q.ring, H, q.holes); add(RAPIER.ColliderDesc.trimesh(t.p.slice(0, t.n * 3), t.ix.slice(0, t.i)), o); continue; } for (const w of q.wings) box(w[0], H / 2, w[1], w[4] / 2, H / 2, w[5] / 2, w[2], w[3], o); }
       const nf = (i: number) => !!(town.b[i] as any)?.nf;

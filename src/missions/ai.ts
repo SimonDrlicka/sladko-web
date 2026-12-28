@@ -5,7 +5,7 @@ import { town } from '../core/data';
 import { Driver, Tape, nextEdge } from '../veh/traffic';
 import type { Car } from '../veh/vehicle';
 import { Human, randomLook } from '../actors/human';
-import { Look, P } from '../actors/body';
+import { Look, P, P2 } from '../actors/body';
 import { Marker, Run } from './core';
 import { clamp, hypot2, wrapPi } from '../core/util';
 
@@ -60,6 +60,19 @@ export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = 
   lupen: { n: 'Lupeň', look: { skin: 0xd9b08c, top: 0x3a3f36, bottom: 0x1c1f24, shoes: 0x101010, hair: 0x5a3f28, extra: 0x2fae6a, face: 39, mask: P.HAIR | P.HOOD, h: 1.04, wide: 0.86 }, o: { voice: 0.9 } },
   vaso: { n: 'Kapitán Vašo', look: { skin: 0xc98f6c, top: 0x2f4f7a, bottom: 0x4a4438, shoes: 0x2f3a24, hair: 0x8a8478, extra: 0xe8b01c, face: 31, mask: P.CAP | P.BEARD | P.VEST | P.STRIPE, h: 1.0, wide: 1.1 }, o: { old: true, voice: 0.22 } },
   /* gróf po finále: vesta, metla a dvesto hodín verejných prác */ zavora: { n: 'Jaro Závora', look: { skin: 0xf3d3b8, top: 0xd9d4c8, bottom: 0x43204f, shoes: 0xf4f2ec, hair: 0x2a1a12, extra: 0xf07818, face: 19, mask: P.HAIR | P.VEST, h: 1.0, wide: 0.92, sleeve: true }, o: { voice: 0.9 } },
+  /* Senec */
+  avivaz: { n: 'Ing. Pena', look: { skin: 0xd9a27c, top: 0xfbfaf6, bottom: 0xfbfaf6, shoes: 0xd9b13a, hair: 0x1a1512, extra: 0xb7a4e0, face: 40, mask: P.HAIR | P.SHADES | P.SKIRT, m2: P2.ZUPAN | P2.SLAPKY, h: 1.02, wide: 1.05 }, o: { voice: 0.5 } },
+  sona: { n: 'Kapitánka Soňa', look: { skin: 0xd98f66, top: 0xf4f4f0, bottom: 0x1f3a5a, shoes: 0xf0f0ec, hair: 0xc9b48a, extra: 0x1f3a5a, face: 41, mask: P.CAP | P.BUN | P.STRIPE, m2: P2.KRATKE | P2.SLAPKY, h: 0.98, wide: 0.99, sleeve: false }, o: { female: true, voice: 0.5 } },
+  palo: { n: 'Paľo Šnorchel', look: { skin: 0xe2ab88, top: 0x1c2226, bottom: 0x1c2226, shoes: 0x111111, hair: 0x3a2a1e, extra: 0xf0c419, face: 42, mask: P.HAIR, m2: P2.SNORCH | P2.BOSO, h: 1.0, wide: 0.98 }, o: { voice: 0.5 } },
+  kukurica: { n: 'Ujo Kukurica', look: { skin: 0xc9805c, top: 0xf4f1e8, bottom: 0x7a6a4a, shoes: 0x5a4634, hair: 0xd8d4ca, extra: 0xf0c419, face: 43, mask: P.HAT | P.MOUST | P.BELLY | P.CHECK, m2: P2.KRATKE | P2.SLAPKY, h: 0.96, wide: 1.06, sleeve: false }, o: { old: true, voice: 0.5 } },
+  blockova: { n: 'Inšpektorka Bločková', look: { skin: 0xf0cdb2, top: 0x2f3a4a, bottom: 0x2f3a4a, shoes: 0x15171a, hair: 0x2a1c14, extra: 0xb8452a, face: 44, mask: P.BUN | P.GLASS | P.SUIT | P.SKIRT, h: 1.0, wide: 0.95 }, o: { female: true, voice: 0.5 } },
+  berta: { n: 'Teta Berta', look: { skin: 0xecc0a0, top: 0x3f7f5a, bottom: 0x4a3a3a, shoes: 0xe8e4da, hair: 0xcfcac0, extra: 0xf8f4ea, face: 45, mask: P.BUN | P.APRON | P.BELLY | P.SKIRT, h: 0.93, wide: 1.1, sleeve: false }, o: { female: true, old: true, voice: 0.5 } },
+  bubon: { n: 'DJ Bubon', look: { skin: 0xe0b090, top: 0x1a1a22, bottom: 0x7a4fd0, shoes: 0xf4f4f4, hair: 0x39f0d0, extra: 0xff4fd0, face: 46, mask: P.LONG | P.STRIPE, m2: P2.KRATKE, h: 1.03, wide: 0.92, sleeve: false }, o: { voice: 0.5 } },
+  vrtula: { n: 'Vrtuľa', look: { skin: 0xc87a4c, top: 0xd8332c, bottom: 0xd8332c, shoes: 0xf4f4f4, hair: 0xd9b45a, extra: 0xf07818, face: 47, mask: P.HAIR | P.VEST, m2: P2.PLAVKY | P2.SLAPKY, h: 1.05, wide: 1.13, sleeve: false }, o: { voice: 0.5 } },
+  nulicka: { n: 'Účtovník Nulička', look: { skin: 0xf4d8c4, top: 0xf4f4f0, bottom: 0x4a4f58, shoes: 0x2a2a2a, hair: 0x6a4a32, extra: 0x7a2a2a, face: 48, mask: P.HAIR | P.GLASS | P.TIE | P.BELLY, m2: P2.KRATKE | P2.SLAPKY, h: 0.93, wide: 1.02, sleeve: false }, o: { voice: 0.5 } },
+  zehlicka: { n: 'Žehlička', look: { skin: 0xd9a07a, top: 0xf8f8f6, bottom: 0xf8f8f6, shoes: 0xf4f4f0, hair: 0x2a1c14, extra: 0xb7a4e0, face: 49, mask: P.APRON, h: 1.07, wide: 1.2, sleeve: false }, o: { voice: 0.5 } },
+  kolik: { n: 'Kolík', look: { skin: 0xf0cdb0, top: 0xf8f8f6, bottom: 0xf8f8f6, shoes: 0xf4f4f0, hair: 0x6a4a2c, extra: 0xb7a4e0, face: 50, mask: P.HAIR | P.PEG | P.APRON, h: 1.08, wide: 0.88 }, o: { voice: 0.5 } },
+  klucik: { n: 'Pán Kľúčik', look: { skin: 0xe8bf9f, top: 0x28324a, bottom: 0x1c2230, shoes: 0x15171a, hair: 0xcfcac0, extra: 0x1c2438, face: 51, mask: P.CAP | P.MOUST | P.BELLY, h: 0.97, wide: 1.06 }, o: { old: true, voice: 0.5 } },
 };
 /** postava príbehu */
 export const actor = (m: Run | null, id: string, x: number, z: number, yaw: number, mode: any = 'idle', o: any = {}): Human => { if (m && g.peds.npcs.get(id)?.talk) return borrow(m, id, x, z, yaw, mode); /* stálu postavu si misia len požičia, inak by po nej zmizla */ const c = CAST[id] || CAST[id.replace(/\d+$/, '')]; const opt = { ...c.o, ...o }; return m ? m.npc(id, c.n, c.look, x, z, yaw, mode, opt) : g.peds.npc(id, c.n, c.look, x, z, yaw, mode, opt).h; };

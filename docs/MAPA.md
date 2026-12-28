@@ -1,6 +1,6 @@
 # Ako vzniká mapa
 
-Záväzný postup pre všetko, čo sa týka ciest, domov, terénu a zelene: Sládkovičovo, Košúty, Galanta, Gáň, Sereď s okolím aj každá ďalšia obec. Kto mení mapu, začína tu.
+Záväzný postup pre všetko, čo sa týka ciest, domov, terénu a zelene: Sládkovičovo, Košúty, Galanta, Gáň, Sereď s okolím, Senec s jazerami aj každá ďalšia obec. Kto mení mapu, začína tu.
 
 ## 1. Princíp
 
@@ -14,8 +14,8 @@ Python skripty v `tools/pipeline` to raz offline zabalia do súborov v `src/asse
 
 ```
 OSM (osm.json) ─┐
-                ├─> tools/pipeline ─> town.json, galanta.json, sered.json, ground_*.webp, fields*.webp ─> src/world ─> 3D svet
-ortofoto (tiles)┘                                                                      src/world/<miesto>.ts ─┘ ručné miesta
+                ├─> tools/pipeline ─> *.json, ground_*.webp, fields*.webp, jazera*.webp ─> src/world ─> 3D svet
+orthofoto (tiles)┘                                                   src/world/<miesto>.ts ─┘ ručné miesta
 ```
 
 ## 2. Pravidlá
@@ -38,11 +38,11 @@ ortofoto (tiles)┘                                                             
 - V three.js platí `X = x`, `Z = −y`. Skripty a dáta majú y na sever, kód hry má z na juh. Pri ručných miestach si vždy prečítaj komentár na začiatku súboru, väčšina používa `[x, sever]`.
 - V JSON sú body v centimetroch, stromy v decimetroch. Na metre ich prevádza `Town.load()` v `src/core/data.ts`.
 - Svet sa delí na bloky 200 × 200 m.
-- Územie hry je v `src/core/area.ts` (`AREA`). Z ktorého súboru sú dáta miesta, hovorí `mapa(x, z)`: 0 je `town.json`, 1 `galanta.json` (od `x = 3400` na východ), 2 `sered.json` (na sever od Galanty a Sládkovičova).
+- Územie hry je v `src/core/area.ts` (`AREA`). Z ktorého súboru sú dáta miesta, hovorí `mapa(x, z)`: 0 je `town.json`, 1 `galanta.json` (od `x = 3400` na východ), 2 `sered.json` (na sever od Galanty a Sládkovičova), 3 `senec.json` (od `x = −4000` na západ).
 
 ## 4. Zdroje
 
-**OSM** cez Overpass. Dotazy sú v `kosuty/osm.txt`, `galanta/osm.txt` a `sered/osm.txt`, pre inú obec sa v nich vymení len výrez. Výrez mesta bol `48.1780,17.5900,48.2290,17.6900`.
+**OSM** cez Overpass. Dotazy sú v `kosuty/osm.txt`, `galanta/osm.txt`, `sered/osm.txt` a `senec/osm.txt`, pre inú obec sa v nich vymení len výrez. Výrez mesta bol `48.1780,17.5900,48.2290,17.6900`.
 
 ```bash
 curl -o osm.json --data-urlencode data@../../tools/pipeline/galanta/osm.txt https://overpass-api.de/api/interpreter
@@ -64,7 +64,7 @@ Obdĺžnik je `x0,y0,x1,y1` v metroch, y na sever.
 
 **Textúry povrchov** sú z ambientCG (CC0): sťahuje ich `get.py`, balí `pack.py`, listy stromov robí `leaves.py`.
 
-**Výšky** má z dát len halda niklovky, a to z modelu Copernicus DEM GLO-30. Je to radarové meranie z rokov 2011 až 2015 s bodom 30 m a meria aj koruny stromov a strechy. Zvyšok terénu je rovný okrem brehov, priekop, hrádzí a nadjazdov. Kataster sa nepoužil.
+**Výšky** má z dát len halda niklovky, a to z modelu Copernicus DEM GLO-30. Je to radarové meranie z rokov 2011 až 2015 s bodom 30 m a meria aj koruny stromov a strechy. Zvyšok terénu je rovný okrem brehov, priekop, hrádzí a nadjazdov. Kataster sa nepoužil. **Hĺbky jazier** v dátach nie sú, sú odhadnuté zo vzdialenosti od brehu (kapitola 5, Jazerá).
 
 Presnejší model DMR 5.0 (ÚGKK SR, CC BY 4.0) v mape nie je. Geoportál automatické sťahovanie odmieta a podrobné tieňovanie na Freemape je od priblíženia 16 platené. Kto ho chce použiť, musí si výrez stiahnuť ručne v prehliadači.
 
@@ -72,7 +72,7 @@ Presnejší model DMR 5.0 (ÚGKK SR, CC BY 4.0) v mape nie je. Geoportál automa
 
 Knižnice: numpy, opencv, shapely, scipy, Pillow. Pracuje sa v priečinku `work/`, ktorý git ignoruje. Každý krok zapíše medzivýsledok (`A.pkl`, `C.pkl`…) a ďalší z neho číta.
 
-| Krok | Čo robí | Mesto | Košúty | Galanta, Gáň a Sereď |
+| Krok | Čo robí | Mesto | Košúty | Galanta, Gáň, Sereď a Senec |
 |---|---|---|---|---|
 | A | graf ciest, šírka vozovky zo snímky, spevnené plochy, chodníky | `roadmeas.py`, `stepA.py` | `kA` | `gA` |
 | B | čiary, priechody, značky, koľaje, voda, využitie územia, múry, zastávky, vedenia | `stepB.py` | `kB` | `gB` |
@@ -84,12 +84,13 @@ Knižnice: numpy, opencv, shapely, scipy, Pillow. Pracuje sa v priečinku `work/
 | H | brehy, priekopy, hrádze, voda | `stepH.py` | v `merge.py` | v `gG` |
 | I | spevnené dvory a parkoviská (klasifikátor `hard1.py`, `hard3.py`) | `hard3.py` | `kI` | `gI` |
 | J | hroby, len poloha a tvar | `graves1.py` až `graves3.py` | `kJ` | – |
+| J | **jazerá** na kúpanie a člny: vzdialenosť od brehu, pláže, farba hladiny | – | – | `gJ` (len kde je v `uzemie.py` `JAZERA`) |
 | K | plodiny na poliach a smer riadkov | `fields.py` | `kK` | `gK` |
 | L, M | záverečné opravy: nájazdy brán, medzery medzi plochami, ploty pri asfalte | – | `kL`, `kM` | `gL` |
 | N | **nadjazdy:** výšky, násypy, piliere | – | – | `gN` |
 | Z | kopírovanie do `src/assets/data` | ručne | ručne | `gZ` |
 
-**Galanta a Sereď majú spoločné skripty** `tools/pipeline/galanta/g*.py`. Čo sa medzi mapami líši, je v súbore `uzemie.py`: Galanta ho má v `tools/pipeline/galanta`, Sereď v `tools/pipeline/sered`. Skript si ho vyberie podľa mena pracovného priečinka (`work/galanta`, `work/sered`). Kto mení spoločný krok, musí overiť, že sa druhá mapa nezmenila.
+**Galanta, Sereď a Senec majú spoločné skripty** `tools/pipeline/galanta/g*.py`. Čo sa medzi mapami líši, je v súbore `uzemie.py`: Galanta ho má v `tools/pipeline/galanta`, Sereď v `tools/pipeline/sered`, Senec v `tools/pipeline/senec`. Skript si ho vyberie podľa mena pracovného priečinka (`work/galanta`, `work/sered`, `work/senec`). Kto mení spoločný krok, musí overiť, že sa ostatné mapy nezmenili: pustí ich v kópii pracovného priečinka a porovná výsledné JSON súbory.
 
 | V `uzemie.py` | Význam |
 |---|---|
@@ -98,11 +99,13 @@ Knižnice: numpy, opencv, shapely, scipy, Pillow. Pracuje sa v priečinku `work/
 | `REG18` | kde sú podrobné dlaždice (zoom 18) |
 | `ODREZ`, `OKRAJ` | čo na hranici so starou mapou odrezať, aby cesta nebola dvakrát |
 | `CESTY`, `SIRKA` | čísla ciest a šírky odmerané na snímke |
-| `BEZ_MENA`, `NAVYSE` | ulice bez mena; cesty, ktoré v OSM chýbajú a sú obkreslené z ortofota |
+| `BEZ_MENA`, `NAVYSE`, `VYNECHAJ` | ulice bez mena; cesty, ktoré v OSM chýbajú a sú obkreslené z ortofota; OSM čísla ciest, ktoré sa do hry nedajú (napríklad obslužný pruh nalepený na násyp) |
+| `ZAKL_PRUHY` | koľko pruhov má pás diaľnice bez odbočovacích: R1 má dva, D1 pri Senci tri |
 | `KOLAJE`, `KOLAJE_V` | hlavné koľaje a kde sa odrežú |
 | `SIROKY`, `SNIMKY`, `POLIA` | obrázky zeme a plodín |
 | `BEZULIC`, `NAM`, `VEDENIA` | obec bez názvov ulíc, pomenované verejné budovy, elektrické vedenia |
 | `KDE`, `AUTO`, `HRADZE`, `UZLY` | nadjazdy a hrádze, kapitola 6 |
+| `JAZERA` | jazerá na kúpanie a člny: OSM čísla plôch (relácie záporne), výrez a názov súboru |
 
 **Halda niklovky** má navyše dva skripty, púšťajú sa po kroku Z:
 
@@ -111,6 +114,15 @@ Knižnice: numpy, opencv, shapely, scipy, Pillow. Pracuje sa v priečinku `work/
 
 Vznikne výškový raster `halda_v.webp` a farba `halda_f.webp`, v hre ich číta `src/world/halda.ts`. Rovnaké čísla územia musia byť v skripte aj v tomto súbore. Po zmene haldy prejdi autom všetky jej cesty a zopakuj misie `upratovanie`, `halda`, `balik` a `varenie`.
 
+**Jazerá** (Slnečné jazerá a Čiernovodské jazero v Senci) majú na rozdiel od rybníkov skutočnú hladinu, dno, plávanie a člny:
+
+1. Krok B uzavrie obrys jazera o 4 m, aby móla nakreslené v OSM ako súš nespravili vo vode násyp. Móla sa potom stavajú v hre.
+2. Krok G dá jazeru druh `2` v `wat` a nízky breh. Hladina je 0,8 m pod okolím.
+3. Krok I na pláži zmení svetlé plochy z betónu na piesok.
+4. Krok J vyrobí `jazera.webp` (2 m na bod: červená je vzdialenosť od brehu, zelená pláž, modrá na súši vzdialenosť od vody) a `jazera_f.webp` (farba hladiny z ortofota).
+5. Hĺbku počíta `src/core/jaz.ts` zo vzdialenosti od brehu: pláž klesá pozvoľna, breh po ťažbe štrku strmo, hlbšie jamy sú v `JAMY`. Je to odhad, skutočné merania verejne nie sú.
+6. Hladinu kreslí `src/world/jazero.ts`, dno a život pod vodou `podvodou.ts`, breh, móla a chaty `senecjaz.ts`.
+
 Iba mesto má navyše `stepI.py` s `mainstreet.py` (ručne prečítaná Fučíkova), `shad.py` a `roofs.py` (spresnené výšky a strechy).
 
 **Spustenie**
@@ -118,10 +130,11 @@ Iba mesto má navyše `stepI.py` s `mainstreet.py` (ručne prečítaná Fučíko
 ```bash
 cd work/galanta && PY=python3 sh ../../tools/pipeline/galanta/vsetko.sh
 cd work/sered   && PY=python3 sh ../../tools/pipeline/sered/vsetko.sh
+cd work/senec   && PY=python3 sh ../../tools/pipeline/senec/vsetko.sh
 cd work/kosuty  && sh ../../tools/pipeline/kosuty/vsetko.sh
 ```
 
-Skripty majú v hlavičke vypísané, aké vstupy potrebujú. Poradie pre Galantu aj Sereď je `A B C D E G I L N F K Z`. Mesto spúšťací skript nemá, jeho kroky sa púšťali ručne, niektoré opakovane, a tabuľka je logické poradie.
+Skripty majú v hlavičke vypísané, aké vstupy potrebujú. Poradie pre Galantu aj Sereď je `A B C D E G I L N F K Z`, Senec má pred `Z` ešte `J`. Mesto spúšťací skript nemá, jeho kroky sa púšťali ručne, niektoré opakovane, a tabuľka je logické poradie.
 
 **Čo je dobré vedieť o metódach**
 
@@ -131,7 +144,7 @@ Skripty majú v hlavičke vypísané, aké vstupy potrebujú. Poradie pre Galant
 - **Strom** sa uzná, len keď má na správnom mieste tieň. Z tieňa je aj jeho výška.
 - **Hlavná ulica** sa zapisuje ako vzdialenosť `s` pozdĺž osi a odstup `o` od nej, nie ako x a y.
 - **Ručné opravy domov** sú vo `fix.json` podľa OSM ID, nikdy podľa poradia v zozname.
-- **Čiary na cestách s viacerými pruhmi** sa pri Seredi počítajú zo značiek OSM `lanes`, `lanes:forward` a `lanes:backward`, nie zo šírky vozovky. R1 má pruhy po 3,75 m a vpravo krajnicu.
+- **Čiary na cestách s viacerými pruhmi** sa pri Seredi počítajú zo značiek OSM `lanes`, `lanes:forward` a `lanes:backward`, nie zo šírky vozovky. R1 má pruhy po 3,75 m a vpravo krajnicu. Rovnako sa čísluje D1.
 - **Kmeň stromu** hra pri načítaní odsunie aspoň 1,2 m od okraja poľnej cesty, po ktorej sa jazdí (`src/core/data.ts`). Koruna na snímke cestu presahuje, kmeň nie.
 
 ## 6. Nadjazdy
@@ -155,7 +168,7 @@ V hre z toho vychádza:
 
 - `src/core/nad.ts` sú výšky. Kto sa pýta na výšku bez vlastného `y`, dostane **spodnú** úroveň. Čokoľvek, čo sa po mape hýbe, musí `y` posielať: `town.height(x, z, y)`, `surfAt(x, z, y)`, `town.nearest(…, y)`, `town.route(…, y0, y1)`.
 - `src/world/nadjazd.ts` je stavba: násyp, nosníky, piliere, zábradlie, zvodidlá, kolízie. Pilier v rieke stojí na jej dne, nie na hladine.
-- Stredové zvodidlo rýchlostnej cesty R1 je v `src/world/roadside.ts`.
+- Stredové zvodidlo R1 a D1 je v `src/world/roadside.ts`. Na moste stojí na mostovke, ak sa obe polovice cesty dotýkajú.
 
 ## 7. Dáta
 
@@ -164,16 +177,18 @@ V hre z toho vychádza:
 | `town.json` | Sládkovičovo a Košúty |
 | `galanta.json` | Galanta, Nebojsa, Gáň; pri štarte ho pripojí `join()` v `data.ts` |
 | `sered.json` | Sereď, Dolná Streda, Šintava, Veľká Mača, cesta R1; pripája sa až za Galantu |
+| `senec.json` | Senec, Kráľová pri Senci, Nový Svet, cesta I/62 od Sládkovičova, diaľnica D1; pripája sa až za Sereď |
 | `ground_<názov>.webp` | farba zeme po územiach |
-| `fields.webp`, `fields_g.webp`, `fields_s.webp` | plodiny a smer riadkov |
+| `fields.webp`, `fields_g.webp`, `fields_s.webp`, `fields_n.webp` | plodiny a smer riadkov |
+| `jazera.webp`, `jazera_f.webp` | jazerá v Senci: vzdialenosť od brehu a pláže; farba hladiny |
 | `halda_v.webp` | výška haldy niklovky v cm: červená × 256 + zelená; modrá je cesta, kde nestojí strom |
 | `halda_f.webp` | farba haldy |
 
 Najdôležitejšie kľúče v JSON: `nodes` a `edges` (graf ciest), `surf` (spevnené plochy), `marks` (čiary), `b` (domy), `trees`, `fences`, `gates`, `rails`, `lu` (využitie územia), `wat`, `slope`, `deck` (voda a brehy), `hard` (dvory), `nad` (nadjazdy).
 
-- Cesta: `[uzol A, uzol B, trieda, príznaky, šírka v cm, názov, rýchlosť, body]`. Trieda 0 je hlavná cesta, 4 poľná. Príznaky: 1 jednosmerka, 2 kruháč, 4 vjazd, 8 most, 16 poľná cesta.
+- Cesta: `[uzol A, uzol B, trieda, príznaky, šírka v cm, názov, rýchlosť, body]`. Trieda 0 je hlavná cesta, 4 poľná. Príznaky: 1 jednosmerka, 2 kruháč, 4 vjazd, 8 most, 16 poľná cesta, 32 rýchlostná cesta alebo diaľnica, 64 jej vetva.
 - Dom: na pozícii 11 je obrys, 13 krídla, 14 OSM ID, 15 diery.
-- `galanta.json` má v `old` počty uzlov, ciest, domov a názvov z `town.json`, na ktoré nadväzuje, `sered.json` zas počty za oboma mapami spolu. **Ak sa počty v staršej mape zmenia, treba všetky mapy za ňou vyrobiť znova.**
+- `galanta.json` má v `old` počty uzlov, ciest, domov a názvov z `town.json`, na ktoré nadväzuje, `sered.json` a `senec.json` zas počty za všetkými mapami pred sebou spolu. **Ak sa počty v staršej mape zmenia, treba všetky mapy za ňou vyrobiť znova.**
 
 ## 8. Z dát na 3D
 
@@ -193,7 +208,9 @@ Najdôležitejšie kľúče v JSON: `nodes` a `edges` (graf ciest), `surf` (spev
 - Košúty: `kosuty.ts`
 - Galanta a Gáň: `galanta.ts`, `galmesto.ts`, `galkraj.ts`, vymyslené kanály v `kanal.ts`
 - Sereď, Dolná Streda a Šintava: `sered.ts`, areál niklovky `niklovka.ts`, jej halda `halda.ts`
-- Čerpačky vo všetkých obciach: `fuel.ts`. Strecha, stojany a obchod sa osadia podľa ortofota funkciou `pumpa()`.
+- Senec a Kráľová pri Senci: `senec.ts`, breh jazier `senecjaz.ts`, aquapark `senecaqua.ts`, vymyslená práčovňa `pracovna.ts`
+- Čerpačky vo všetkých obciach: `fuel.ts`. Strecha, stojany a obchod sa osadia podľa ortofota funkciou `pumpa()`, najlepšie na obrys strechy z OSM.
+- Nástupištia autobusovej stanice sa kreslia podľa ortofota, v OSM bývajú len ako body.
 
 Pomôcky v `landmarks.ts`: `bat(x, sever)` nájde dom, `reshape()` mu zmení obrys, `split()` ho rozdelí. Steny, strechu a okná určuje objekt `Style`.
 
@@ -209,8 +226,10 @@ Pomôcky v `landmarks.ts`: `bat(x, sever)` nájde dom, `reshape()` mu zmení obr
 | v OSM chýba poľná cesta | `NAVYSE` v `uzemie.py`, obkresliť z ortofota |
 | ulica má mať inú šírku | `SIRKA` v `uzemie.py` |
 | zlá farba zeme | krok F |
+| ihrisko alebo plot zasahuje do cesty | `ustup()` v `src/world/galkraj.ts`, obdĺžnik ihriska od cesty ustúpi |
+| pri móle je vo vode násyp | krok B, uzavretie obrysu jazera |
 
-Kvôli jednej drobnosti sa celá pipeline nepúšťa. `town.json`, `galanta.json` ani `sered.json` sa neprepisujú ručne, lebo ďalšie spustenie skriptov by opravu zmazalo.
+Kvôli jednej drobnosti sa celá pipeline nepúšťa. `town.json`, `galanta.json`, `sered.json` ani `senec.json` sa neprepisujú ručne, lebo ďalšie spustenie skriptov by opravu zmazalo.
 
 ## 10. Overenie
 
@@ -219,12 +238,13 @@ Kvôli jednej drobnosti sa celá pipeline nepúšťa. `town.json`, `galanta.json
 3. `__g.top(x, z, výška)` ukáže pohľad zhora s mriežkou súradníc na porovnanie s ortofotom.
 4. Porovnaj vedľa seba skutočnosť a hru: polohu, šírku, výšku, farbu, čo je vpredu a čo vzadu.
 5. Prejdi miesto autom oboma smermi, pri mostoch hore aj dole.
-6. Skontroluj misie a preteky, ktoré tadiaľ vedú, a mapu v rohu.
-7. Spusti `npx tsc --noEmit` a `npm run build`.
+6. Pri väčšej zmene over prekážky na všetkých cestách naraz: po každej hrane grafu pošli v oboch pruhoch lúč vo výške nárazníka (`g.phys.cast`) a pozri si každý zásah, ktorý nie je auto. Nájde to ploty, stromy, stĺpy aj detské ihriská zasahujúce do vozovky.
+7. Skontroluj misie a preteky, ktoré tadiaľ vedú, a mapu v rohu.
+8. Spusti `npx tsc --noEmit` a `npm run build`.
 
 ## 11. Nová obec
 
-Vzorom je `tools/pipeline/sered`. Má len nastavenie, kroky berie z `tools/pipeline/galanta`.
+Vzorom je `tools/pipeline/sered` a pre obec s jazerom alebo diaľnicou `tools/pipeline/senec`. Majú len nastavenie, kroky berú z `tools/pipeline/galanta`.
 
 1. Založ `work/<obec>` a `tools/pipeline/<obec>`. Stiahni OSM výrez a dlaždice v zoomoch 16 a 18. Počiatok súradníc nemeň.
 2. Skopíruj `sered/uzemie.py`, `osm.txt`, `vsetko.sh` a prázdny `fix.json` (`{}`) a uprav ich. Do `STARE` patria všetky hotové mapy v poradí, v akom ich spája hra.
@@ -234,7 +254,9 @@ Vzorom je `tools/pipeline/sered`. Má len nastavenie, kroky berie z `tools/pipel
    - názov súboru do zoznamu v `Town.load()` v `src/core/data.ts`, vždy na koniec, a tam aj `KNOWN` (kde sú stromy zo snímky a netreba vymýšľať les) a mená miest,
    - `REG`, `LAZY` a `regOf` v `src/world/ground.ts`,
    - raster zelene v `src/world/surf.ts` a plodín v `src/world/fields.ts`,
-   - texty na kraji mapy a najbližšie mesto v `src/game/edge.ts`.
+   - texty na kraji mapy a najbližšie mesto v `src/game/edge.ts`,
+   - mapu sveta v `src/ui/map.ts`: prehľad je rozdelený na hárky, lebo jedno plátno by bolo pre mobil priveľké,
+   - zastávky vlaku v `src/veh/train.ts` a autobusu v `src/missions/side3.ts`; zastávku vždy hľadaj podľa mena, nie podľa poradia.
 5. Nová cesta sa musí napojiť na starú. Prejdi autom každé miesto, kde cesta prechádza z jednej mapy do druhej.
 6. Ručne dorob kostol, úrad, námestie, stanicu, hlavnú cestu a čerpačky.
 7. Skontroluj všetky mosty nad cestami, traťami a vodou.
@@ -242,7 +264,7 @@ Vzorom je `tools/pipeline/sered`. Má len nastavenie, kroky berie z `tools/pipel
 
 ## 12. Na čo si dať pozor
 
-- **Pracovné dáta nie sú v gite.** Priečinok `work/` je len na počítači, kde sa mapa vyrábala, a k 26. 12. 2026 obsahuje dlaždice a medzivýsledky Galanty a Serede. Pracovné dáta mesta a Košút už neexistujú, ich pregenerovanie znamená všetko stiahnuť znova.
+- **Pracovné dáta nie sú v gite.** Priečinok `work/` je len na počítači, kde sa mapa vyrábala, a k 27. 12. 2026 obsahuje dlaždice a medzivýsledky Galanty, Serede a Senca. Pracovné dáta mesta a Košút už neexistujú, ich pregenerovanie znamená všetko stiahnuť znova.
 - **Skripty mesta majú cesty z pôvodného priečinka** (`out/`, `town_prev.json`, `graves.json`), pred spustením ich skontroluj.
 - **`roofs.py` používa poradie domu**, nie OSM ID. S novým výrezom OSM sa poradie posunie.
 - **Parkované autá, taxíky a zastávky** pridané ručne nesmú stáť na miestach misií. Stanovištia taxíkov sú v `src/missions/side.ts` a držia sa aspoň 25 m od nich.

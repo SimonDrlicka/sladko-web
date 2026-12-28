@@ -145,6 +145,51 @@ export const GOSSIPN = [
   'Keď poviem, že som z Gáne, každý sa spýta, na ktorý film.',
   'Na detskom dopravnom ihrisku vraj v noci trénujú kamionisti.',
 ];
+/** Senec: jazerá, vstupné a bločky */
+export const GREETSN = [
+  'Vitaj v Senci! Slnko svieti, parkovné beží.',
+  'Dobrý deň! Uterák máš? Tak už si domáci.',
+  'Čau! Nestoj na slnku, tu sa platí aj tieň.',
+  'Zdravím! Hľadáš jazero? Je hneď za ďalším predražením.',
+  'Dobrý! Ty si celý biely. Si z Bratislavy, však?',
+  'Ahoj! Ak ideš na lángoš, vezmi si občiansky aj úver.',
+];
+export const GOSSIPSN = [
+  'Jazerá vznikli tak, že tu kopali štrk na železnicu. Dnes sa tu kope do turistov.',
+  'Lángoš za devätnásť eur! Za tie peniaze bol kedysi celý bicykel.',
+  'Moja zmrzlina včera voňala avivážou. Vraj je to nový trend.',
+  'Moje plavky boli minulý týždeň čisté. Teraz sú vypraté. To je rozdiel.',
+  'Na pirátskej lodi býva pán v bielom župane. Do vody ešte nevošiel, vraj sa zráža.',
+  'Bločky u nás nevydávajú. Vraj by sa v tej vlhkosti rozmočili.',
+  'Pláž je verejná. Len tráva, tieň a výhľad sú vyhradené.',
+  'Ten potápač nikdy neskladá masku. Aj na pošte stál s ňou.',
+  'V Tureckom dome vraj straší. Alebo tam len nočný strážnik chrápe.',
+  'Z múzea vedie tunel až na faru. Dedko ho hľadal štyridsať rokov, našiel len pivnicu.',
+  'Každý piatok prídu levanduľové dodávky. Toľko posteľnej bielizne nemá ani Bratislava.',
+  'Keď zaplatíš načas, dostaneš lehátko. Keď nie, dostaneš piesok.',
+  'Sused prenajal garáž ako apartmán s výhľadom. Výhľad je na druhú garáž.',
+  'Kormorán mi zobral rybu z háčika. A potom aj desiatu.',
+];
+/** Senec po páde BIELEJ PENY */
+export const GOSSIPSNL = [
+  'Lángoš je zasa za dve eurá! Tiekli mi slzy. A nebolo to od cesnaku.',
+  'Pán v župane stál pri pranieri a každý mu dal bloček. Krásny deň.',
+  'Teraz mi dali bloček aj na verejnom záchode. Inšpektorka je prísna.',
+  'Z jazera vylovili práčku. A bola v nej ponožka, čo hľadám od Silvestra.',
+  'Deka na pláži je zadarmo. Za ušetrené mám druhý lángoš.',
+];
+/** opaľovanie */
+export const PLAZ = ['Natrel si si chrbát? Vyzeráš ako paradajka.', 'Neclonil by si mi? Platím za slnko.', 'Ešte päť minút a otočím sa. Ako rezeň.', 'Kto mi zobral šľapku? Ráno boli dve!', 'Dnes je voda teplá. Viem aj prečo, ale nepovedzte deťom.', 'Kukurica! Volal niekto kukuricu?', 'Tá osa ide po mne od desiatej.', 'Nestúpaj mi na deku, mám ju prenajatú do štvrtej.'];
+/** misia KUKURICA!: ako si kto pýta kukuricu; na poradí tabuliek záleží (soľ, maslo, oboje) */
+export const KUK_SOL = ['Jednu so soľou, prosím!', 'Držím diétu. Maslo ani nespomínaj.', 'Slanú ako more. Keď už tu more nemáme.', 'Od masla mám fľaky na plavkách. Tak bez neho.'];
+export const KUK_MASLO = ['Mne s maslom!', 'Mám vysoký tlak. Soľ mi lekár zakázal.', 'Mastnú, nech sa leskne!', 'Soli mám dosť z potu. Radšej maslo.'];
+export const KUK_OBOJE = ['Daj všetko, čo na nej drží!', 'Som na dovolenke. Soľ, maslo, hriech.', 'Nešetri! Prvé aj druhé!', 'Tak ako vlani. Teda so všetkým.'];
+/** klebety zákazníkov; tri z nich prezradia, kde spí účtovník */
+export const KUK_KLEB = ['Počul si? V hoteli Úpal našli v obliečke stovku. Odvtedy tam nikto nechce spať na vankúši.', 'Ten účtovník s kufríkom? V pondelok spal v chatke Horizont. Chrápal v dvoch jazykoch.', 'Kapitánka Soňa vraj raz zadržala kačicu. Plávala bez svetiel.', 'Účtovník Nulička? Ten býva v chatke Pohoda. Má tam papagája, čo celú noc kričí čísla!', 'Vrtuľa vraj nevie plávať. Preto jazdí tak rýchlo.', 'Ten účtovník? Včera spal v chatke U Kapra! Rozkladal si po dlážke gumené kačičky. Dospelý chlap!', 'Aviváž si dáva žehliť aj ponožky. Na nohách.', 'Dedo Vincko hľadá na dne práčku. Moja svokra tam hľadá svokra.', 'Inšpektorka v Kamarátstve si pýtala bloček aj za východ slnka.', 'Tá pirátska loď vraj nemá ani motor. Zato má tri registračné pokladnice.', 'DJ Bubon má celú pesničku zo zvuku odstreďovania. Moja mama pri nej zaspí do minúty.', 'Za tieň pod tou vŕbou si včera vypýtali štyri eurá. A bola noc!'];
+export const KUK_ZLE = ['Fuj! Toto nie je moja kukurica!', 'Ale veď to hovorím! Počúvaš vôbec?', 'Toto daj čajke.'];
+export const KUK_NESKORO = ['Neskoro. Od hladu padla aj šľapka.', 'Kým prídeš, vyrastie mi vlastná!'];
+/** kúpanie */
+export const VODA = ['Poď do vody, je ako káva! Teda studená a drahá.', 'Niečo sa mi obtrelo o nohu!', 'Ja neplávam, ja stojím. Tu je plytko. Asi.', 'Pozor, ide čln!', 'Nečľapkaj, mám nový účes!', 'Už som tu dve hodiny. Prsty mám ako hrozienka.'];
 export const PROVOKE = ['Nemáš ty náhodou doma robotu?', 'Povedz mi to ešte raz a zavolám brata. Má kombajn.', 'Tak to teda nie! Drž ma, Marika!', 'Za takéto reči sa u nás kedysi okopávala repa. Rukami.', 'Choď sa spýtať do Galanty, tam také počúvajú!', 'Ty si to pokazil už v škôlke, však?'];
 export const PAID = ['Päť eur? To mám na dva lángoše! Boh zaplať.', 'Jéj, Dano, ty si zlatý chlap.', 'A čo za to mám urobiť? …Nič? Podozrivé.', 'Dám na zbierku. Na moju.'];
 export const POOR = ['Aj ty nemáš nič? Tak sme dvaja.', 'Schovaj si drobné, chlapče.'];

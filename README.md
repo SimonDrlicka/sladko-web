@@ -1,6 +1,6 @@
 # GTA Sládkovičovo: Gangy, Traktory, Autá
 
-Neoficiálna paródia v štýle GTA, ktorá sa odohráva v skutočnom Sládkovičove, Košútoch, Galante, Gáni a Seredi. Dá sa prejsť aj Dolnou Stredou a Šintavou. Beží v prehliadači, bez inštalácie.
+Neoficiálna paródia v štýle GTA, ktorá sa odohráva v skutočnom Sládkovičove, Košútoch, Galante, Gáni, Seredi a Senci. Dá sa prejsť aj Dolnou Stredou, Šintavou a Kráľovou pri Senci. Beží v prehliadači, bez inštalácie.
 
 ## Spustenie
 
@@ -29,6 +29,8 @@ Treba aktuálny Chrome, Edge, Firefox alebo Safari s WebGL 2 (skúšané v Chrom
 
 Keď sa auto v misii alebo v pretekoch zasekne, podrž R a vráti sa na cestu.
 
+Vo vode: W A S D plávať (pod hladinou tam, kam sa pozeráš), X ponoriť sa, medzerník hore na hladinu, Shift kraul. Pod vodou ubúda dych. Na člne a na skútri: W plyn, S cúvať, A a D zatáčať, Shift turbo, F nasadnúť alebo skočiť do vody.
+
 V lietadle: W plyn, S ubrať, A a D zatáčať, medzerník stúpať, Shift klesať, E zhodiť letáky, F vystúpiť na zemi.
 
 S dronom: W A S D let, myš pohľad, medzerník hore, Shift dolu, E fotka, F pristáť. Na nafukovacom plameniakovi: A a D zatáčať, W pridať, S brzdiť, medzerník skrčiť sa pod rúry, E prifukovať.
@@ -45,11 +47,13 @@ Postup sa ukladá v prehliadači sám.
 - **Galanta:** 11 misií, ktoré začína teta Aranka na námestí misiou Voľačo tu smrdí. Mesto páchne z kanálov a niekto na tom zarába. Končí sa to lúpežou Veľký výplach: najprv plán v letnom kine (potichu alebo nahlas, kto otvorí trezor, kto vypne alarm a kto bude šoférovať), potom štyri prípravné misie v ľubovoľnom poradí a nakoniec banka. Voľby menia priebeh, dialógy aj podiel z koristi.
 - **Gáň:** štyri misie o filmároch, ktorých navigácia poslala do Gáne namiesto Cannes.
 - **Sereď:** 11 misií, otvoria sa po misii Galantaci. Mestom sa šíri zelený perník: kto ho ochutná, nevie prestať upratovať. Dano ide po stope od pekárky Medulky cez haldu a kotolňu niklovky až na plť po Váhu. Je to paródia na drogy s následkami, nie návod. Recepty sú zámerne nezmyselné a v ponuke O hre sú čísla na linky pomoci.
-- **Vedľajšie veci:** taxík, rozvoz lángošov, pošta, dvanásť pouličných pretekov, rybačka, štyri fotosúťaže, stratení trpaslíci, 90 kociek cukru, prenájom dronu, náhodné príhody na ulici.
+- **Senec:** 11 misií, otvoria sa po misii Posledná várka. Peniaze zo zeleného perníka sa perú v bufetoch, apartmánoch a na parkoviskách pri Slnečných jazerách. Dano si urobí vodičák na vodu, vyberá chatky, potápa sa za práčkami, strávi noc v múzeu v brnení a z práčovne nakoniec uteká po diaľnici D1.
+- **Vedľajšie veci:** taxík, rozvoz lángošov, pošta, pätnásť pouličných pretekov, rybačka, päť fotosúťaží, stratení trpaslíci, 110 kociek cukru, prenájom dronu, náhodné príhody na ulici.
 - **V Košútoch:** AUTOBAL (futbal s autami), hasičská pohotovosť s vodným delom, listy naslepo podľa čísel domov, krčma, dva obchody a cap, ktorý si pamätá, kto ho kŕmi.
 - **V Galante:** kanály pod celým mestom s desiatimi vstupmi, obchodné domy, pizzeria, nemocnica, kaderníctvo, termálne kúpalisko, letné kino, rozhľadňa pri jazere a ľudia, ktorí majú na ten zápach každý vlastnú teóriu.
 - **V Seredi:** plavba s poštou po Váhu, zemiaková strelnica na halde, drezína na čas, perníkový stánok, nákupné centrum a výjazd autom na vrch haldy. Zo Sládkovičova sa tam ide po ceste I/62, z Galanty cez Dolnú Stredu.
-- **Doprava:** autobus medzi všetkými obcami a vlak zo Sládkovičova do Galanty, Gáne a Serede.
+- **V Senci:** plávanie a potápanie v jazerách, dvanásť pokladov na dne, člny a vodné skútre, preteky na vode, skoky z rampy, vodná hliadka, kukuričná brigáda, tobogany v aquaparku na čas, okružná jazda vláčikom a prehliadka múzea v Tureckom dome. Zo Sládkovičova sa tam ide po ceste I/62 na západ.
+- **Doprava:** autobus medzi všetkými obcami a vlak zo Sládkovičova do Galanty, Gáne, Serede a cez Pusté Úľany a Recu do Senca.
 - **Mesto:** obchody s otváracími hodinami, umyváreň, dielňa s lakovaním a tuningom, čerpačky, kúpalisko a tobogan, letisko s práškovacím lietadlom, vlaky a závory, polícia s hviezdičkami.
 - **Gúgl Strít Vjú:** kláves V. Prejdeš si ulice ako na mape v prehliadači a za 5 € v nich vystúpiš.
 
@@ -57,11 +61,11 @@ Za okrajom mapy sú už len polia. Kto v nich zájde priďaleko, toho hra vráti
 
 ## Čo je skutočné a čo nie
 
-**Skutočné:** ulice, ich názvy a šírky, pôdorysy domov, súpisné čísla, železnica, Dudváh, polohy stromov, farby striech a plôch, tvary mnohých striech, parkoviská, hlavná ulica, mlyn, kostol, kaštieľ, cukrovar, stanica, úrad. Hlavná ulica, námestie, parkoviská a okolie známych miest sú prekreslené ručne podľa leteckej snímky. V Košútoch sú podľa skutočnosti cesty, domy a ich čísla, most cez Dudváh, kostol, kultúrny dom, obecný úrad, zbrojnica, kaštieľ, sýpka a jazero. Ulice tam naozaj nemajú mená. V Galante a v Gáni sú podľa skutočnosti ulice a ich názvy, pôdorysy domov, železnica, stromy, farby striech a plôch. Známe miesta sú vymodelované zvlášť: stanica, oba kaštiele, kostol s dvoma vežami, námestie s fontánou a radnicou, okrúhly vežiak, letné kino, termálne kúpalisko, štadión, čistička, čerpacie stanice, rozhľadňa a stred Gáne. V Seredi, Dolnej Strede a Šintave sú podľa skutočnosti ulice, pôdorysy domov, železnica, rýchlostná cesta R1 s nadjazdmi, Váh s mostom a hrádzami, stromy a farby. Zvlášť sú vymodelované stred mesta, stanica, kaštieľ s parkom, poliklinika, areál niklovej huty so stometrovým komínom, čierna halda a obria lavička v Dolnej Strede. Halda má skutočný tvar aj výšku.
+**Skutočné:** ulice, ich názvy a šírky, pôdorysy domov, súpisné čísla, železnica, Dudváh, polohy stromov, farby striech a plôch, tvary mnohých striech, parkoviská, hlavná ulica, mlyn, kostol, kaštieľ, cukrovar, stanica, úrad. Hlavná ulica, námestie, parkoviská a okolie známych miest sú prekreslené ručne podľa leteckej snímky. V Košútoch sú podľa skutočnosti cesty, domy a ich čísla, most cez Dudváh, kostol, kultúrny dom, obecný úrad, zbrojnica, kaštieľ, sýpka a jazero. Ulice tam naozaj nemajú mená. V Galante a v Gáni sú podľa skutočnosti ulice a ich názvy, pôdorysy domov, železnica, stromy, farby striech a plôch. Známe miesta sú vymodelované zvlášť: stanica, oba kaštiele, kostol s dvoma vežami, námestie s fontánou a radnicou, okrúhly vežiak, letné kino, termálne kúpalisko, štadión, čistička, čerpacie stanice, rozhľadňa a stred Gáne. V Seredi, Dolnej Strede a Šintave sú podľa skutočnosti ulice, pôdorysy domov, železnica, rýchlostná cesta R1 s nadjazdmi, Váh s mostom a hrádzami, stromy a farby. Zvlášť sú vymodelované stred mesta, stanica, kaštieľ s parkom, poliklinika, areál niklovej huty so stometrovým komínom, čierna halda a obria lavička v Dolnej Strede. Halda má skutočný tvar aj výšku. V Senci a v Kráľovej pri Senci sú podľa skutočnosti ulice a ich názvy, pôdorysy domov, železnica so stanicou a zastávkami Reca a Pusté Úľany, diaľnica D1 a cesty I/61 a I/62 s nadjazdmi, brehy jazier, ostrov, pláže, stromy a farby. Zvlášť sú vymodelované Turecký dom, kostol, pranier, pešia zóna, stanica, autobusová stanica, móla a chaty pri jazerách, aquapark s toboganmi, čerpacie stanice a kaštieľ v Kráľovej.
 
-**Odhadnuté:** výšky časti domov (podľa tieňov), ploty, brány, okná, omietky a dopravné značky. Street View slúžil iba ako predloha na porovnanie očami, v hre nie je žiadny jeho obrázok.
+**Odhadnuté:** výšky časti domov (podľa tieňov), ploty, brány, okná, omietky, dopravné značky a hĺbka jazier. Street View slúžil iba ako predloha na porovnanie očami, v hre nie je žiadny jeho obrázok.
 
-**Vymyslené:** všetky postavy, firmy, politika mesta a celý príbeh vrátane denníka a listiny starého Kuffnera. Názvy obchodov, pumpy a školy sú zmenené naschvál, areál kúpaliska vo Vincovom lese je upravený pre misiu. Chaty, cesty a chodníky kempu vedľa neho sedia s leteckou snímkou, no jeho ihriská, stoly, lampy a nápis Bufet sú domyslené. Gróf Kosoud, jeho zámok na kolieskach, krčma U Košúta, cap aj AUTOBAL na ihrisku sú výmysel. V Galante a v Gáni je vymyslená celá kanalizácia pod mestom aj s jej trasou, firma Aroma-Kanál, BÚB banka s trezorom, vnútro budov, krčma U Gáňa a filmový festival. V Seredi je vymyslený zelený perník, firma SPÄŤPOŠLI, poradňa Čistý život, varňa v kotolni niklovky aj Barnabáš z Váhu. Cintoríny sú bez mien a nič sa na nich nehrá. To isté platí pre bývalý tábor v Seredi, kde je dnes múzeum: budovy stoja na svojom mieste a hra sa im vyhýba. Pomníky, medzi nimi aj ten z roku 1931 v Košútoch, stoja na svojich miestach a hra si z nich nerobí žarty. Podobnosť s kýmkoľvek je náhodná.
+**Vymyslené:** všetky postavy, firmy, politika mesta a celý príbeh vrátane denníka a listiny starého Kuffnera. Názvy obchodov, pumpy a školy sú zmenené naschvál, areál kúpaliska vo Vincovom lese je upravený pre misiu. Chaty, cesty a chodníky kempu vedľa neho sedia s leteckou snímkou, no jeho ihriská, stoly, lampy a nápis Bufet sú domyslené. Gróf Kosoud, jeho zámok na kolieskach, krčma U Košúta, cap aj AUTOBAL na ihrisku sú výmysel. V Galante a v Gáni je vymyslená celá kanalizácia pod mestom aj s jej trasou, firma Aroma-Kanál, BÚB banka s trezorom, vnútro budov, krčma U Gáňa a filmový festival. V Seredi je vymyslený zelený perník, firma SPÄŤPOŠLI, poradňa Čistý život, varňa v kotolni niklovky aj Barnabáš z Váhu. V Senci je vymyslená práčovňa Biela pena a celé pranie peňazí, bufety a ich ceny, pirátska loď, pódium, požičovňa člnov, zbierka v múzeu, zlatá labuť, práčky na dne aj poklady. Mená hotelov a púmp sú zmenené, aquapark a jeho tobogany sú upravené pre misie. Cintoríny sú bez mien a nič sa na nich nehrá. To isté platí pre bývalý tábor v Seredi, kde je dnes múzeum: budovy stoja na svojom mieste a hra sa im vyhýba. Pomníky, medzi nimi aj ten z roku 1931 v Košútoch, stoja na svojich miestach a hra si z nich nerobí žarty. Podobnosť s kýmkoľvek je náhodná.
 
 ## Hlasy
 
@@ -89,13 +93,18 @@ Postavy hovoria systémovým hlasom, kým sa nevyrobia nahrávky cez Google aleb
   - https://sita.sk/nasvidiek/aktivisti-ziadaju-peticiou-likvidaciu-skladky-po-byvalej-niklovej-huti-v-seredi-v-pode-su-tazke-kovy/
   - https://reference-global.com/article/10.2478/geosc-2021-0014
   - https://en.wikipedia.org/wiki/Sere%C4%8F
+- História a zaujímavosti Senca (prvá zmienka z roku 1252, Turecký dom z rokov 1556 až 1560, pranier, jazerá po ťažbe štrku pre železnicu):
+  - https://www.senec.sk/wp-content/uploads/2026/02/Katalog-Mesto-Senec-small.pdf
+  - https://www.e-obce.sk/obec/senec/2-historia.html
+  - https://www.e-obce.sk/obec/senec/4-kulturne_dedicstvo.html
+  - https://slovakia.travel/en/slnecne-jazera-senec
 
-Hra nie je spojená so značkou Grand Theft Auto, so spoločnosťou Google, s mestami Sládkovičovo, Galanta a Sereď ani s obcami Košúty, Gáň, Dolná Streda a Šintava.
+Hra nie je spojená so značkou Grand Theft Auto, so spoločnosťou Google, s mestami Sládkovičovo, Galanta, Sereď a Senec ani s obcami Košúty, Gáň, Dolná Streda, Šintava a Kráľová pri Senci. Nie je spojená ani s prevádzkovateľmi jazier a aquaparku.
 
 ## Kde čo je v kóde
 
 Celý postup, ako vzniká mapa, je v `docs/MAPA.md`.
 
-- `src/world` mapa (Košúty v `kosuty.ts`; Galanta a Gáň v `galanta.ts`, `galmesto.ts`, `galkraj.ts` a kanály v `kanal.ts`; Sereď v `sered.ts`, areál niklovky v `niklovka.ts` a jej halda v `halda.ts`; nadjazdy majú výšky v `src/core/nad.ts` a stavbu v `nadjazd.ts`), `src/gfx` vykresľovanie, `src/veh` vozidlá, doprava, vlaky, lietadlo
-- `src/actors` postavy a polícia, `src/missions` príbeh a vedľajšie aktivity (Košúty v `story3.ts`, `zamok.ts`, `autobal.ts` a `side3.ts`; Galanta v `gal*.ts`, prípravy lúpeže v `plan.ts` a `prep*.ts`, lúpež v `lup*.ts` a `jazda.ts`, Gáň v `gan1.ts` a `gan2.ts`; Sereď v `ser.ts` až `ser6.ts`, sen v `sen.ts`, varenie v `kuchar.ts`, Váh v `rieka.ts`, vedľajšie hry v `serhry.ts` a obyvatelia v `serludia.ts`), `src/ui` obrazovky
-- `src/assets` hotové dáta, `tools/pipeline` skripty, ktorými vznikli z OpenStreetMap a ortofota (púšťajú sa z pracovného priečinka `work/`). Košúty vyrobí `tools/pipeline/kosuty/vsetko.sh`, Galantu a Gáň `tools/pipeline/galanta/vsetko.sh`, Sereď `tools/pipeline/sered/vsetko.sh`. Každý má na začiatku napísané, aké dáta potrebuje
+- `src/world` mapa (Košúty v `kosuty.ts`; Galanta a Gáň v `galanta.ts`, `galmesto.ts`, `galkraj.ts` a kanály v `kanal.ts`; Sereď v `sered.ts`, areál niklovky v `niklovka.ts` a jej halda v `halda.ts`; Senec v `senec.ts`, breh jazier v `senecjaz.ts`, aquapark v `senecaqua.ts`, hladina a dno v `jazero.ts` a `podvodou.ts`, práčovňa v `pracovna.ts`; nadjazdy majú výšky v `src/core/nad.ts` a stavbu v `nadjazd.ts`), `src/gfx` vykresľovanie, `src/veh` vozidlá, doprava, vlaky, lietadlo, člny v `lode.ts`
+- `src/actors` postavy a polícia, `src/missions` príbeh a vedľajšie aktivity (Košúty v `story3.ts`, `zamok.ts`, `autobal.ts` a `side3.ts`; Galanta v `gal*.ts`, prípravy lúpeže v `plan.ts` a `prep*.ts`, lúpež v `lup*.ts` a `jazda.ts`, Gáň v `gan1.ts` a `gan2.ts`; Sereď v `ser.ts` až `ser6.ts`, sen v `sen.ts`, varenie v `kuchar.ts`, Váh v `rieka.ts`, vedľajšie hry v `serhry.ts` a obyvatelia v `serludia.ts`; Senec v `snc.ts` až `snc9.ts`, preteky a jazda na vode vo `voda.ts`, potápanie v `hlbina.ts`, tobogany v `tobogan.ts`, múzeum v `muzeum.ts`, kysnúce cesto v `kysnute.ts`, vedľajšie hry v `snchry.ts` a obyvatelia v `sncludia.ts`), `src/ui` obrazovky
+- `src/assets` hotové dáta, `tools/pipeline` skripty, ktorými vznikli z OpenStreetMap a ortofota (púšťajú sa z pracovného priečinka `work/`). Košúty vyrobí `tools/pipeline/kosuty/vsetko.sh`, Galantu a Gáň `tools/pipeline/galanta/vsetko.sh`, Sereď `tools/pipeline/sered/vsetko.sh`, Senec `tools/pipeline/senec/vsetko.sh`. Každý má na začiatku napísané, aké dáta potrebuje

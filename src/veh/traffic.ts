@@ -16,7 +16,7 @@ export class Tape {
   /** cesta v mieste s */ edgeAt(s: number) { for (const q of this.E) if (q[0] >= s) return q[1]; return this.last?.e ?? null; }
   /** výška cesty v mieste s, na nadjazde mostovka */ yAt(s: number) { const q = this.at(s); return town.levelY(this.edgeAt(clamp(s, 0, this.L)), q.x, q.z); }
   private pt(x: number, z: number) { const n = this.P.length; if (n) { const d = hypot2(x - this.P[n - 2], z - this.P[n - 1]); if (d < 0.05) return; this.L += d; } this.P.push(x, z); this.S.push(this.L); }
-  static off(e: Edge) { return e.narrow ? 0 : e.flags & 32 ? 1.07 /* rýchlostná cesta: pravý pruh vedľa odstavného */ : e.flags & 1 ? (e.w > 6 ? e.w * 0.2 : 0) : e.w * (e.w > 4.6 ? 0.25 : 0.2); }
+  static off(e: Edge) { return e.narrow ? 0 : e.flags & 32 ? (e.w > 13 && e.p[0] < -12000 ? 2.45 /* diaľnica pri Senci má tri pruhy */ : 1.07) /* rýchlostná cesta: pravý pruh vedľa odstavného */ : e.flags & 1 ? (e.w > 6 ? e.w * 0.2 : 0) : e.w * (e.w > 4.6 ? 0.25 : 0.2); }
   /** pridá hranu v smere dir od s0 po koniec (skrátený o polomer križovatky) */
   add(e: Edge, dir: number, s0?: number, s1?: number) {
     const o = Tape.off(e), n = e.s.length, prev = this.last, r = (q: Edge) => clamp(q.w / 2 + 1.6, 2.4, q.len * 0.42); const t0 = s0 ?? (prev ? Math.min(r(e), e.len * 0.42) : 0), t1 = s1 ?? Math.min(r(e), e.len * 0.42); const at = (d: number) => { const p = town.point(e, dir > 0 ? d : e.len - d); return [p.x - p.tz * dir * o, p.z + p.tx * dir * o, p.tx * dir, p.tz * dir]; };

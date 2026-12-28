@@ -49,9 +49,11 @@ export async function loadArrays(tick: () => void) {
     tick();
   }));
   procLayers(A, B, L, await leafCanvas()); tick();
-  const mk = (d: Uint8Array) => { const t = new THREE.DataArrayTexture(d as any, S, S, N); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null as any; }; return t; };
+  const mk = (d: Uint8Array) => { const t = new THREE.DataArrayTexture(d as any, S, S, N); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return zahod(t); };
   texAlb = mk(A); texNrm = mk(B);
 }
+/** Po nahratí do grafickej karty zahodí kópiu textúry v pamäti. Funkcia sa musí zahodiť tiež, inak by cez ňu ostali visieť polia, z ktorých textúra vznikla. */
+export const zahod = <T extends THREE.Texture>(t: T, f?: () => void) => { t.onUpdate = () => { (t.image as any).data = null; t.onUpdate = null as any; f?.(); }; return t; };
 let leafC: Promise<HTMLCanvasElement> | undefined;
 /** Atlas listov ako jedno RGBA plátno. Listnaté bunky sa zahustia: viac menších vetvičiek v jednej karte. */
 export const leafCanvas = () => (leafC ??= (async () => {

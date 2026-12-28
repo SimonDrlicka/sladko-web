@@ -33,8 +33,8 @@ export async function naslepo() {
 }
 
 // ---------- autobus ----------
-/** zastávky: námestie v meste, krčma v Košútoch, autobusová stanica v Galante, úrad v Gáni, stanica v Seredi a pošta v Dolnej Strede; [lx, lz] je na ceste, [hx, hz] kam sa človek po vystúpení pozerá */
-const ZAST: { n: string; do: string; x: number; z: number; lx: number; lz: number; hx: number; hz: number }[] = [{ n: 'Sládkovičovo, námestie', do: 'Sládkovičova', x: 147.2, z: -241.9, lx: 156, lz: -240, hx: 160, hz: -252 }, { n: 'Košúty, krčma', do: 'Košút', x: 1413.8, z: 3410.6, lx: 1420, lz: 3412, hx: 1432, hz: 3398.5 }, { n: 'Galanta, autobusová stanica', do: 'Galanty', x: 6066, z: 1936, lx: 6079.9, lz: 1956.8, hx: 6078, hz: 1928 }, { n: 'Gáň, obecný úrad', do: 'Gáne', x: 5692.8, z: -3080.4, lx: 5687.2, lz: -3085.2, hx: 5704, hz: -3090 }, { n: 'Sereď, autobusová stanica', do: 'Serede', x: 7347.7, z: -9218.3, lx: 7340.2, lz: -9224.6, hx: 7354.4, hz: -9225.7 }, { n: 'Dolná Streda, pošta', do: 'Dolnej Stredy', x: 8064.2, z: -7368, lx: 8060.4, lz: -7368.7, hx: 8066.2, hz: -7378 }];
+/** zastávky: námestie v meste, krčma v Košútoch, autobusová stanica v Galante, úrad v Gáni, stanica v Seredi, pošta v Dolnej Strede a stanica v Senci; [lx, lz] je na ceste, [hx, hz] kam sa človek po vystúpení pozerá */
+const ZAST: { n: string; do: string; x: number; z: number; lx: number; lz: number; hx: number; hz: number }[] = [{ n: 'Sládkovičovo, námestie', do: 'Sládkovičova', x: 147.2, z: -241.9, lx: 156, lz: -240, hx: 160, hz: -252 }, { n: 'Košúty, krčma', do: 'Košút', x: 1413.8, z: 3410.6, lx: 1420, lz: 3412, hx: 1432, hz: 3398.5 }, { n: 'Galanta, autobusová stanica', do: 'Galanty', x: 6066, z: 1936, lx: 6079.9, lz: 1956.8, hx: 6078, hz: 1928 }, { n: 'Gáň, obecný úrad', do: 'Gáne', x: 5692.8, z: -3080.4, lx: 5687.2, lz: -3085.2, hx: 5704, hz: -3090 }, { n: 'Sereď, autobusová stanica', do: 'Serede', x: 7347.7, z: -9218.3, lx: 7340.2, lz: -9224.6, hx: 7354.4, hz: -9225.7 }, { n: 'Dolná Streda, pošta', do: 'Dolnej Stredy', x: 8064.2, z: -7368, lx: 8060.4, lz: -7368.7, hx: 8066.2, hz: -7378 }, { n: 'Senec, autobusová stanica', do: 'Senca', x: -18218.2, z: -2026.6, lx: -18217, lz: -2030.4, hx: -18204, hz: -2031 }];
 /** do Košút sa jazdí, až keď ich hráč spozná v príbehu */
 const jazdi = (i: number) => i !== 1 || hotovo('dorucene');
 async function zastavka(i: number) { const L = ZAST.map((_, j) => j).filter((j) => j !== i && jazdi(j)), k = await g.hud.dialog('Šofér autobusu', pick(['Kam to bude? Meškáme všade rovnako.', 'Nastupovať! Aj tak čakáme na vodiča. Aha, to som ja.', 'Dve eurá, a drobné ideálne ani nedávaj, zbytočne cinkajú.']), [...L.map((j) => `${ZAST[j].n} (2 €)`), 'Nikam, len sa tu ohrievam.'], null, []); if (k < L.length) await autobus(i, L[k]); }
@@ -42,7 +42,7 @@ const REC = ['Meškal len osem minút. Šofér sa ospravedlnil v mene počasia.'
 export async function autobus(i: number, j = i ? 0 : 1) {
   const p = P(), Z = ZAST[j]; if (g.police.stars) { g.hud.toast('Šofér zavrel dvere: „S hviezdami nevozím. Ani s tými na plecu.“'); return; } if (!p.pay(2, 'cestovný lístok')) { g.hud.toast('Šofér: „Bez lístka? Tak pekná prechádzka.“'); return; }
   let B: Car | null = null; await job('autobus', `Linka do ${Z.do}`, 'Dve eurá a miesto pri okne', async (m) => {
-    const T = Tape.route(town.route(ZAST[i].lx, ZAST[i].lz, Z.lx, Z.lz)!), stare = i + j === 1, s0 = T.L * (stare && i ? 0.42 : i === 4 && j === 5 ? 0.54 : 0.5), /* miesto záberu bez plotov pred kamerou */ a = T.at(s0), b = T.at(s0 + 34), c = T.at(s0 + 78), sd = stare && !i ? -1 : 1; let d!: Driver;
+    const T = Tape.route(town.route(ZAST[i].lx, ZAST[i].lz, Z.lx, Z.lz)!), stare = i + j === 1; let s0 = T.L * (stare && i ? 0.42 : i === 4 && j === 5 ? 0.54 : 0.5); if (i === 6 || j === 6) { /* do Senca sa ide po ceste 62, záber je v poliach za Sládkovičovom */ let D = 1e9; for (let s = 0; s < T.L; s += 20) { const q = T.at(s), e = hypot2(q.x + 8113, q.z - 176); if (e < D) { D = e; s0 = s; } } } const /* miesto záberu bez plotov pred kamerou */ a = T.at(s0), b = T.at(s0 + 34), c = T.at(s0 + 78), sd = stare && !i ? -1 : 1; let d!: Driver;
     await scene(m, () => { B = m.car('bus', a.x, a.z, Math.atan2(a.tx, a.tz), { dirt: 0.2 }); B.owner = 'misia'; B.tag = 'noenter'; chauffeur(B); d = new Driver(B); d.tape = T; d.s = s0; d.max = 15; p.ride(B, 1); B.body.setLinvel({ x: a.tx * 13, y: 0, z: a.tz * 13 }, true); });
     m.on('tick', (dt: number) => { if (dt > 0) d.follow(dt, 15, 5); }); const o = 7.5 * sd; await m.cut([{ p: [b.x - b.tz * o, 1.5, b.z + b.tx * o], l: [a.x, 1.8, a.z], m: [c.x, 1.6, c.z], t: 4.6, fov: 50, ease: false }], { keep: true });
     await scene(m, () => { p.leave(true); stand(Z.x, Z.z, Z.hx, Z.hz); p.yaw = Math.atan2(Z.hx - Z.x, Z.hz - Z.z); g.hour = (g.hour + 0.4) % 24; g.gfx.farDirty = true; });
@@ -51,13 +51,17 @@ export async function autobus(i: number, j = i ? 0 : 1) {
 
 // ---------- vlak ----------
 /** stanice: kde sa nastupuje, kam sa po vystúpení pozerá, názov pre lístok */
-const STAN: { n: string; do: string; x: number; z: number; hx: number; hz: number }[] = [{ n: 'Sládkovičovo', do: 'Sládkovičova', x: -912.5, z: 807.5, hx: -921, hz: 795 }, { n: 'Galanta', do: 'Galanty', x: 6026.2, z: 1983.4, hx: 6009, hz: 1954 }, { n: 'Gáň, zastávka', do: 'Gáne', x: 6023.5, z: -3408, hx: 6000, hz: -3412 }, { n: 'Sereď', do: 'Serede', x: 6323.3, z: -9660, hx: 6309, hz: -9664 }];
+const STAN: { n: string; do: string; x: number; z: number; hx: number; hz: number }[] = [{ n: 'Sládkovičovo', do: 'Sládkovičova', x: -912.5, z: 807.5, hx: -921, hz: 795 }, { n: 'Galanta', do: 'Galanty', x: 6026.2, z: 1983.4, hx: 6009, hz: 1954 }, { n: 'Gáň, zastávka', do: 'Gáne', x: 6023.5, z: -3408, hx: 6000, hz: -3412 }, { n: 'Sereď', do: 'Serede', x: 6323.3, z: -9660, hx: 6309, hz: -9664 }, { n: 'Senec', do: 'Senca', x: -16902.8, z: -1192.6, hx: -16888, hz: -1196 }];
+/** stanice na hlavnej trati od západu na východ; ostatné sú na odbočke z Galanty */
+const HLAV = [4, 0, 1];
+/** kde na trati je záber na vlak zo Senca a do Senca: otvorené pole bez stromov pred kamerou */
+const VZAB = [8900, 15700];
 const VREC = ['Vlak prišiel načas. Sprievodca sa išiel odfotiť s hodinami.', 'Jedno euro a výhľad na všetky polia okresu.', 'Vedľa teba sedel pán so štipcom na nose. „Prevencia,“ povedal.', 'Rozhlas hlásil meškanie iného vlaku. Celý vozeň zatlieskal.'];
-/** Gáň aj Sereď sú na odbočke z Galanty, zo Sládkovičova sa k nim prestupuje */
+/** Gáň aj Sereď sú na odbočke z Galanty, zo Sládkovičova a zo Senca sa k nim prestupuje */
 export async function vlak(i: number, j: number) {
-  const p = P(), Z = STAN[j], od = i === 0 && j > 1 ? 1 : i, kam = j === 0 && i > 1 ? 1 : j, pres = prestup(i, j); if (g.police.stars) { g.hud.toast('Sprievodca: „Hľadané osoby len s miestenkou.“'); return; } if (!p.pay(1, 'lístok na vlak')) return;
+  const p = P(), Z = STAN[j], pres = prestup(i, j), od = pres && HLAV.includes(i) ? 1 : i, kam = pres && HLAV.includes(j) ? 1 : j; if (g.police.stars) { g.hud.toast('Sprievodca: „Hľadané osoby len s miestenkou.“'); return; } if (!p.pay(1, 'lístok na vlak')) return;
   await job('vlak', `Osobný vlak do ${Z.do}`, pres ? 'S prestupom v Galante, bez záruky' : 'Jedno euro, sedadlo podľa šťastia', async (m) => {
-    const N = g.trains, tr = od < 2 && kam < 2 ? (kam ? 0 : 1) : kam > od ? 2 : 3, a = N.near(tr, STAN[od].x, STAN[od].z).s, b = N.near(tr, STAN[kam].x, STAN[kam].z).s, s0 = a + (b - a) * 0.5; let t!: ReturnType<typeof N.spawn>; const was = N.hold;
+    const N = g.trains, tr = HLAV.includes(od) && HLAV.includes(kam) ? (HLAV.indexOf(kam) > HLAV.indexOf(od) ? 0 : 1) : kam > od ? 2 : 3, a = N.near(tr, STAN[od].x, STAN[od].z).s, b = N.near(tr, STAN[kam].x, STAN[kam].z).s, s0 = od === 4 || kam === 4 ? VZAB[tr] : a + (b - a) * 0.5; let t!: ReturnType<typeof N.spawn>; const was = N.hold;
     N.hold = true; m.clean(() => { N.hold = was; p.h.visible = true; if (t && N.list.includes(t)) N.remove(t); });
     const at = (s: number, l: number): [number, number] => { const q = N.at(tr, s), e = N.at(tr, s + 4), d = hypot2(e.x - q.x, e.z - q.z) || 1; return [q.x - ((e.z - q.z) / d) * l, q.z + ((e.x - q.x) / d) * l]; }, o = tr % 2 ? 9 : -9, k = at(s0 + 60, o), l0 = at(s0 + 6, 0), l1 = at(s0 + 95, 0);
     await scene(m, () => { for (const q of [...N.list]) N.remove(q); t = N.spawn(tr, true, s0, ['loko', 'vozen', 'vozen']); t.v = 27; t.stop = 2; p.warp(k[0], k[1]); p.h.visible = false; p.lock = true; });
@@ -65,7 +69,7 @@ export async function vlak(i: number, j: number) {
     await scene(m, () => { N.remove(t); p.h.visible = true; stand(Z.x, Z.z, Z.hx, Z.hz); p.yaw = Math.atan2(Z.hx - Z.x, Z.hz - Z.z); g.hour = (g.hour + (pres ? 0.7 : 0.35)) % 24; g.gfx.farDirty = true; });
   }); g.hud.toast(pick(VREC)); g.stats.vlak = (g.stats.vlak || 0) + 1;
 }
-const prestup = (i: number, j: number) => (i === 0 && j > 1) || (j === 0 && i > 1);
+const prestup = (i: number, j: number) => i !== 1 && j !== 1 && HLAV.includes(i) !== HLAV.includes(j);
 async function stanica(i: number) { const L = STAN.map((_, j) => j).filter((j) => j !== i), k = await g.hud.dialog('Pokladnica', pick(['Lístok za euro. Meškanie v cene.', 'Najbližší vlak ide hneď. Teda železničné hneď.']), [...L.map((j) => `${STAN[j].n}${prestup(i, j) ? ', s prestupom' : ''} (1 €)`), 'Len sa pozerám na vlaky.'], null, []); if (k < L.length) await vlak(i, L[k]); }
 /** rozhľadňa pri jazere: hore po schodoch, dole tiež */
 function rozhladna() {

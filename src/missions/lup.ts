@@ -46,7 +46,7 @@ const den = () => g.hud.big('SOBOTA, 10:05', 'víkendový príplatok už beží'
 /** oblečie partiu do bieleho; každý je Miloš */
 const milosovia = (m: Run, L: Human[]) => { for (const h of L) { biele(m, h); menovka(m, h); } };
 async function dodavka(m: Run) {
-  const p = P(), { zam, hak } = parta(); let c = m.car('aroma', 7203.4, 1033.4, -0.52, { plate: 71, vital: 'Dodávka dojazdila. Milošovia prišli peši a neskoro.' });
+  const p = P(), { zam, hak } = parta(); let c = m.car('aroma', 7203.4, 1033.4, -0.52, { plate: 47, vital: 'Dodávka dojazdila. Milošovia prišli peši a neskoro.' });
   await scene(m, () => { if (p.car) p.leave(true); g.hour = 10.08; const za = actor(m, zam, 7206, 1032, 0), ha = actor(m, hak, 7206, 1034, 0); milosovia(m, [p.h, za, ha]); g.peds.board(za, c); g.peds.board(ha, c); p.enter(c, true); p.yaw = -0.52; }); if (!m.retry) den();
   /* skutočný technik pri ceste: v bielom si ťa nikto nepomýli s cudzím */ const T = m.npc('technik1', 'Technik', { skin: 0xe8b896, top: 0xf1f1ec, bottom: 0xf1f1ec, shoes: 0x2a2c2e, hair: 0x3a2a1c, extra: 0x7a4fb0, face: 11, mask: 64 | 1, h: 1.06, wide: 1.06 }, 6892.6, 1108.4, 1.2, 'wave', { mute: true, voice: 0.35 }); T.ai.kind = 'free'; let po = false; m.on('tick', () => { if (!po && p.car && near(T.x, T.z) < 26) { po = true; chat(m, [['technik1', 'Nazdar, Miloš!'], ['dano', 'Nazdar, Miloš!']]); } });
   const vyr = rescue(m, c, () => lane(c.pos.x, c.pos.z, 6335.1, 1482.5), 100, 'Dodávka dostala *nový olej*. Voňavý.');

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { L, canvas, leafPixels } from '../core/assets';
+import { L, canvas, leafPixels, zahod } from '../core/assets';
 import { GeoBuf } from '../core/geobuf';
 import { CH, Tree, ckey, cof, town } from '../core/data';
 import { patched } from '../gfx/mat';
@@ -15,7 +15,7 @@ export async function loadLeaves() {
   const base: number[] = []; for (let i = 0; i < 8; i++) base.push(cov(d, w, h, i % 4, i >> 2, 1)); const mips: any[] = [{ data: d, width: w, height: h }]; let raw = d;
   while (w > 4) { const W = w >> 1, H = h >> 1, q = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let k = 0; k < 4; k++) q[(y * W + x) * 4 + k] = (raw[(y * 2 * w + x * 2) * 4 + k] + raw[(y * 2 * w + x * 2 + 1) * 4 + k] + raw[((y * 2 + 1) * w + x * 2) * 4 + k] + raw[((y * 2 + 1) * w + x * 2 + 1) * 4 + k] + 2) >> 2; raw = q; const o = q.slice(); if (W >= 16) for (let i = 0; i < 8; i++) { let lo = 0.5, hi = 6; for (let t = 0; t < 9; t++) { const m = (lo + hi) / 2; if (cov(q, W, H, i % 4, i >> 2, m) < base[i]) lo = m; else hi = m; } const s = W / 4; for (let y = (i >> 2) * s; y < ((i >> 2) + 1) * s; y++) for (let x = (i % 4) * s; x < ((i % 4) + 1) * s; x++) { const p = (y * W + x) * 4 + 3; o[p] = Math.min(255, q[p] * hi); } } mips.push({ data: o, width: W, height: H }); w = W; h = H; }
   mips.push({ data: new Uint8Array([128, 128, 128, 90, 128, 128, 128, 90]), width: 2, height: 1 }, { data: new Uint8Array([128, 128, 128, 90]), width: 1, height: 1 });
-  leafTex = new THREE.DataTexture(d, c.width, c.height, THREE.RGBAFormat); (leafTex as any).mipmaps = mips; leafTex.generateMipmaps = false; leafTex.magFilter = THREE.LinearFilter; leafTex.minFilter = THREE.LinearMipmapLinearFilter; leafTex.anisotropy = 4; leafTex.needsUpdate = true; leafU.uLeaf.value = leafTex;
+  leafTex = new THREE.DataTexture(d, c.width, c.height, THREE.RGBAFormat); (leafTex as any).mipmaps = mips; leafTex.generateMipmaps = false; leafTex.magFilter = THREE.LinearFilter; leafTex.minFilter = THREE.LinearMipmapLinearFilter; leafTex.anisotropy = 4; leafTex.needsUpdate = true; leafU.uLeaf.value = zahod(leafTex, () => { (leafTex as any).mipmaps = []; });
 }
 const WIND = `
 vec3 sway( vec3 p, vec3 wp, float k, float fl ) { float t = uTime * uWind.w; float a = sin( t * 1.1 + wp.x * .11 + wp.z * .13 ) + .5 * sin( t * 2.3 + wp.x * .31 ); p.xz += uWind.xy * a * k; p += fl * vec3( sin( t * 5.1 + wp.x * 2.1 + wp.y * 1.7 ), sin( t * 4.3 + wp.z * 2.3 ), cos( t * 4.7 + wp.y * 2.9 ) ); return p; }`;

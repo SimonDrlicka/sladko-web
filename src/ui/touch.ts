@@ -50,13 +50,31 @@ const SAY: [RegExp, string][] = [
   [/\*\[H\]\* trúbi/, '*[TRÚB]* trúbi'],
   [/Striedaj \*\[W\]\* a \*\[S\]\*: ťahaj páku vždy na opačnú stranu\. \*\[A\]\* a \*\[D\]\* prehodia koľaj/, 'Kývaj *páčkou* hore a dole, ťahaj páku vždy na opačnú stranu. Páčkou do strán prehodíš koľaj'],
   [/ \*\[G\]\* vypína sirénu\./, ''],
+  /* Senec */
+  [/\*\[X\]\* ponor, \*\[Medzerník\]\* hore, \*\[Shift\]\* kraul/, '*[PONOR]* dolu, *[HORE]* na hladinu, *[KRAUL]* rýchlejšie'],
+  [/\*\[X\]\* klesá, \*\[Medzerník\]\* stúpa, \*\[Shift\]\* zrýchli/, '*[PONOR]* klesá, *[HORE]* stúpa, *[KRAUL]* zrýchli'],
+  [/([Dd])rž \*\[X\]\*/, '$1rž *[PONOR]*'],
+  [/\*\[W\] \[S\]\* plyn, \*\[A\] \[D\]\* kormidlo, \*\[Shift\]\* turbo/, '*[PLYN]* a *[BRZDA]*, páčkou kormidluješ, *[TURBO]* zrýchli'],
+  [/držíš klávesom \*\[Shift\]\*/, 'držíš tlačidlom *[TURBO]*'],
+  [/\*\[W\] \[S\]\* plyn a brzda, \*\[H\]\* píšťala/, '*[PLYN]* a *[BRZDA]*, *[TRÚB]* píšťala'],
+  [/Šliap \*\[W\]\*, zatáčaj \[A\] a \[D\]/, 'Šliap *[PLYN]*, zatáčaj páčkou'],
+  [/\[Shift\] = šliapať naplno/, '[TURBO] = šliapať naplno'], [/Šliapať naplno \*\[Shift\]\*/, 'Šliapať naplno *[TURBO]*'],
+  [/\[Shift\] = turbo/, '[TURBO] zrýchli'],
+  [/\[Alt\] = tichá chôdza/, 'jemná páčka = tichá chôdza'], [/S \*\[Alt\]\* v brnení nerinčíš/, 'Jemnou páčkou v brnení nerinčíš'],
+  [/\*\[A\] \[D\]\* otáčky/, 'Páčka do strán mení otáčky'], [/rž \*\[D\]\*/, 'rž páčku *vpravo*'],
+  [/Vyrovnávaj \*\[A\]\* doľava a \*\[D\]\* doprava/, 'Vyrovnávaj *páčkou* doľava a doprava'],
+  [/lezieš \*\[W\]\*/, 'lezieš *páčkou hore*'], [/lez z podstavca \*\[W\]\*/, 'lez z podstavca *páčkou hore*'],
+  [/Pruh meníš \[A\] a \[D\]/, 'Pruh meníš páčkou do strán'], [/\[A\] \[D\] mení \*pruh\*/, 'Páčka do strán mení *pruh*'], [/\[A\] \[D\] mení pruh, \[W\] zrýchli/, 'Páčka do strán mení pruh, hore zrýchli'],
+  [/\[A\] a \[D\] ťa vynesú \*na stenu\*\. Drž sa bločkov\. \[W\] zrýchli, \[S\] brzdí/, 'Páčka do strán ťa vynesie *na stenu*. Drž sa bločkov. Páčkou hore zrýchliš, dole brzdíš'],
+  [/\[A\] \[D\] ťa vynesú na stenu, \[W\] zrýchli/, 'Páčka do strán ťa vynesie na stenu, hore zrýchli'],
+  [/Rozbehni sa s \[Shift\]\. Vo vzduchu ťa \*\[A\]\* a \*\[D\]\* roztočia/, 'Rozbehni sa s [TURBO]. Vo vzduchu ťa roztočí *páčka*'],
   [/Mier \*myšou\*, strieľaj \*ľavým tlačidlom\* alebo \[E\]/, 'Mier *ťahom vpravo*, strieľaj tlačidlom *[ÚDER]*'],
 ];
 const NAME: Record<string, string> = { W: 'PLYN', S: 'BRZDA', medzerník: 'SKOK', T: 'TEL', M: 'MAPA', R: 'E', Shift: 'NITRO', Esc: 'II' };
 /** klávesy v textoch prepíše na názvy dotykových tlačidiel */
 export const tk = (s: string) => { if (!TCH) return s; for (const [a, b] of SAY) s = s.replace(a, b); return s.replace(/\[([^\]]{1,9})\]/g, (m, k) => (NAME[k] ? `[${NAME[k]}]` : m)); };
 
-export const KEYS_T = `<table><tr><td>ľavá páčka</td><td>chôdza a volant, za okraj páčky beh</td></tr><tr><td>ťah vpravo</td><td>kamera</td></tr><tr><td>[PLYN] [BRZDA] [RUČNÁ]</td><td>jazda</td></tr><tr><td>[F]</td><td>nastúpiť / vystúpiť</td></tr><tr><td>[E]</td><td>rozhovor, obchod, misia. V prevrátenom aute podržať, v misii aj v zaseknutom</td></tr><tr><td>[SIRÉNA] [VODA]</td><td>hasičské auto, mieri sa ťahom vpravo</td></tr><tr><td>[SKOK]</td><td>skok, pri plote ho preskočíš</td></tr><tr><td>[ÚDER] [ZBRAŇ] [MIERIŤ]</td><td>úder / hod / streľba, výmena zbrane, mierenie Repometom</td></tr><tr><td>[MAPA]</td><td>ťuknutie nastaví trasu, dvoma prstami priblížiš</td></tr><tr><td>[TEL]</td><td>telefón: úlohy, auto, taxi, vrecká, Strít Vjú, rádio, uloženie</td></tr><tr><td>[II]</td><td>pauza</td></tr></table><p>Na šírku sa hrá lepšie. Celú obrazovku zapneš v nastaveniach, ak ju prehliadač dovolí.</p>`;
+export const KEYS_T = `<table><tr><td>ľavá páčka</td><td>chôdza a volant, za okraj páčky beh</td></tr><tr><td>ťah vpravo</td><td>kamera</td></tr><tr><td>[PLYN] [BRZDA] [RUČNÁ]</td><td>jazda</td></tr><tr><td>[F]</td><td>nastúpiť / vystúpiť</td></tr><tr><td>[E]</td><td>rozhovor, obchod, misia. V prevrátenom aute podržať, v misii aj v zaseknutom</td></tr><tr><td>[PONOR] [HORE] [KRAUL]</td><td>plávanie a potápanie, vo vode aj na člne [TURBO]</td></tr><tr><td>[SIRÉNA] [VODA]</td><td>hasičské auto, mieri sa ťahom vpravo</td></tr><tr><td>[SKOK]</td><td>skok, pri plote ho preskočíš</td></tr><tr><td>[ÚDER] [ZBRAŇ] [MIERIŤ]</td><td>úder / hod / streľba, výmena zbrane, mierenie Repometom</td></tr><tr><td>[MAPA]</td><td>ťuknutie nastaví trasu, dvoma prstami priblížiš</td></tr><tr><td>[TEL]</td><td>telefón: úlohy, auto, taxi, vrecká, Strít Vjú, rádio, uloženie</td></tr><tr><td>[II]</td><td>pauza</td></tr></table><p>Na šírku sa hrá lepšie. Celú obrazovku zapneš v nastaveniach, ak ju prehliadač dovolí.</p>`;
 
 type Btn = [string, string];
 const SYS: Btn[] = [['MAPA', 'KeyM'], ['TEL', 'KeyT'], ['II', 'KeyP']], top = (a: Btn, d: Btn, e: Btn, f: Btn): Btn[] => [a, ['F', 'KeyF'], ['E', 'KeyE'], d, e, f, ...SYS];
@@ -66,6 +84,8 @@ const SET: Record<string, Btn[]> = {
   nitro: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['RUČNÁ', 'Space'], ['NITRO', 'ShiftLeft']),
   voda: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['SIRÉNA', 'KeyG'], ['VODA', 'KeyX']),
   fly: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['STÚPAŤ', 'Space'], ['KLESAŤ', 'ShiftLeft']),
+  plav: top(['PONOR', 'KeyX'], ['', ''], ['KRAUL', 'ShiftLeft'], ['HORE', 'Space']),
+  lod: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['TRÚB', 'KeyH'], ['TURBO', 'ShiftLeft']),
 };
 const key = (t: string, code: string) => dispatchEvent(new KeyboardEvent(t, { code }));
 function press(a: string) { const I = g.input as any, T = I.touch; if (a === 'gas') T.gas = 1; else if (a === 'brk') T.brk = 1; else if (a === 'hit') { I.btn |= 1; I.bHit |= 1; } else if (a === 'aim') I.btn ^= 4; else if (a === 'next') g.player.next(1); else key('keydown', a); }
@@ -90,8 +110,8 @@ export function touchUi() {
   const B = [...d.querySelectorAll('button')], act: string[] = [], held = new Map<HTMLElement, string>();
   B.forEach((b, i) => { b.onpointerdown = (e) => { e.preventDefault(); held.set(b, act[i]); press(act[i]); }; b.onpointerup = b.onpointercancel = b.onpointerleave = b.onlostpointercapture = () => { const a = held.get(b); if (a) { held.delete(b); release(a); } }; });
   let was = ''; const label = () => {
-    const p = g.player; if (!p) return; const W = p.weapon === 3, m = T.fly ? 'fly' : p.car && !p.seat ? (p.car.s.id === 'hasic' ? 'voda' : g.save?.flags?.nitro && !p.car.s.body ? 'nitro' : 'car') : 'foot', n = m + p.weapon + (g.input.btn & 4) + Object.values(p.has).join() + p.inv.petardy; if (n === was) return; was = n;
-    SET[m].forEach(([t, a], i) => { act[i] = a; B[i].textContent = t; B[i].classList.toggle('no', (a === 'aim' && !W) || (a === 'next' && !p.weapon && !Object.values(p.has).some(Boolean) && !p.inv.petardy)); B[i].classList.toggle('on', a === 'aim' && !!(g.input.btn & 4)); }); if ((m !== 'foot' || !W) && g.input.btn & 4) g.input.btn &= ~4;
+    const p = g.player; if (!p) return; const W = p.weapon === 3, m = T.fly ? 'fly' : p.lod ? 'lod' : p.jaz ? 'plav' : p.car && !p.seat ? (p.car.s.id === 'hasic' ? 'voda' : g.save?.flags?.nitro && !p.car.s.body ? 'nitro' : 'car') : 'foot', n = m + p.weapon + (g.input.btn & 4) + Object.values(p.has).join() + p.inv.petardy; if (n === was) return; was = n;
+    SET[m].forEach(([t, a], i) => { act[i] = a; B[i].textContent = t; B[i].classList.toggle('no', !a || (a === 'aim' && !W) || (a === 'next' && !p.weapon && !Object.values(p.has).some(Boolean) && !p.inv.petardy)); B[i].classList.toggle('on', a === 'aim' && !!(g.input.btn & 4)); }); if ((m !== 'foot' || !W) && g.input.btn & 4) g.input.btn &= ~4;
   }; label(); setInterval(label, 120);
   // výzva „[E] …“ sa dá aj ťuknúť
   const c = document.getElementById('act')!; c.onclick = () => { const a = c.querySelector('.k')?.textContent === 'F' ? 'KeyF' : 'KeyE'; key('keydown', a); setTimeout(() => key('keyup', a), 80); };

@@ -1,0 +1,1 @@
+[out:json][timeout:240];( way(48.1700,17.3300,48.2700,17.6100); relation(48.1700,17.3300,48.2700,17.6100)["type"~"multipolygon|building|route|site|restriction"]; node(48.1700,17.3300,48.2700,17.6100)[~"."~"."]; );out body;>;out skel qt;

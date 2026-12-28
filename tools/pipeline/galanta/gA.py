@@ -10,7 +10,7 @@ def ni(s):
     return nid[s]
 DRIV={'motorway':(11.4,0),'motorway_link':(5.8,0),'primary':(10.5,0),'primary_link':(5.6,0),'secondary':(8,1),'secondary_link':(5.5,1),'tertiary':(6.8,1),'tertiary_link':(5.5,1),'residential':(5.6,2),'living_street':(5,2),'unclassified':(5.4,2),'service':(4.0,3),'track':(2.8,4),'construction':(5,3)}
 geom=lambda w:[N[i] for i in w['nodes'] if i in N]; hw=lambda w:w.get('tags',{}).get('highway')
-ways=[w for w in W.values() if hw(w) in DRIV and w['tags'].get('area')!='yes' and len(geom(w))>1 and w['tags'].get('tunnel') not in('yes',) and LineString(geom(w)).intersects(WO)]
+ways=[w for w in W.values() if hw(w) in DRIV and w['tags'].get('area')!='yes' and len(geom(w))>1 and w['tags'].get('tunnel') not in('yes',) and w['id'] not in VYNECHAJ and LineString(geom(w)).intersects(WO)]
 # --- šírka a odtieň vozovky zo snímky
 sm=Smp(.3); meas={}
 def measure(w):

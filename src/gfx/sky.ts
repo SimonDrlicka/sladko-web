@@ -3,7 +3,7 @@ import { G } from './shaders';
 import { clamp, lerp, smooth } from '../core/util';
 
 const FRAG = `
-uniform sampler2D uNoise; uniform vec3 uZen, uMid, uHor, uSunDir, uSunCol, uGnd, uMoonDir; uniform vec4 uCld; uniform float uTime, uNight, uEnv, uDay; varying vec3 vD;
+uniform sampler2D uNoise; uniform vec3 uZen, uMid, uHor, uSunDir, uSunCol, uGnd, uMoonDir; uniform vec4 uCld, uPod; uniform float uTime, uNight, uEnv, uDay; varying vec3 vD;
 float h2( vec3 p ) { p = fract( p * .3183099 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float dens( vec2 p ) { float a = texture2D( uNoise, p * .085 ).r, b = texture2D( uNoise, p * .27 + .4 ).g, c = texture2D( uNoise, p * .9 + .1 ).b; float n = a * .62 + b * .28 + c * .12; return smoothstep( 1.02 - uCld.x * .72, 1.24 - uCld.x * .72, n + .22 ); }
 void main() {
@@ -33,6 +33,7 @@ void main() {
     float az = atan( d.z, d.x ); float sk = .05 + .10 * texture2D( uNoise, vec2( az * .7, .3 ) ).r + .05 * step( .5, fract( az * 5.3 ) ) * texture2D( uNoise, vec2( floor( az * 5.3 ) * .13, .7 ) ).g; vec3 hc = mix( vec3( .045, .07, .03 ), vec3( .30, .27, .22 ), step( .52, texture2D( uNoise, vec2( floor( az * 5.3 ) * .173, .1 ) ).b ) ) * ( dot( uMid, vec3( .5 ) ) + dot( uSunCol, vec3( .09 ) ) );
     c = mix( c, hc, smoothstep( sk + .012, sk - .012, d.y ) ); c = mix( c, uGnd, smoothstep( .0, -.03, d.y ) ); c += vec3( .017, .024, .042 ) * uNight * ( .45 + .55 * smoothstep( -.2, .5, d.y ) ); // mesačná noc: tma, v ktorej sa ešte dá hrať
   } else if ( d.y < 0. ) c = mix( uHor, uGnd, smoothstep( 0., -.12, d.y ) );
+  if ( uPod.w > 0. ) c = mix( uPod.rgb, c, smoothstep( .42, .72, d.y ) ); // pod hladinou: šikmo vidno len zákal, obloha iba nad hlavou
   gl_FragColor = vec4( max( c, 0. ), 1. );
 }`;
 
@@ -53,14 +54,14 @@ export const WEATHER: Record<string, Weather> = {
 };
 const PRACH = new THREE.Color();
 export class Sky {
-  mesh: THREE.Mesh; envScene = new THREE.Scene(); hour = 10; w: Weather = { ...WEATHER.jasno }; target: Weather = WEATHER.jasno; exposure = 1; sunLight = new THREE.Color(); lightDir = new THREE.Vector3(); alt = 45; /** čierny prach z haldy, 0 až 1: zakryje všetko, čo je ďalej než pár metrov */ prach = 0; env: THREE.WebGLRenderTarget | null = null; flash = 0; /** pod zemou: bez slnka, mesiaca a oblohy */ under = false;
+  mesh: THREE.Mesh; envScene = new THREE.Scene(); hour = 10; w: Weather = { ...WEATHER.jasno }; target: Weather = WEATHER.jasno; exposure = 1; sunLight = new THREE.Color(); lightDir = new THREE.Vector3(); alt = 45; /** čierny prach z haldy, 0 až 1: zakryje všetko, čo je ďalej než pár metrov */ prach = 0; env: THREE.WebGLRenderTarget | null = null; flash = 0; /** pod zemou: bez slnka, mesiaca a oblohy */ under = false; /** ako hlboko pod hladinou jazera je kamera; 0 = nad vodou */ voda = 0;
   private pm: THREE.PMREMGenerator; private envT = 0; private envKey = ''; private envA = 99;
   U: any;
   constructor(private r: THREE.WebGLRenderer) {
     const col = () => ({ value: new THREE.Color() });
-    this.U = { uNoise: G.uNoise, uZen: col(), uMid: col(), uHor: col(), uSunCol: col(), uGnd: col(), uSunDir: G.uSunDir, uMoonDir: { value: new THREE.Vector3(-0.5, 0.6, 0.4).normalize() }, uCld: { value: new THREE.Vector4() }, uTime: G.uTime, uNight: G.uNight, uDay: G.uDay, uEnv: { value: 0 } };
+    this.U = { uNoise: G.uNoise, uZen: col(), uMid: col(), uHor: col(), uSunCol: col(), uGnd: col(), uSunDir: G.uSunDir, uMoonDir: { value: new THREE.Vector3(-0.5, 0.6, 0.4).normalize() }, uCld: { value: new THREE.Vector4() }, uTime: G.uTime, uNight: G.uNight, uDay: G.uDay, uEnv: { value: 0 }, uPod: { value: new THREE.Vector4(0, 0, 0, 0) } };
     const VS = 'varying vec3 vD; void main() { vD = ( modelMatrix * vec4( position, 0. ) ).xyz; vec4 p = projectionMatrix * vec4( mat3( viewMatrix ) * vD, 1. ); gl_Position = p.xyww; }';
-    const geo = new THREE.SphereGeometry(10, 48, 32), mk = (env: number) => { const m = new THREE.ShaderMaterial({ uniforms: { ...this.U, uEnv: { value: env } }, vertexShader: VS, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, depthTest: env ? false : true, depthFunc: THREE.LessEqualDepth, fog: false }); m.onBeforeCompile = () => {}; m.customProgramCacheKey = () => 'sky'; return m; };
+    const geo = new THREE.SphereGeometry(10, 48, 32), mk = (env: number) => { const m = new THREE.ShaderMaterial({ uniforms: { ...this.U, uEnv: { value: env }, ...(env ? { uPod: { value: new THREE.Vector4(0, 0, 0, 0) } /* svetlo oblohy sa počíta vždy ako nad vodou; bez núl by štvrtá zložka bola 1 a tiene by sčerneli */ } : {}) }, vertexShader: VS, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, depthTest: env ? false : true, depthFunc: THREE.LessEqualDepth, fog: false }); m.onBeforeCompile = () => {}; m.customProgramCacheKey = () => 'sky'; return m; };
     this.mesh = new THREE.Mesh(geo, mk(0)); this.mesh.frustumCulled = false; this.mesh.renderOrder = 900; const e = new THREE.Mesh(geo, mk(1)); e.frustumCulled = false; this.envScene.add(e); this.pm = new THREE.PMREMGenerator(r);
   }
   /** hour 0..24 */
@@ -79,6 +80,7 @@ export class Sky {
     G.uFogCol.value.copy(U.uHor.value).lerp(U.uMid.value, 0.45).multiplyScalar(0.92 * (1 - 0.34 * dayK)); G.uFogSun.value.copy(U.uHor.value).lerp(this.sunLight, 0.22).multiplyScalar(1 - 0.34 * dayK); G.uFogP.value.x = 0.00021 * w.fog * (1 + 0.8 * (1 - smooth(0, 20, this.alt)));
     if (this.prach > 0.002) { const k = this.prach, s = 0.02 + 0.98 * dayK, q = 1 - (1 - k) * (1 - k); PRACH.setRGB(0.046 * s, 0.046 * s, 0.047 * s); for (const c of [U.uZen.value, U.uMid.value, U.uHor.value, U.uSunCol.value, G.uFogCol.value, G.uFogSun.value]) (c as THREE.Color).lerp(PRACH, q); U.uCld.value.multiplyScalar(1 - q); this.sunLight.multiplyScalar(1 - 0.75 * k); G.uFogP.value.x = lerp(G.uFogP.value.x, 0.1, k * k); }
     this.exposure = lerp(A.ex, B.ex, f) * lerp(1, 1.35, w.over); G.uWet.value = lerp(G.uWet.value, w.rain > 0.5 ? 1 : 0, force ? 1 : 1 - Math.exp(-dt * (w.rain > 0.5 ? 0.12 : 0.03)));
+    this.U.uPod.value.w = 0; if (this.voda > 0) { /* kamera je pod hladinou jazera: zelenomodrý zákal, ktorý s hĺbkou tmavne */ const d = Math.exp(-this.voda * 0.13), l = 0.05 + 0.95 * dayK; G.uFogCol.value.setRGB(0.012 + 0.03 * d, 0.075 + 0.13 * d, 0.085 + 0.12 * d).multiplyScalar(l * (0.35 + 0.65 * d)); G.uFogSun.value.copy(G.uFogCol.value).multiplyScalar(1.35); G.uFogP.value.x = 0.052 + 0.02 * night; this.sunLight.multiplyScalar(0.62 * d); this.exposure *= 1.12; { const f = G.uFogCol.value; this.U.uPod.value.set(f.r, f.g, f.b, 1); } }
     if (this.under) { this.sunLight.setRGB(0, 0, 0); G.uSunCol.value.setRGB(0, 0, 0); this.lightDir.set(0, 1, 0); G.uFogCol.value.setRGB(0.003, 0.004, 0.003); G.uFogSun.value.copy(G.uFogCol.value); G.uFogP.value.x = 0.017; this.exposure = 2.5; } this.mesh.visible = !this.under;
     const key = `${Math.round(this.alt * (this.alt < 12 && this.alt > -12 ? 1.2 : 0.35))}|${(w.over * 6) | 0}|${(w.cloud * 3) | 0}`; this.envT -= dt;
     if (force || (key !== this.envKey && (this.envT < 0 || Math.abs(this.alt - this.envA) > 5))) { /* skok v čase (misia, spánok): svetlo oblohy sa zmení hneď */ this.envKey = key; this.envT = 2.5; this.envA = this.alt; const old = this.env; this.env = this.pm.fromScene(this.envScene, 0, 0.1, 100, { size: 128 }); scene.environment = this.env.texture; old?.dispose(); }

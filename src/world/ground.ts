@@ -6,37 +6,42 @@ import { Region, decalMaterial, groundMaterial, patched, roadMaterial, uberMater
 import { DEC, decalAtlas } from './decals';
 import { hash2, rng } from '../core/util';
 import type { Gfx } from '../gfx/renderer';
-import { EAST, chunksOf, mapa, outside } from '../core/area';
-import { fieldG, fieldS } from './fields';
+import { EAST, type Mapa, chunksOf, mapa, outside } from '../core/area';
+import { fieldG, fieldN, fieldS } from './fields';
 import { nadGround } from './nadjazd';
+import { dnoMat, hladinaMat } from './jazero';
+import { HJ, dnoSiet } from '../core/jaz';
 
 export const SURF: { l: number; c: number; y: number; r: number; k: number }[] = [
   { l: L.asphalt, c: 0x817f7a, y: 0.022, r: 112, k: 180 }, { l: L.asphalt, c: 0x817f7a, y: 0.022, r: 112, k: 180 }, { l: L.concreteRoad, c: 0x97938a, y: 0.022, r: 118, k: 190 }, { l: L.asphalt, c: 0x85827d, y: 0.016, r: 115, k: 200 },
   { l: L.pavers, c: 0x97938b, y: 0.06, r: 120, k: 90 }, { l: L.dirt, c: 0x8b7f6a, y: 0.007, r: 128, k: 230 }, { l: L.concreteRoad, c: 0x918c83, y: 0.012, r: 120, k: 160 }, { l: L.pavers, c: 0x9f9890, y: 0.06, r: 118, k: 60 }, { l: L.ballast, c: 0x7d746a, y: 0.05, r: 128, k: 120 },
 ];
-const REG: Record<string, [number, number, number, number]> = { town: [-1800, -1000, 3000, 2200], vincov: [1800, -1000, 1000, 1000], maca: [-800, -2600, 1600, 1000], dvor: [-4000, -1800, 1000, 1000], kosuty: [400, 2600, 1800, 1900], world: [-4000, -2800, 7400, 5600], juh: [-4000, 2600, 7400, 2600], gal: [EAST, -4000, 5800, 7000], g1: [4400, 800, 2000, 2000], g2: [6400, 800, 2000, 2000], g3: [4400, -1200, 2000, 2000], g4: [6400, -1200, 2000, 2000], g5: [8400, -600, 800, 1600], gan: [5000, -4000, 1800, 2800], ser: [2600, -11800, 6400, 10400], s1: [5000, -9800, 2000, 2000], s2: [7000, -9800, 2000, 2000], s3: [6000, -11800, 2000, 2000], s4: [6400, -7800, 2600, 1800], s5: [2600, -5400, 2200, 2000] };
-/** podrobné snímky Galanty, Gáne a Serede: načítajú sa pri hráčovi a v diaľke sa uvoľnia; obrázok presahuje územie o PAD metrov, aby medzi nimi nebol šev */
-const LG = ['g1', 'g2', 'g3', 'g4', 'g5', 'gan'], LS = ['s1', 's2', 's3', 's4', 's5'], LAZY = [...LG, ...LS], PAD = 64, HRUBA = ['world', 'juh', 'gal', 'ser'];
-const regOf = (x: number, z: number) => { const M = mapa(x, z); if (M) { for (const k of M === 1 ? LG : LS) { const r = REG[k]; if (x >= r[0] && z >= r[1] && x < r[0] + r[2] && z < r[1] + r[3]) return k; } return M === 1 ? 'gal' : 'ser'; } for (const k of ['town', 'vincov', 'maca', 'dvor', 'kosuty']) { const r = REG[k]; if (x >= r[0] && z >= r[1] && x < r[0] + r[2] && z < r[1] + r[3]) return k; } return z >= 2800 ? 'juh' : 'world'; };
+const REG: Record<string, [number, number, number, number]> = { town: [-1800, -1000, 3000, 2200], vincov: [1800, -1000, 1000, 1000], maca: [-800, -2600, 1600, 1000], dvor: [-4000, -1800, 1000, 1000], kosuty: [400, 2600, 1800, 1900], world: [-4000, -2800, 7400, 5600], juh: [-4000, 2600, 7400, 2600], gal: [EAST, -4000, 5800, 7000], g1: [4400, 800, 2000, 2000], g2: [6400, 800, 2000, 2000], g3: [4400, -1200, 2000, 2000], g4: [6400, -1200, 2000, 2000], g5: [8400, -600, 800, 1600], gan: [5000, -4000, 1800, 2800], ser: [2600, -11800, 6400, 10400], s1: [5000, -9800, 2000, 2000], s2: [7000, -9800, 2000, 2000], s3: [6000, -11800, 2000, 2000], s4: [6400, -7800, 2600, 1800], s5: [2600, -5400, 2200, 2000],
+  sen: [-21200, -5600, 17200, 7000], n1: [-19800, -3600, 1800, 2400], n2: [-18000, -3600, 1800, 2400], n3: [-19800, -1200, 1800, 2400], n4: [-18000, -1200, 1800, 2400], n5: [-16200, -2400, 1800, 2400], n6: [-16200, 0, 3400, 1200], n7: [-14400, -2400, 1600, 2400], n8: [-21200, -5600, 2400, 3200], n9: [-18800, -5600, 2400, 2000], p1: [-12800, -2000, 2400, 2600], p2: [-10400, -1600, 2400, 2600], p3: [-8000, -1200, 2000, 2400], p4: [-6000, -800, 2000, 2200] };
+/** podrobné snímky Galanty, Gáne, Serede a Senca: načítajú sa pri hráčovi a v diaľke sa uvoľnia; obrázok presahuje územie o PAD metrov, aby medzi nimi nebol šev */
+const LG = ['g1', 'g2', 'g3', 'g4', 'g5', 'gan'], LS = ['s1', 's2', 's3', 's4', 's5'], LN = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'p1', 'p2', 'p3', 'p4'], LAZY = [...LG, ...LS, ...LN], PAD = 64, HRUBA = ['world', 'juh', 'gal', 'ser', 'sen'];
+/** hrubá snímka mapy a mapa, do ktorej podrobná snímka patrí */
+const ZAKL = ['world', 'gal', 'ser', 'sen'], PODR = [[], LG, LS, LN], mapOf = (k: string) => (k === 'gal' || LG.includes(k) ? 1 : k === 'ser' || LS.includes(k) ? 2 : k === 'sen' || LN.includes(k) ? 3 : 0);
+const regOf = (x: number, z: number) => { const M = mapa(x, z); if (M) { for (const k of PODR[M]) { const r = REG[k]; if (x >= r[0] && z >= r[1] && x < r[0] + r[2] && z < r[1] + r[3]) return k; } return ZAKL[M]; } for (const k of ['town', 'vincov', 'maca', 'dvor', 'kosuty']) { const r = REG[k]; if (x >= r[0] && z >= r[1] && x < r[0] + r[2] && z < r[1] + r[3]) return k; } return z >= 2800 ? 'juh' : 'world'; };
 export interface TriData { v: Float32Array; i: Uint32Array }
 
 export class Ground {
-  group = new THREE.Group(); mats: any = {}; uber = uberMaterial(); decal: THREE.Material; mark: THREE.Material; regions: Record<string, Region> = {}; waterMat: THREE.Material;
-  async load() { await Promise.all(Object.keys(REG).map(async (k) => { if (LAZY.includes(k)) return; const r = REG[k]; this.regions[k] = { tex: await loadTex(`data/ground_${k}.webp`), x0: r[0], z0: r[1], w: r[2], h: r[3] }; })); for (const k of LG) this.regions[k] = { ...this.regions.gal }; for (const k of LS) this.regions[k] = { ...this.regions.ser }; }
+  group = new THREE.Group(); mats: any = {}; uber = uberMaterial(); decal: THREE.Material; mark: THREE.Material; regions: Record<string, Region> = {}; waterMat: THREE.Material; jazMat: THREE.Material; dnoMat: THREE.Material;
+  async load() { await Promise.all(Object.keys(REG).map(async (k) => { if (LAZY.includes(k)) return; const r = REG[k]; this.regions[k] = { tex: await loadTex(`data/ground_${k}.webp`), x0: r[0], z0: r[1], w: r[2], h: r[3] }; })); for (const k of LAZY) this.regions[k] = { ...this.regions[ZAKL[mapOf(k)]] }; }
   private lz: Record<string, { on: boolean; tex: THREE.Texture | null }> = {}; private meshes: { m: THREE.Mesh; x: number; z: number; r: number; far: number }[] = [];
   /** dočíta podrobnú snímku okolia; čiary, obrubníky a cesty v diaľke skryje */
   update(p: THREE.Vector3) {
     for (const k of LAZY) {
       const r = REG[k], d = Math.hypot(Math.max(r[0] - p.x, 0, p.x - r[0] - r[2]), Math.max(r[1] - p.z, 0, p.z - r[1] - r[3])), o = (this.lz[k] ??= { on: false, tex: null }); const put = (t: THREE.Texture, a: number, b: number, w: number, h: number) => { for (const q of ['g', 'r']) { const U = this.mats[q + k]?.userData.reg; if (U) { U.uMapR.value = t; U.uXfR.value.set(a, b, 1 / w, 1 / h); } } };
       if (!o.on && d < 900) { o.on = true; void loadTex(`data/ground_${k}.webp`).then((t) => { if (!o.on) return t.dispose(); o.tex = t; put(t, r[0] - PAD, r[1] - PAD, r[2] + PAD * 2, r[3] + PAD * 2); }).catch(() => (o.on = false)); }
-      else if (o.on && d > 1800) { o.on = false; const G = LG.includes(k) ? 'gal' : 'ser', g = REG[G]; put(this.regions[G].tex, g[0], g[1], g[2], g[3]); o.tex?.dispose(); o.tex = null; }
+      else if (o.on && d > 1800) { o.on = false; const G = ZAKL[mapOf(k)], g = REG[G]; put(this.regions[G].tex, g[0], g[1], g[2], g[3]); o.tex?.dispose(); o.tex = null; }
     }
     for (const q of this.meshes) q.m.visible = Math.hypot(q.x - p.x, q.z - p.z) - q.r < q.far * (p.y > 60 ? 2.5 : 1);
   }
   /** celý terén naraz (málo vrcholov), zlúčený po 400 m blokoch */
-  *build(scene: THREE.Scene, gfx: Gfx, map: 0 | 1 | 2 = 0) {
-    const S = new Map<string, { b: GeoBuf; m: THREE.Material; ox: number; oz: number; sh: boolean; ord: number; k: string }>(); if (!this.decal) { const at = decalAtlas(); this.decal = decalMaterial(at, 0); this.mark = decalMaterial(at, 1); this.waterMat = waterMaterial(); } const mark = this.mark;
-    const buf = (kind: string, reg: string, x: number, z: number, B = 400) => { const bx = Math.floor(x / B), bz = Math.floor(z / B), k = `${kind}|${reg}|${bx}|${bz}`; let o = S.get(k); if (!o) { const R = this.regions, mk = kind + reg, E = reg === 'gal' || LG.includes(reg), N = reg === 'ser' || LS.includes(reg), far = E ? R.gal : N ? R.ser : reg === 'kosuty' || reg === 'juh' ? R.juh : R.world, det = HRUBA.includes(reg) ? undefined : R[reg]; const m = kind === 'g' || kind === 'G' ? (this.mats['g' + reg] ??= groundMaterial(far, det, E ? fieldG : N ? fieldS : undefined)) : kind === 'r' ? (this.mats[mk] ??= roadMaterial(far, det)) : kind === 'd' ? this.decal : kind === 'm' ? mark : kind === 'w' ? this.waterMat : this.uber; S.set(k, (o = { b: new GeoBuf(512), m, ox: bx * B, oz: bz * B, sh: true, ord: kind === 'd' ? 2 : kind === 'm' ? 3 : 0, k: kind })); } return o; };
+  *build(scene: THREE.Scene, gfx: Gfx, map: Mapa = 0) {
+    const S = new Map<string, { b: GeoBuf; m: THREE.Material; ox: number; oz: number; sh: boolean; ord: number; k: string }>(); if (!this.decal) { const at = decalAtlas(); this.decal = decalMaterial(at, 0); this.mark = decalMaterial(at, 1); this.waterMat = waterMaterial(); this.jazMat = hladinaMat(); this.dnoMat = dnoMat(); } const mark = this.mark;
+    const buf = (kind: string, reg: string, x: number, z: number, B = 400) => { const bx = Math.floor(x / B), bz = Math.floor(z / B), k = `${kind}|${reg}|${bx}|${bz}`; let o = S.get(k); if (!o) { const R = this.regions, mk = kind + reg, M = mapOf(reg), far = M ? R[ZAKL[M]] : reg === 'kosuty' || reg === 'juh' ? R.juh : R.world, det = HRUBA.includes(reg) ? undefined : R[reg]; const m = kind === 'g' || kind === 'G' ? (this.mats['g' + reg] ??= groundMaterial(far, det, [undefined, fieldG, fieldS, fieldN][M])) : kind === 'r' ? (this.mats[mk] ??= roadMaterial(far, det)) : kind === 'd' ? this.decal : kind === 'm' ? mark : kind === 'w' ? this.waterMat : kind === 'j' ? this.jazMat : kind === 'b' ? this.dnoMat : this.uber; S.set(k, (o = { b: new GeoBuf(512), m, ox: bx * B, oz: bz * B, sh: true, ord: kind === 'd' ? 2 : kind === 'm' ? 3 : kind === 'j' ? 1 : 0, k: kind })); } return o; };
     const rel = (r: Float32Array, ox: number, oz: number) => { const o = new Float32Array(r.length); for (let i = 0; i < r.length; i += 2) { o[i] = r[i] - ox; o[i + 1] = r[i + 1] - oz; } return o; };
     // základ: všetky bloky mapy
     const list: [number, number][] = map ? chunksOf(map) : []; if (!map) for (let cx = -20; cx < 17; cx++) for (let cz = -14; cz < 26; cz++) list.push([cx, cz]); let ni = 0;
@@ -44,7 +49,8 @@ export class Ground {
       const x = cx * CH, z = cz * CH, c = town.chunk(cx, cz), rg = regOf(x + 1, z + 1), G = buf('g', rg, x, z, HRUBA.includes(rg) ? 800 : 400);
       if (c.gnd) for (const p of c.gnd) G.b.poly(rel(p.ring, G.ox, G.oz), 0, p.holes.map((h) => rel(h, G.ox, G.oz))); else G.b.poly([x - G.ox, z - G.oz, x + CH - G.ox, z - G.oz, x + CH - G.ox, z + CH - G.oz, x - G.ox, z + CH - G.oz], 0);
       for (const s of c.slope) this.slope(G.b, s, G.ox, G.oz);
-      for (const w of c.wat) { const W = buf('w', '', x, z); W.b.poly(rel(w.ring, W.ox, W.oz), w.k ? -0.55 : -1.05, w.holes.map((h) => rel(h, W.ox, W.oz))); }
+      if (c.wat.some((w) => w.k === 2)) { const B = buf('b', '', x, z); dnoSiet(cx, cz, B.b, B.ox, B.oz); }
+      for (const w of c.wat) { if (w.k === 2) { const J = buf('j', '', x, z, 800); J.b.poly(rel(w.ring, J.ox, J.oz), HJ, w.holes.map((h) => rel(h, J.ox, J.oz))); continue; } const W = buf('w', '', x, z); W.b.poly(rel(w.ring, W.ox, W.oz), w.k ? -0.55 : -1.05, w.holes.map((h) => rel(h, W.ox, W.oz))); }
       if (c.surf.length) {
         const R = buf('r', rg, x, z);
         for (const s of c.surf) { const f = SURF[s.m], ring = rel(s.ring, R.ox, R.oz), hs = s.holes.map((h) => rel(h, R.ox, R.oz)); const v = hash2(s.ring[0] * 7, s.ring[1] * 7); R.b.mat(s.l ?? f.l, s.c ?? f.c, f.r, s.q && s.m === 2 ? 201 : f.k).shade(0.97 + v * 0.06); R.b.poly(ring, s.y ?? f.y, hs); if ((s.y ?? f.y) > 0.04) { R.b.ao = 190; for (const q of [ring, ...hs]) for (let i = 0; i < q.length; i += 2) { const j = (i + 2) % q.length; R.b.wall(q[i], q[i + 1], q[j], q[j + 1], -0.05, f.y); } R.b.ao = 255; } }
@@ -56,13 +62,13 @@ export class Ground {
     }
     this.okolie(buf, map);
     this.scatter(buf, map); if (map) nadGround((k, x, z) => buf(k, k === 'r' || k === 'G' ? regOf(x, z) : '', x, z), map); yield; let nm = 0;
-    for (const o of S.values()) { const g = o.b.geometry(); if (!g) continue; const m = new THREE.Mesh(g, o.m); m.position.set(o.ox, 0, o.oz); m.receiveShadow = true; m.castShadow = o.k === 'G' || o.k === 'U'; m.renderOrder = o.ord; m.matrixAutoUpdate = false; m.updateMatrix(); this.group.add(m); if (o.k !== 'g' && o.k !== 'w') { g.computeBoundingSphere(); const s = g.boundingSphere!; this.meshes.push({ m, x: o.ox + s.center.x, z: o.oz + s.center.z, r: s.radius, far: o.k === 'r' || o.k === 'G' ? 3400 : 1150 }); } if (map === 2 && ++nm % 12 === 0) yield; }
+    for (const o of S.values()) { const g = o.b.geometry(); if (!g) continue; const m = new THREE.Mesh(g, o.m); m.position.set(o.ox, 0, o.oz); m.receiveShadow = true; m.castShadow = o.k === 'G' || o.k === 'U'; m.renderOrder = o.ord; m.matrixAutoUpdate = false; m.updateMatrix(); this.group.add(m); if (o.k !== 'g' && o.k !== 'w' && o.k !== 'j') { g.computeBoundingSphere(); const s = g.boundingSphere!; this.meshes.push({ m, x: o.ox + s.center.x, z: o.oz + s.center.z, r: s.radius, far: o.k === 'r' || o.k === 'G' ? 3400 : 1150 }); } if (map > 1 && ++nm % 12 === 0) yield; }
     scene.add(this.group);
   }
   /** za okrajom mapy pokračujú polia: krajné body textúry sa roztiahnu do diaľky. Pásy po 200 m vedľa územia, každý patrí najbližšej mape. */
   private okolie(buf: any, map: number) {
-    const Q = 200, KTO: [string, number][] = [['world', 0], ['juh', 0], ['gal', 1], ['ser', 2]], von = (cx: number, cz: number) => outside(cx * Q + 100, cz * Q + 100) > 0, reg = (x: number, z: number) => { let b = '', d = 1e9; for (const [k, m] of KTO) { const r = REG[k], q = Math.hypot(Math.max(r[0] - x, 0, x - r[0] - r[2]), Math.max(r[1] - z, 0, z - r[1] - r[3])); if (q < d - 1) { d = q; b = k + m; } } return b; };
-    for (let cz = -72; cz < 39; cz++) for (let cx = -33; cx < 59; ) { const X = cx * Q + 100, Z = cz * Q + 100; if (!von(cx, cz) || outside(X, Z) > 2600) { cx++; continue; } const k = reg(X, Z); let e = cx + 1; while (e < 59 && e - cx < 12 && von(e, cz) && outside(e * Q + 100, Z) <= 2600 && reg(e * Q + 100, Z) === k) e++; if (+k.slice(-1) === map) { const o = 0.6, a = cx * Q - (von(cx - 1, cz) ? 0 : o), b = e * Q + (von(e, cz) ? 0 : o), c = cz * Q - o, d = (cz + 1) * Q + o, G = buf('g', k.slice(0, -1), cx * Q, cz * Q, 800); G.b.poly([a - G.ox, c - G.oz, b - G.ox, c - G.oz, b - G.ox, d - G.oz, a - G.ox, d - G.oz], -0.03); } cx = e; }
+    const Q = 200, KTO: [string, number][] = [['world', 0], ['juh', 0], ['gal', 1], ['ser', 2], ['sen', 3]], von = (cx: number, cz: number) => outside(cx * Q + 100, cz * Q + 100) > 0, reg = (x: number, z: number) => { let b = '', d = 1e9; for (const [k, m] of KTO) { const r = REG[k], q = Math.hypot(Math.max(r[0] - x, 0, x - r[0] - r[2]), Math.max(r[1] - z, 0, z - r[1] - r[3])); if (q < d - 1) { d = q; b = k + m; } } return b; };
+    for (let cz = -72; cz < 39; cz++) for (let cx = -119; cx < 59; ) { const X = cx * Q + 100, Z = cz * Q + 100; if (!von(cx, cz) || outside(X, Z) > 2600) { cx++; continue; } const k = reg(X, Z); let e = cx + 1; while (e < 59 && e - cx < 12 && von(e, cz) && outside(e * Q + 100, Z) <= 2600 && reg(e * Q + 100, Z) === k) e++; if (+k.slice(-1) === map) { const o = 0.6, a = cx * Q - (von(cx - 1, cz) ? 0 : o), b = e * Q + (von(e, cz) ? 0 : o), c = cz * Q - o, d = (cz + 1) * Q + o, G = buf('g', k.slice(0, -1), cx * Q, cz * Q, 800); G.b.poly([a - G.ox, c - G.oz, b - G.ox, c - G.oz, b - G.ox, d - G.oz, a - G.ox, d - G.oz], -0.03); } cx = e; }
   }
   slope(b: GeoBuf, s: { ring: Float32Array; holes: Float32Array[]; h: Float32Array[] }, ox: number, oz: number) { // svah s normálou po trojuholníkoch
     const t = new GeoBuf(64), hs = s.h.flatMap((h) => [...h]); let k = 0; const R = (r: Float32Array) => { const o = new Float32Array(r.length); for (let i = 0; i < r.length; i += 2) { o[i] = r[i] - ox; o[i + 1] = r[i + 1] - oz; } return o; }; t.poly(R(s.ring), () => hs[k++], s.holes.map(R));
