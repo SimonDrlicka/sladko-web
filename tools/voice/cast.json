@@ -752,6 +752,42 @@
     "ako": "aranka",
     "tempo": 1.03
   },
+  "polovica": {
+    "opis": "Boris Polovica, vydierač, 52, úlisný, žiadnu vetu nedopovie do konca",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "titulko",
+    "tempo": 1.04
+  },
+  "edo": {
+    "opis": "Edo Štvrtina, stráž na polovičný úväzok, 38, pomalý a vážny",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner",
+    "tempo": 0.93
+  },
+  "ivo": {
+    "opis": "Ivo Štvrtina, jeho polobrat, 34, zvedavý dobrák",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl",
+    "tempo": 1.03
+  },
+  "pizzar": {
+    "opis": "Pizzár Kvido, 40, prisahá na mamu",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "zoli",
+    "tempo": 1.06
+  },
   "zak0": {
     "opis": "Hasič Laco, 40",
     "pohlavie": "male",

@@ -9,6 +9,7 @@ import { bench } from './props';
 import { krajMarks, krajStyles } from './galkraj';
 import { gympelMarks, gympelStyles } from './gympel';
 import { mestoMarks, mestoStyles } from './galmesto';
+import { poldomMarks, poldomStyles } from './poldom';
 import { V } from './works';
 
 /** Galanta podľa skutočnosti: stanica, oba kaštiele, kostol s dvomi vežami, námestie s radnicou a bankou, vežiak, termál, čistička. Súradnice [x, sever]; nápisy sú vymyslené. */
@@ -35,7 +36,7 @@ export const frame = (v: Fr, s0: number, o0: number, s1: number, o1: number) => 
 export function galantaStyles() {
   // verejné stavby, obchody a sklady na východe nemajú domové ploty
   for (const b of town.b) if ((b.x > 3400 || b.x < -4000 || sever(b.x, b.z)) && (b.type === 4 || b.type === 5 || b.type === 3)) (b as any).nf = true;
-  mestoStyles(); krajStyles(); gympelStyles();
+  mestoStyles(); krajStyles(); gympelStyles(); poldomStyles();
 }
 
 /* ------------------------------------------------------------------ železničná stanica ------------------------------------------------------------------ */
@@ -129,4 +130,4 @@ function twin(k: K) {
   SPOT.gkos = v.p(M, 12); poiLights.push({ x: v.p(M, 5)[0], y: 4.5, z: v.p(M, 5)[1], c: 0xffe0b0, r: 16 });
 }
 
-export function galantaMarks(at: (x: number, y: number, f: (k: K) => void) => void) { at(...STA, sta); at(...KAS, neogotic); at(...KOS, twin); mestoMarks(at); krajMarks(at); gympelMarks(at); }
+export function galantaMarks(at: (x: number, y: number, f: (k: K) => void) => void) { at(...STA, sta); at(...KAS, neogotic); at(...KOS, twin); mestoMarks(at); krajMarks(at); gympelMarks(at); poldomMarks(at); }

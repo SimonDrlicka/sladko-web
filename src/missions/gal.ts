@@ -9,6 +9,8 @@ import type { Run } from './core';
 import { CAST, actor, goon } from './ai';
 import { X, C, diel, postav, rekvizita, stanok, zlatyPoklop } from './galset';
 import { F } from './podzemie';
+import { PM, pd, pdyaw } from '../world/poldom';
+import { sebastian, trpaslik } from './sebo';
 
 /** Galanta a Gáň mimo misií: kde kto stojí, stánok s vôňami, pomník a spoločné pomôcky galantských misií. */
 const P = () => g.player, near = (x: number, z: number) => hypot2(P().pos.x - x, P().pos.z - z);
@@ -53,9 +55,14 @@ export const BM = { bankarka: [0, 0, 0] as [number, number, number], strazca: [0
 export function galanta(dt: number) {
   if ((T -= dt) > 0) return; T = 0.5; const id = g.mis.cur?.mi.id || '', p = P().pos, vGal = p.x > 5200; if (!BM.bankarka[0]) { const v = BANKA.v as any, a = v.p(48.6, -8.7), b = v.p(41.6, -2.9), y = Math.atan2(v.nx, v.nz); Object.assign(BM.bankarka, [a[0], a[1], y]); Object.assign(BM.strazca, [b[0], b[1], y + Math.PI * 0.8]); GM.bankarka = BM.bankarka; GM.strazca = BM.strazca; }
   if (UNDER.on || (id && ['nacuch', 'parfum'].includes(id))) return; const s = vGal && near(6258, 1500) < 420 && hotovo('galantaci') && !hotovo('parfum'); ukazStanok(s ? (hotovo('nacuch') ? 'stanok1' : 'stanok0') : '');
-  if (vGal && hotovo('lup') && !zOff && near(GM.pomnik[0], GM.pomnik[1]) < 300) zOff = pomnik(); if (id) return; clovek('duri', hotovo('bielapani'), 'idle');
+  if (p.x > 4600 && p.x < 7400) sebo(); if (vGal && hotovo('lup') && !zOff && near(GM.pomnik[0], GM.pomnik[1]) < 300) zOff = pomnik(); if (id) return; clovek('duri', hotovo('bielapani'), 'idle');
   const b = near(GM.bankarka[0], GM.bankarka[1]) < 130; clovek('bankarka', b, 'idle'); clovek('strazca', b, 'cross'); const pr = GM[hotovo('nacuch') ? 'stanok1' : 'stanok0'], q = s && near(pr[0], pr[1]) < 150, y = pr[2]; GM.predajca = [pr[0] + Math.sin(y) * 0.15, pr[1] + Math.cos(y) * 0.15, y]; const n = g.peds.npcs.get('predajca'); if (n && hypot2(n.h.x - GM.predajca[0], n.h.z - GM.predajca[1]) > 3) g.peds.drop('predajca'); clovek('predajca', q, 'idle');
 }
+/* ---------- trpaslík Sebastián: celý na dvore, po Výstrahe bez hlavy, po Poslednom spoji zlepený na námestí ---------- */
+let tOff: (() => void) | null = null, tSt = -1, tMis = false; const TV_: P2 = [6284.9, 1489.1];
+const sebo = () => { const s = tMis ? 0 : hotovo('spoj') ? 3 : hotovo('vystraha') ? 2 : 1, [x, z] = s === 3 ? TV_ : pd(...PM.trpaslik), d = near(x, z); if (tOff && (s !== tSt || d > 380)) { tOff(); tOff = null; } tSt = s; if (!s || tOff || d > 330) return; if (s === 3) tOff = postav(sebastian(), x, z, 0.75); else { const t = trpaslik(); t.hlava.visible = s === 1; tOff = postav(t.o, x, z, pdyaw(0.12, 1), town.height(x, z) + 0.63); } };
+/** misia si trpaslíka riadi sama */
+export const sebastianMisia = (m: Run) => { tMis = true; sebo(); m.clean(() => { tMis = false; }); };
 /** zlatý poklop vystavený na námestí */
 export function pomnik() { const [x, z, y] = GM.pomnik, o = zlatyPoklop(true), s = diel([[C(0.62, 0.7, 0.18, 22), 0xa8a297, 0, 0.09, 0], [C(0.42, 0.5, 0.86, 22), 0xb9b3a7, 0, 0.6, 0], [C(0.56, 0.56, 0.07, 22), 0xa8a297, 0, 1.06, 0]]); s.add(o); o.position.y = 1.09; return postav(s, x, z, y); }
 /** obyvatelia, ktorí stoja na mieste stále */

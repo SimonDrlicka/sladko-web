@@ -206,7 +206,7 @@ Najdôležitejšie kľúče v JSON: `nodes` a `edges` (graf ciest), `surf` (spev
 
 - Mesto: `landmarks.ts`, `works.ts`, `market.ts`, `lots.ts`, `fuel.ts`, `thermal.ts`, `kemp.ts`, `mlyn.ts`, `cemetery.ts`
 - Košúty: `kosuty.ts`
-- Galanta a Gáň: `galanta.ts`, `galmesto.ts`, `galkraj.ts`, gymnázium aj s vnútrom `gympel.ts`, vymyslený byt vo vežiaku `byt.ts`, vymyslené kanály v `kanal.ts`
+- Galanta a Gáň: `galanta.ts`, `galmesto.ts`, `galkraj.ts`, gymnázium aj s vnútrom `gympel.ts`, vymyslený byt vo vežiaku `byt.ts`, vymyslený polovičný dom na poli pri priecestí `poldom.ts`, vymyslené kanály v `kanal.ts`
 - Sereď, Dolná Streda a Šintava: `sered.ts`, areál niklovky `niklovka.ts`, jej halda `halda.ts`
 - Senec a Kráľová pri Senci: `senec.ts`, breh jazier `senecjaz.ts`, aquapark `senecaqua.ts`, vymyslená práčovňa `pracovna.ts`
 - Čerpačky vo všetkých obciach: `fuel.ts`. Strecha, stojany a obchod sa osadia podľa ortofota funkciou `pumpa()`, najlepšie na obrys strechy z OSM.
