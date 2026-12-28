@@ -4,6 +4,8 @@ export const TCH = matchMedia('(pointer:coarse)').matches;
 
 const SAY: [RegExp, string][] = [
   [/\*\[W\]\* ide dopredu, \*\[medzerník\]\* skočí cez medzeru/, 'Ľavou páčkou ideš dopredu, *[SKOK]* skočí cez medzeru'],
+  [/\*\[W\]\* beží, \*\[Shift\]\* pridá, \*\[medzerník\]\* preskočí medzeru/, 'Ľavou páčkou bežíš, za jej okrajom rýchlejšie, *[SKOK]* preskočí medzeru'],
+  [/\*\[W\]\* vesluje, \*\[A\]\* a \*\[D\]\* zatáčajú, \*\[S\]\* brzdí/, '*[PLYN]* vesluje, páčkou do strán zatáčaš, *[BRZDA]* brzdí'],
   [/Udieraj \*ľavým tlačidlom myši\*/, 'Udieraj tlačidlom *[ÚDER]*'],
   [/\[W\] \[A\] \[S\] \[D\] chôdza, myš = kamera\. \[Shift\] beh/, 'Ľavá páčka chôdza, za jej okraj beh. Ťahom po pravej strane otáčaš kameru'],
   [/Jazdí sa na \[W\] \[S\], zatáča na \[A\] \[D\], ručná je \[medzerník\]/, 'Jazdí sa na [PLYN] a [BRZDA], zatáča ľavou páčkou, ručná je [RUČNÁ]'],
@@ -89,11 +91,12 @@ const SET: Record<string, Btn[]> = {
   plav: top(['PONOR', 'KeyX'], ['', ''], ['KRAUL', 'ShiftLeft'], ['HORE', 'Space']),
   lod: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['TRÚB', 'KeyH'], ['TURBO', 'ShiftLeft']),
   /** pri sledovaní */ kryt: top(['NOVINY', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
+  /** povely pre psa */ pes: top(['HĽADAJ', 'pes0'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3']),
   /** na streche vlaku a pri zakrádaní */ strecha: top(['ČUPNI', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
 };
 const key = (t: string, code: string) => dispatchEvent(new KeyboardEvent(t, { code }));
-function press(a: string) { const I = g.input as any, T = I.touch; if (a === 'gas') T.gas = 1; else if (a === 'brk') T.brk = 1; else if (a === 'hit') { I.btn |= 1; I.bHit |= 1; } else if (a === 'aim') I.btn ^= 4; else if (a === 'next') g.player.next(1); else key('keydown', a); }
-function release(a: string) { const I = g.input, T = I.touch; if (a === 'gas') T.gas = 0; else if (a === 'brk') T.brk = 0; else if (a === 'hit') I.btn &= ~1; else if (a !== 'aim' && a !== 'next') key('keyup', a); }
+function press(a: string) { const I = g.input as any, T = I.touch; if (a === 'gas') T.gas = 1; else if (a === 'brk') T.brk = 1; else if (a === 'hit') { I.btn |= 1; I.bHit |= 1; } else if (a === 'aim') I.btn ^= 4; else if (a === 'next') g.player.next(1); else if (a === 'pes') (g as any).pes?.dotyk(); else if (a.startsWith('pes')) (g as any).pes?.povel(+a[3]); else key('keydown', a); }
+function release(a: string) { const I = g.input, T = I.touch; if (a === 'gas') T.gas = 0; else if (a === 'brk') T.brk = 0; else if (a === 'hit') I.btn &= ~1; else if (a !== 'aim' && a !== 'next' && !a.startsWith('pes')) key('keyup', a); }
 
 export function touchUi() {
   if (!TCH || document.getElementById('touch')) return;
@@ -114,8 +117,8 @@ export function touchUi() {
   const B = [...d.querySelectorAll('button')], act: string[] = [], held = new Map<HTMLElement, string>();
   B.forEach((b, i) => { b.onpointerdown = (e) => { e.preventDefault(); held.set(b, act[i]); press(act[i]); }; b.onpointerup = b.onpointercancel = b.onpointerleave = b.onlostpointercapture = () => { const a = held.get(b); if (a) { held.delete(b); release(a); } }; });
   let was = ''; const label = () => {
-    const p = g.player; if (!p) return; const W = p.weapon === 3, m = T.fly ? 'fly' : (g as any).strecha?.stav && (g as any).strecha.stav !== 'von' ? 'strecha' : p.lod ? 'lod' : p.jaz ? 'plav' : p.car && !p.seat ? (p.car.s.id === 'hasic' ? 'voda' : g.save?.flags?.nitro && !p.car.s.body ? 'nitro' : 'car') : ((g as any).kryt ?? 'foot'), n = m + p.weapon + (g.input.btn & 4) + Object.values(p.has).join() + p.inv.petardy; if (n === was) return; was = n;
-    SET[m].forEach(([t, a], i) => { act[i] = a; B[i].textContent = t; B[i].classList.toggle('no', !a || (a === 'aim' && !W) || (a === 'next' && !p.weapon && !Object.values(p.has).some(Boolean) && !p.inv.petardy)); B[i].classList.toggle('on', a === 'aim' && !!(g.input.btn & 4)); }); if ((m !== 'foot' || !W) && g.input.btn & 4) g.input.btn &= ~4;
+    const p = g.player; if (!p) return; const W = p.weapon === 3, m = T.fly ? 'fly' : (g as any).strecha?.stav && (g as any).strecha.stav !== 'von' ? 'strecha' : p.lod ? 'lod' : p.jaz ? 'plav' : p.car && !p.seat ? (p.car.s.id === 'hasic' ? 'voda' : g.save?.flags?.nitro && !p.car.s.body ? 'nitro' : 'car') : ((g as any).kryt ?? ((g as any).pes?.dot && (g as any).pes.tu ? 'pes' : 'foot')), pe = m === 'foot' && !W && !!(g as any).pes?.tu, n = m + pe + p.weapon + (g.input.btn & 4) + Object.values(p.has).join() + p.inv.petardy; if (n === was) return; was = n;
+    SET[m].forEach(([t, a], i) => { if (pe && a === 'aim') { t = 'PES'; a = 'pes'; } act[i] = a; B[i].textContent = t; B[i].classList.toggle('no', !a || (a === 'aim' && !W) || (a === 'next' && !p.weapon && !Object.values(p.has).some(Boolean) && !p.inv.petardy)); B[i].classList.toggle('on', a === 'aim' && !!(g.input.btn & 4)); }); if ((m !== 'foot' || !W) && g.input.btn & 4) g.input.btn &= ~4;
   }; label(); setInterval(label, 120);
   // výzva „[E] …“ sa dá aj ťuknúť
   const c = document.getElementById('act')!; c.onclick = () => { const a = c.querySelector('.k')?.textContent === 'F' ? 'KeyF' : 'KeyE'; key('keydown', a); setTimeout(() => key('keyup', a), 80); };

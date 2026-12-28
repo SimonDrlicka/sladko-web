@@ -907,5 +907,122 @@
     "voice_id": "",
     "hlas": "",
     "ako": "rudo"
+  },
+  "rampa": {
+    "opis": "Ing. Rudolf Rampa, majiteľ firmy Kolóna, 52, úlisný predajca čakania, hovorí ako reklama",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "radiorepa",
+    "tempo": 0.96
+  },
+  "lano": {
+    "opis": "Ambróz Lano, prievozník na Váhu, 67, pokojný a suchý",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "pista",
+    "tempo": 0.97
+  },
+  "salka": {
+    "opis": "Zenón Šálka, čajovník, 45, stále v pokoji",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl",
+    "tempo": 0.93
+  },
+  "hmla": {
+    "opis": "Hmla, stály hosť čajovne, 34, všetko mu trvá",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 0.86
+  },
+  "dymo": {
+    "opis": "Dymo, druhý stály hosť čajovne, 34, večne hladný",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "risko",
+    "tempo": 0.86
+  },
+  "olivia": {
+    "opis": "Olívia Libelová, geodetka, 34, presná a ironická",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nika",
+    "tempo": 0.96
+  },
+  "margita": {
+    "opis": "Teta Margita z Veče, 72, rázna",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "bozka",
+    "tempo": 0.97
+  },
+  "susedka": {
+    "opis": "Susedka Žofka z Veče, 66, vie všetko",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "zena3",
+    "tempo": 0.98
+  },
+  "nechsa": {
+    "opis": "Pán Nechsapáči, 63, až príliš slušný",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "fero",
+    "tempo": 1.03
+  },
+  "kdeze": {
+    "opis": "Pán Kdežeby, 61, ešte slušnejší",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "vaha",
+    "tempo": 0.96
+  },
+  "autobusar": {
+    "opis": "Šofér linky dvanásť, 52, zmierený so svetom",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "zoli",
+    "tempo": 0.94
+  },
+  "stojaci": {
+    "opis": "Vodič od stredy, 45, frfle",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "rudo",
+    "tempo": 0.94
+  },
+  "stevard": {
+    "opis": "Stevardi firmy Kolóna, 30, úradne milí",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gauner",
+    "tempo": 1.03
   }
 }

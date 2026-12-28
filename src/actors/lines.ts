@@ -180,7 +180,7 @@ export const GOSSIPSNL = [
 ];
 /** Šaľa a Veča: jeden most, chemička, povesti a pes, ktorý nie je dobrý */
 export const GREETSA = [
-  'Dobrý deň! Zo Šale ani pes není dobrý, ale ja som výnimka.',
+  'Dobrý deň! Zo Šale ani pes neni dobrý, ale ja som výnimka.',
   'Zdravím! Ideš cez most? Tak si zober desiatu.',
   'Nazdar! Most stojí a my na ňom tiež.',
   'Ahoj! Ty nie si odtiaľto, ty sa usmievaš.',
@@ -191,7 +191,7 @@ export const GREETSA = [
 ];
 export const GOSSIPSA = [
   'Máme jeden most. Keď naň niekto kýchne, stojí doprava až po Galantu.',
-  'Hovorí sa, že zo Šale ani pes není dobrý. Môj sa urazil a odsťahoval sa do Veče.',
+  'Hovorí sa, že zo Šale ani pes neni dobrý. Môj sa urazil a odsťahoval sa do Veče.',
   'Našli u nás čelovú kosť neandertálca. Ten čakal na obchvat ako prvý.',
   'Obchvat stavajú z oboch strán naraz. Uprostred sa snáď stretnú. Ak nie, budú dva.',
   'Vo Veči máme okrúhly kostol. Do kúta sa tam nepostaví nikto.',
