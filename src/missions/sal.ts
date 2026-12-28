@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { g } from '../game/ctx';
 import { town } from '../core/data';
+import { GR, ig } from '../phys/phys';
 import type { Human, Mode } from '../actors/human';
 import type { Lod } from '../veh/lode';
 import type { Run } from './core';
@@ -53,11 +54,12 @@ function obyvatelia() {
 /* ---------- Dobrý mimo misií: býva pri zastávke, alebo chodí s Danom ---------- */
 const spolu = () => !!g.save?.flags?.pes;
 export function vezmiPsa(on: boolean) { if (g.save) (g.save.flags ??= {}).pes = on ? 1 : 0; const d = PES.d; if (!d) return; d.rob = on ? 'za' : 'nic'; d.sluzi = on; d.mod = on ? 'stoj' : 'sed'; }
+/** je pes v zábere? */ const vP = new THREE.Vector3(), vidno = (d: Dobry) => { vP.set(d.x, d.y + 0.3, d.z).project(g.cam); return vP.z < 1 && Math.abs(vP.x) < 1.15 && Math.abs(vP.y) < 1.2; };
 let pT = 0;
 function pesVMeste(dt: number) {
   if (g.mis.cur) { if (!PES.misia && PES.d) PES.d.off(); return; } if ((pT -= dt) > 0) return; pT = 0.5; const d = PES.d, so = spolu(); if (!hotovo('anipes')) { d?.off(); return; }
   if (so) { if (!d && !g.busy && !P().dead) { const p = P(), y = p.h.yaw, n = (PES.d = new Dobry(p.pos.x - Math.sin(y) * 1.5 + Math.cos(y), p.pos.z - Math.cos(y) * 1.5 - Math.sin(y), y)); n.obojok(true); n.rob = 'za'; n.sluzi = true; } return; }
-  const [x, z, yaw] = SA.pes, k = near(x, z); if (!d && k < 130) { const n = (PES.d = new Dobry(x, z, yaw)); n.obojok(true); n.mod = 'sed'; } else if (d && k > 170 && d.d(P().pos.x, P().pos.z) > 60) d.off(); else if (d && !d.robi && d.rob === 'nic') { /* sám sa vráti k zastávke a tam si ľahne */ if (d.d(x, z) > 1.2) { if (d.d(P().pos.x, P().pos.z) > 7) d.daj([{ p: [x, z], v: 2.6 }, { kam: [x + Math.sin(yaw) * 4, z + Math.cos(yaw) * 4] }, { f: () => { d.mod = 'lez'; } }]); } else if (k < 5 && d.mod !== 'sed') { d.mod = 'sed'; d.rad = 2; } }
+  const [x, z, yaw] = SA.pes, k = near(x, z); if (!d && k < 130) { const n = (PES.d = new Dobry(x, z, yaw)); n.obojok(true); n.mod = 'sed'; } else if (d && k > 170 && d.d(P().pos.x, P().pos.z) > 60) d.off(); else if (d && !d.robi && d.rob === 'nic') { /* sám sa vráti k zastávke a tam si ľahne */ if (d.d(x, z) > 1.2) { const dal = d.d(P().pos.x, P().pos.z), l = d.d(x, z), volno = l < 60 && !g.phys.cast(d.x, d.y + 0.35, d.z, (x - d.x) / l, 0, (z - d.z) / l, l, ig(0xffff, GR.ST)); /* cez domy a plot nejde: počká, kým sa Dano nepozerá, a domov trafí sám */ if (!volno) { if (dal > 60 || (dal > 9 && !vidno(d))) d.off(); } else if (dal > 7) d.daj([{ p: [x, z], v: 2.6 }, { kam: [x + Math.sin(yaw) * 4, z + Math.cos(yaw) * 4] }, { f: () => { d.mod = 'lez'; } }]); } else if (k < 5 && d.mod !== 'sed') { d.mod = 'sed'; d.rad = 2; } }
 }
 /** každú snímku */
 export function sala(dt: number) {

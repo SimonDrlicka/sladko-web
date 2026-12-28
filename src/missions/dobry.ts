@@ -3,6 +3,8 @@ import { g } from '../game/ctx';
 import { town } from '../core/data';
 import { GR, ig } from '../phys/phys';
 import { UNDER } from '../core/area';
+import { HJ, jazBox, odBrehu } from '../core/jaz';
+import { surfAt } from '../world/surf';
 import type { Car } from '../veh/vehicle';
 import type { Lod } from '../veh/lode';
 import { C, H, X, diel } from './galset';
@@ -36,7 +38,7 @@ export class Dobry {
   o = new THREE.Group(); private telo = new THREE.Group(); private hl = new THREE.Group(); private cel = new THREE.Group(); private uch = new THREE.Group(); private ch = new THREE.Group(); private no: THREE.Group[] = []; private kol: THREE.Group[] = []; private jaz: THREE.Mesh; private br: THREE.Mesh[] = []; private obo: THREE.Mesh; private zn: THREE.Mesh; private znT = 0;
   x: number; y: number; z: number; yaw: number; v = 0; mod: Poloha = 'stoj'; /** vrtí chvostom, sekundy */ rad = 0; /** 0–1 ako rýchlo vrtí chvostom pri stope */ stopaK = 0; /** urazený: sedí chrbtom a nepočúva */ urazeny = false; /** kam sa pozerá */ pozri: { x: number; y: number; z: number } | null = null;
   /** nic = stojí tam, kde je; za = chodí za Danom */ rob: 'nic' | 'za' = 'nic'; /** počúva píšťalku */ sluzi = false; ciele: CielPsa[] = []; /** keď vráti true, povel sa inak nespracuje */ onPovel: ((k: number, c: CielPsa | null) => boolean) | null = null; /** čo drží v papuli */ nesie: THREE.Object3D | null = null;
-  private poz: Poza = [...POZY.stoj] as Poza; private ph = 0; private t = R() * 9; private kp = 0; private hy = 0; private hp = 0; private kroky: Krok[] = []; private kt = 0; private k0 = false; private stopa: P2[] = []; private pokoj = 0; private vz = 0; vo: Car | Lod | null = null; private nt = 0; private sk: { a: [number, number, number]; b: [number, number, number]; h: number; T: number; t: number } | null = null; private dych = 0; private hn = 0; private krk = 0; zivy = true; private pn = 0;
+  private poz: Poza = [...POZY.stoj] as Poza; private ph = 0; private t = R() * 9; private kp = 0; private hy = 0; private hp = 0; private kroky: Krok[] = []; private kt = 0; private k0 = false; private stopa: P2[] = []; private pokoj = 0; private vz = 0; /** Dano pláva, pes čaká na brehu */ private breh = false; /** ako dlho je Dano na inom poschodí */ private ine = 0; vo: Car | Lod | null = null; private nt = 0; private sk: { a: [number, number, number]; b: [number, number, number]; h: number; T: number; t: number } | null = null; private dych = 0; private hn = 0; private krk = 0; zivy = true; private pn = 0;
   constructor(x: number, z: number, yaw = 0, y?: number) {
     this.x = x; this.z = z; this.yaw = yaw; this.y = y ?? town.height(x, z);
     this.telo.add(diel([[C(0.128, 0.108, 0.4, 18), ZL, 0, 0, 0, H], [S(0.135).scale(0.92, 1.05, 1), ZL, 0, -0.008, 0.19], [S(0.118).scale(1, 1, 1.05), ZL, 0, 0.006, -0.2], [S(0.1).scale(0.72, 0.55, 2.1), SV, 0, -0.068, 0.02], [S(0.078).scale(0.9, 1.25, 0.6), SV, 0, -0.02, 0.293], [C(0.085, 0.075, 0.44, 14).scale(1, 1, 0.5), TM, 0, 0.077, -0.01, H], [C(0.07, 0.1, 0.23, 14), ZL, 0, 0.115, 0.27, 0.75]], 0.9));
@@ -70,7 +72,14 @@ export class Dobry {
 
   /* ---------------- pohyb ---------------- */
   hyb(x: number, z: number, v: number, dt: number, plaz = false) { const dx = x - this.x, dz = z - this.z, d = hypot2(dx, dz); this.mod = plaz ? 'plaz' : 'stoj'; if (d < 0.04) { this.v = 0; return d; } const a = wrapPi(Math.atan2(dx, dz) - this.yaw); this.yaw += a * Math.min(1, dt * (plaz ? 5 : 10)); this.vz = damp(this.vz, v * (Math.abs(a) > 1.3 ? 0.35 : 1), 7, dt); const s = Math.min(d, Math.max(0.5, this.vz) * dt); this.x += (dx / d) * s; this.z += (dz / d) * s; this.v = s / Math.max(dt, 1e-4); this.zem(dt); return d - s; }
-  private zem(dt: number) { const y = town.height(this.x, this.z, this.y + 0.7); this.y = Math.abs(y - this.y) > 1.4 ? y : damp(this.y, y, 16, dt); }
+  /** podlaha pod bodom: vo voľnej hre rozhoduje to, po čom chodí aj Dano (mosty, schody, byty), inak mapa */
+  private podlaha(x: number, z: number, y0: number) { const y = town.height(x, z, y0 + 0.7); if (PES.misia) return y; const h = g.phys.cast(x, y0 + 0.75, z, 0, -1, 0, 3.4, ig(0xffff, GR.ST)); return h && h.t > 0.06 && h.ny > 0.5 && h.y > y ? h.y : y; }
+  /** suché a voľné miesto pri Danovi: nie za stenou, za zábradlím, v aute ani vo vode */
+  private priDanovi(): [number, number, number] | null {
+    const p = P(), q = p.pos, S = Math.sin(p.h.yaw), C_ = Math.cos(p.h.yaw), M = ig(0xffff, GR.ST | GR.VEH | GR.LOW); for (const [f, b] of [[-1.4, 0.9], [-1.4, -0.9], [-1.5, 0], [-0.2, 1.15], [-0.2, -1.15], [1.4, 0], [-0.8, 0.3], [-0.8, -0.3]]) { const dx = S * f + C_ * b, dz = C_ * f - S * b, l = hypot2(dx, dz); if (g.phys.cast(q.x, q.y + 0.4, q.z, dx / l, 0, dz / l, l + 0.25, M)) continue; const x = q.x + dx, z = q.z + dz, y = this.podlaha(x, z, q.y); if (Math.abs(y - q.y) < 0.6 && !mokro(x, z, y)) return [x, z, y]; } const y = this.podlaha(q.x - S * 0.45, q.z - C_ * 0.45, q.y); return p.swim || !p.ground || Math.abs(y - q.y) > 0.7 || mokro(q.x, q.z, q.y) ? null : [q.x - S * 0.45, q.z - C_ * 0.45, y];
+  }
+  /** objaví sa pri Danovi; false, keď pri ňom nie je kam */ sem() { const q = this.priDanovi(); if (!q) return false; this.pusti(); this.poloz(q[0], q[1], P().h.yaw, q[2]); this.breh = false; this.ine = 0; return true; }
+  private zem(dt: number) { const y = this.podlaha(this.x, this.z, this.y); this.y = Math.abs(y - this.y) > 1.4 ? y : damp(this.y, y, 16, dt); }
   private dalsi() { this.kroky.shift(); this.kt = 0; this.k0 = false; }
   private krok(dt: number) {
     const k = this.kroky[0]; this.kt += dt; if ('p' in k) { if (this.hyb(k.p[0], k.p[1], k.v ?? 5.8, dt, k.plaz) < (k.r ?? 0.2)) this.dalsi(); return; }
@@ -84,15 +93,18 @@ export class Dobry {
   private leti(dt: number) { const s = this.sk; if (!s) return true; s.t += dt; const k = clamp(s.t / s.T); this.x = lerp(s.a[0], s.b[0], k); this.z = lerp(s.a[2], s.b[2], k); this.y = lerp(s.a[1], s.b[1], k) + Math.sin(k * Math.PI) * s.h; this.v = 5; if (k >= 1) { this.sk = null; this.y = s.b[1]; this.v = 0; return true; } return false; }
   /** ide po Danových stopách, takže sa nikdy nezasekne o plot */
   private zaDanom(dt: number) {
-    const p = P().pos, S_ = this.stopa, l = S_[S_.length - 1] ?? [this.x, this.z]; if (hypot2(p.x - l[0], p.z - l[1]) > 9 && P().st !== 'rag') { /* Dano sa premiestnil */ const y = P().h.yaw; this.poloz(p.x - Math.sin(y) * 1.4 + Math.cos(y) * 0.9, p.z - Math.cos(y) * 1.4 - Math.sin(y) * 0.9, y); return; } if (hypot2(p.x - l[0], p.z - l[1]) > 0.55) S_.push([p.x, p.z]);
-    while (S_.length && this.d(S_[0][0], S_[0][1]) < 0.5) S_.shift(); let L = S_.length ? this.d(S_[0][0], S_[0][1]) : this.d(p.x, p.z); for (let i = 1; i < S_.length; i++) L += hypot2(S_[i][0] - S_[i - 1][0], S_[i][1] - S_[i - 1][1]);
+    const p = P().pos, S_ = this.stopa, l = S_[S_.length - 1] ?? [this.x, this.z], ode = hypot2(p.x - l[0], p.z - l[1]), pl = P().swim || (P().ground && mokro(p.x, p.z, p.y)); if (pl) this.breh = true; /* na druhé poschodie sa po stopách nedá */ this.ine = this.d(p.x, p.z) < 5 && Math.abs(p.y - this.y) > 2 && P().st === 'foot' && !pl ? this.ine + dt : 0;
+    if (!pl && ((ode > 9 && P().st !== 'rag') || (this.breh && ode > 3) || this.ine > 0.9)) { /* Dano sa premiestnil alebo vyliezol z vody na inom mieste */ if (this.sem()) this.rad = 1.5; else this.cakaNa(p, dt); return; } if (!pl) { this.breh = false; if (ode > 0.55 && (P().ground || P().st !== 'foot')) S_.push([p.x, p.z]); }
+    while (S_.length && this.d(S_[0][0], S_[0][1]) < 0.5) S_.shift(); if (pl && !S_.length) { this.cakaNa(p, dt); return; } let L = S_.length ? this.d(S_[0][0], S_[0][1]) : this.d(p.x, p.z); for (let i = 1; i < S_.length; i++) L += hypot2(S_[i][0] - S_[i - 1][0], S_[i][1] - S_[i - 1][1]);
     if (L > 60) { this.poloz(...(S_[Math.max(0, S_.length - 14)] ?? [p.x, p.z]), this.yaw); return; } const stop = this.v > 0.1 ? 1.5 : 2.5; if (L < stop || !S_.length) { this.v = 0; this.vz = 0; this.pokoj += dt; if (this.mod === 'stoj' && this.pokoj > 3.2) this.mod = 'sed'; else if (this.mod === 'sed' && this.pokoj > 26) this.mod = 'lez'; else if (this.mod !== 'stoj' && this.mod !== 'sed' && this.mod !== 'lez') this.mod = 'stoj'; if (this.mod === 'stoj') { const a = wrapPi(P().h.yaw - this.yaw); if (Math.abs(a) > 0.9) this.yaw += a * Math.min(1, dt * 2); } return; }
     this.pokoj = 0; const v = Math.max(1.1, P().h.v) + clamp((L - 2) * 1.1, 0, 5.4); this.hyb(S_[0][0], S_[0][1], Math.min(v, 9), dt);
   }
+  /** do vody nejde: sedí na brehu a díva sa za Danom */
+  private cakaNa(p: { x: number; z: number }, dt: number) { this.v = this.vz = 0; this.mod = 'sed'; this.zem(dt); this.yaw += wrapPi(Math.atan2(p.x - this.x, p.z - this.z) - this.yaw) * Math.min(1, dt * 3); }
   /** naskočí do auta alebo na čln; keď Dano vystúpi, vyskočí aj on */
   private vozidlo(dt: number): boolean {
-    const p = P(), c = (p.car && !p.dead ? p.car : p.lod && p.st === 'lod' ? p.lod : null) as Car | Lod | null; if (this.vo) { if (c === this.vo) { this.sadni(c); return true; } /* von */ const q = p.pos, y = p.h.yaw; this.vo = null; this.o.scale.setScalar(1); this.poloz(q.x + Math.cos(y) * 1.1 - Math.sin(y) * 0.5, q.z - Math.sin(y) * 1.1 - Math.cos(y) * 0.5, y); this.rad = 1; return false; }
-    if (!c) { this.nt = 0; return false; } this.nt += dt; const cx = 'pos' in c ? c.pos.x : c.x, cz = 'pos' in c ? c.pos.z : c.z, v = 'pos' in c ? Math.abs(c.speed) : c.v; if (this.sk) { if (this.leti(dt)) { this.vo = c; this.stopa = []; } return true; } const d = this.d(cx, cz); if (d < 2.4) { this.sk = { a: [this.x, this.y, this.z], b: [cx, this.y + 0.7, cz], h: 0.5, T: 0.28, t: 0 }; this.yaw = Math.atan2(cx - this.x, cz - this.z); return true; } if (this.nt > 2.2 || v > 6 || d > 26) { this.vo = c; this.stopa = []; return true; } this.hyb(cx, cz, 8.6, dt); return true;
+    const p = P(), c = (p.car && !p.dead ? p.car : p.lod && p.st === 'lod' ? p.lod : null) as Car | Lod | null; if (this.vo) { if (c === this.vo) { this.sadni(c); return true; } const w = this.vo, je = 'pos' in w ? g.fleet.cars.has(w) : g.lode.L.includes(w); this.vo = null; this.o.scale.setScalar(1); /* von; kým Dano pláva, sedí ďalej v člne alebo v aute */ if (!c && !this.sem() && je) { this.vo = w; this.sadni(w); return true; } this.rad = 1; return false; }
+    if (!c) { this.nt = 0; return false; } this.nt += dt; const cx = 'pos' in c ? c.pos.x : c.x, cz = 'pos' in c ? c.pos.z : c.z, v = 'pos' in c ? Math.abs(c.speed) : c.v; if (this.sk) { if (this.leti(dt)) { this.vo = c; this.stopa = []; } return true; } const d = this.d(cx, cz); const kx = this.x + ((cx - this.x) / (d || 1)) * 0.6, kz = this.z + ((cz - this.z) / (d || 1)) * 0.6; /* do člna skočí rovno z brehu */ if (d < 2.4 || (d < 9 && !('pos' in c) && mokro(kx, kz, town.height(kx, kz, this.y + 0.7)))) { this.sk = { a: [this.x, this.y, this.z], b: [cx, 'pos' in c ? this.y + 0.7 : c.y + 0.6, cz], h: 0.4 + d * 0.06, T: 0.2 + d * 0.06, t: 0 }; this.yaw = Math.atan2(cx - this.x, cz - this.z); return true; } if (this.nt > 2.2 || v > 6 || d > 26) { this.vo = c; this.stopa = []; return true; } this.hyb(cx, cz, 8.6, dt); return true;
   }
   private sadni(c: Car | Lod) {
     this.v = 0; this.mod = 'sed'; if ('pos' in c) { const s = c.geo.seat, mop = c.s.body === 'moped', q = mop ? [0, 0.72, -0.5] : [-s[0] || -0.36, s[1] * 0.92 - 0.02, s[2] + 0.02]; const w = c.world(q[0], q[1], q[2], _v); this.x = w.x; this.y = w.y; this.z = w.z; this.yaw = c.yaw; this.o.scale.setScalar(mop ? 0.86 : 0.8); } else { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), f = c.d.id === 'cln' ? 1.25 : c.d.id === 'skuter' ? 0.72 : 0.5, l = c.d.id === 'labut' ? -0.02 : 0; this.x = c.x + s * f + k * l; this.z = c.z + k * f - s * l; this.y = c.y + (c.d.id === 'cln' ? 0.62 : 0.6); this.yaw = c.yaw; this.o.scale.setScalar(0.82); } this.o.visible = P().h.visible !== false;
@@ -107,7 +119,7 @@ export class Dobry {
   /** späť k nohe */
   knohe() { const p = P(); if (!this.sluzi || p.dead || g.freeze || this.vo) return; g.snd.play('hvizdk', p.pos.x, p.pos.z, 1); if (this.onPovel?.(-1, null)) return; if (this.urazeny) { this.ukaz('…'); return; } this.zahod(); this.stopa = []; this.rob = 'za'; this.rad = 1.5; }
   /** voľné miesto pred Danom, kam pes dobehne bez prekážky */
-  private pred(D: number): P2 { const p = P().pos, y = P().yaw, s = Math.sin(y), c = Math.cos(y), h = g.phys.cast(p.x, p.y + 0.45, p.z, s, 0, c, D + 0.6, ig(0xffff, GR.ST | GR.VEH | GR.LOW)), l = Math.max(0.6, (h ? h.t : D + 0.6) - 0.6); return [p.x + s * l, p.z + c * l]; }
+  private pred(D: number): P2 { const p = P().pos, y = P().yaw, s = Math.sin(y), c = Math.cos(y), h = g.phys.cast(p.x, p.y + 0.45, p.z, s, 0, c, D + 0.6, ig(0xffff, GR.ST | GR.VEH | GR.LOW)), l0 = Math.max(0.6, (h ? h.t : D + 0.6) - 0.6); let l = l0; for (let e = 0.8; e <= l0 + 0.4; e += 0.4) if (mokro(p.x + s * e, p.z + c * e, town.height(p.x + s * e, p.z + c * e, p.y + 0.6))) { /* do vody sa nehádže */ l = Math.max(0.4, e - 0.9); break; } return [p.x + s * l, p.z + c * l]; }
   private volne(k: number) {
     if (k === 2) { this.daj([{ kam: this.pred(4) }, { stek: 3 }]); setTimeout(() => g.peds.noise(this.x, this.z, 9), 350); return; }
     if (k === 3) { const a: P2 = [this.x, this.z], s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.daj([{ p: [a[0] + s * 1.6, a[1] + c * 1.6], v: 0.9, plaz: true }, { f: () => { this.rad = 2; this.ukaz('♥', 1); } }]); return; }
@@ -115,11 +127,11 @@ export class Dobry {
     /* hľadaj: raz za čas niečo vyhrabe */ const q = this.pred(5 + R() * 3), teraz = g.time - PES.nalez > 80; this.daj([{ p: [lerp(this.x, q[0], 0.6), lerp(this.z, q[1], 0.6)], v: 3.2 }, { cuch: 0.8 }, { p: q, v: 1.6 }, { cuch: 0.9 }, ...(teraz ? [{ hrab: 1.6 }, { f: () => { PES.nalez = g.time; const n = iny(NALEZY); n[1]?.(); g.hud.toast(n[0]); this.rad = 2; } }] as Krok[] : [{ f: () => { this.ukaz('?'); g.hud.toast('Dobrý tu už našiel všetko. Aj to, čo si nestratil.'); } }] as Krok[])]);
   }
   /** pre krok cakaj: beží k Danovi, true keď je pri ňom */
-  kDanovi(d: number, v: number) { const p = P().pos; if (this.d(p.x, p.z) < d) { this.v = 0; return true; } this.hyb(p.x, p.z, v, DT); return false; }
+  kDanovi(d: number, v: number) { const p = P().pos; if (this.d(p.x, p.z) < d || (!PES.misia && P().swim)) { this.v = 0; return true; } this.hyb(p.x, p.z, v, DT); return false; }
 
   /* ---------------- snímka ---------------- */
   update(dt: number) {
-    if (!this.zivy || dt <= 0) return; this.t += dt; DT = dt; const s = this.rob === 'za' && !this.kroky.length && !this.urazeny && this.vozidlo(dt); if (!s) { if (this.kroky.length) this.krok(dt); else if (this.sk) this.leti(dt); else if (this.rob === 'za' && !this.urazeny) this.zaDanom(dt); else { this.v = 0; this.vz = 0; if (this.urazeny) this.mod = 'sed'; } } this.anim(dt);
+    if (!this.zivy || dt <= 0) return; if (UNDER.on && !PES.misia) { /* do kanálov nelezie, čaká hore */ this.o.visible = this.zn.visible = false; return; } this.t += dt; DT = dt; if (!PES.misia && this.sluzi && this.rob === 'za' && this.kroky.length && this.d(P().pos.x, P().pos.z) > 45) { /* Dano medzitým odišiel */ this.zahod(); this.pusti(); this.stopa = []; } const s = this.rob === 'za' && !this.kroky.length && !this.urazeny && this.vozidlo(dt); if (!s) { if (this.kroky.length) this.krok(dt); else if (this.sk) this.leti(dt); else if (this.rob === 'za' && !this.urazeny) this.zaDanom(dt); else { this.v = 0; this.vz = 0; if (this.urazeny) this.mod = 'sed'; } } this.anim(dt);
   }
   private anim(dt: number) {
     const v = this.v, T = this.telo, c = POZY[this.sk ? 'stoj' : this.mod], z = this.poz, beh = smooth(3.4, 5.6, v), ide = v > 0.08, vr = this.mod === 'plaz'; for (let i = 0; i < 8; i++) z[i] = damp(z[i], c[i], this.mod === 'hrab' ? 12 : 8, dt); this.ph += v * dt * (vr ? 15 : lerp(9.5, 4.1, beh)); this.rad = Math.max(0, this.rad - dt); this.kp = Math.max(0, this.kp - dt); const ph = this.ph, A = ide ? (vr ? 0.4 : lerp(0.26 + Math.min(v, 3) * 0.13, 0.92, beh)) : 0, hr = this.mod === 'hrab';
@@ -132,6 +144,7 @@ export class Dobry {
     if ((this.znT -= dt) > 0) { this.zn.visible = true; const s = Math.min(1, this.znT * 5) * (1 + Math.max(0, Math.sin(this.t * 9)) * 0.06); this.zn.position.set(this.x, this.y + (this.mod === 'lez' || this.mod === 'plaz' ? 0.75 : 1.05), this.z); this.zn.quaternion.copy(g.cam.quaternion); this.zn.scale.setScalar(s); } else this.zn.visible = false;
   }
 }
+/** je na dne vo výške y hlbšia voda, než pes chce? */ const mokro = (x: number, z: number, y: number) => (jazBox(x, z) ? odBrehu(x, z) > 0 && y < HJ - 0.22 : y < -0.35 && surfAt(x, z, y) === 40);
 const _v = new THREE.Vector3(); let DT = 1 / 60;
 /** konárik na hádzanie */
 export const konar = () => diel([[C(0.012, 0.016, 0.42, 7), 0x7a5a38, 0, 0, 0, 0, 0, H], [C(0.006, 0.009, 0.12, 6), 0x7a5a38, 0.08, 0.03, 0.02, 0.5, 0, 0.7]], 0.95);
