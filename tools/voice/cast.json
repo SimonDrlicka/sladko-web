@@ -1069,5 +1069,14 @@
     "hlas": "",
     "ako": "titulko",
     "tempo": 1.06
+  },
+  "betka": {
+    "opis": "Betka, Dymova nevesta, 33, trpezlivá a suchá",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nika",
+    "tempo": 0.95
   }
 }

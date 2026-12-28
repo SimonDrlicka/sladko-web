@@ -73,4 +73,5 @@ export const HINT_SAL: Record<string, string> = {
   zapcha: 'V Šali pri moste stojí kolóna a nikto nevie, na čo čaká. Babka Irma tam potrebuje niečo doručiť.', anipes: 'Na autobusovej stanici v Šali miznú desiaty. Vinia z toho psa. Pes sa urazil.', koliky: 'Za Šaľou meria Olívia nový most. Každé ráno jej chýba meter.',
   galaxia: 'Hmla a Dymo pred čajovňou v Šali vraj videli ufo, ktoré sadilo kolíky. Každý iné ufo.',
   regul: 'Na kruhovom objazde vo Veči stojí rotmajster Semafor. Ruky má v rozpažení už od rána.',
+  kompa: 'Most je zavretý. Prievozník Lano v Šali vraj má niečo väčšie ako čln.',
 };
