@@ -74,4 +74,5 @@ export const HINT_SAL: Record<string, string> = {
   galaxia: 'Hmla a Dymo pred čajovňou v Šali vraj videli ufo, ktoré sadilo kolíky. Každý iné ufo.',
   regul: 'Na kruhovom objazde vo Veči stojí rotmajster Semafor. Ruky má v rozpažení už od rána.',
   kompa: 'Most je zavretý. Prievozník Lano v Šali vraj má niečo väčšie ako čln.',
+  predok: 'Prievozník Lano v Šali vraví, že na štrkovom ostrove niečo našli. Odvezie ťa.',
 };
