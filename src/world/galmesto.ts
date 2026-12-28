@@ -1,12 +1,13 @@
 import { L } from '../core/assets';
 import { town } from '../core/data';
-import type { Style } from './buildings';
+import { type Style, layout } from './buildings';
 import { type Cell, FA, SG } from './facade';
 import { apron } from './fuel';
 import { FP, blok, frame, gone, lid, own, wing } from './galanta';
 import { type Fr, edge, even, flat, onWall, rect, roof, row, side, slab, toward } from './kosuty';
 import { type K, SPOT, bat, globe, poiLights, rails } from './landmarks';
 import { LM } from './lmatlas';
+import { BY, klarinByt } from './byt';
 import { bench, bin } from './props';
 import { V, plant } from './works';
 
@@ -129,7 +130,7 @@ const S0 = 55.3;
 /* ------------------------------------------------------------------ okrúhly vežiak ------------------------------------------------------------------ */
 const ROT: Q = [6325.4, -1535.1];
 function rotunda(k: K) {
-  const b = own(...ROT); if (!b) return; b.type = 4; const v = V([6326.6, -1516.7], [6342.7, -1541.7]), u = k.u, W = 0xf1efea, [cx, cz] = v.p(14.9, 13.2), r = 10.9, A = Math.atan2(v.nz, v.nx); b.wallH = 6.9; b.top = 37; b.wings = [wing(v, 0, 29.8, 0, 20.8), wing(v, 4.2, 25.7, 20.8, 25)] as any; rails.push([cx, cz, v.ux, v.uz, 9.4, 14.6, 7.2, 0, 6.8], [cx, cz, v.nx, v.nz, 9.4, 14.6, 7.2, 0, 6.8]);
+  const b = own(...ROT); if (!b) return; b.type = 4; layout(b); /* vypočítaná výška musí byť skôr než ručná, inak ju fyzika prepíše a byt vo veži by bol plný */ const v = V([6326.6, -1516.7], [6342.7, -1541.7]), u = k.u, W = 0xf1efea, [cx, cz] = v.p(14.9, 13.2), r = 10.9, A = Math.atan2(v.nz, v.nx); b.wallH = 6.9; b.top = 37; b.wings = [wing(v, 0, 29.8, 0, 20.8), wing(v, 4.2, 25.7, 20.8, 25)] as any; /* pod Kláriným bytom a nad ním je veža plná */ for (const [y0, y1] of [[6.8, BY - 0.2], [33.42, 36]]) rails.push([cx, cz, v.ux, v.uz, 9.4, (y1 - y0) / 2, 7.2, 0, y0], [cx, cz, v.nx, v.nz, 9.4, (y1 - y0) / 2, 7.2, 0, y0]); klarinByt(k, v);
   const P: Q[] = [FP(v, 0, 20.7), FP(v, 4.2, 24.8), FP(v, 14.9, 26.3), FP(v, 25.7, 24.8), FP(v, 29.8, 20.7), FP(v, 29.7, 0), FP(v, 0, 0)]; blok(k, flat(P), -0.1, 6.8, L.plasterB, W, 0.5, 0x9a9890); for (let i = 0; i < P.length; i++) { const e = V(P[i], P[(i + 1) % P.length]); if (e.l < 3) continue; const n = Math.max(1, Math.round(e.l / 3.1)); strip(k, e, LM.gbg, 0.2, e.l - 0.2, 0.12, 0, n, undefined, 3, 190); if (i !== 5) strip(k, e, LM.gtw, 0.3, e.l - 0.3, 4.3, 0, n, undefined, 1.7, 70); } for (const [i, s] of [[1, 'kaviaren'], [2, 'lekaren'], [6, 'kadernictvo']] as [number, string][]) { const e = V(P[i], P[(i + 1) % P.length]); onWall(k, e, SG[s], e.l / 2, 3.25, 0.05, 3.4, 0.85, 200); }
   // telo veže: deväť podlaží, červené balkóny v troch zvislých pásoch
   k.lathe(cx, cz, [[r, 6.8], [r, 33.4]], 30, L.plasterB, W, A); for (let f = 0; f < 9; f++) { const y = 7.55 + f * 2.92; k.lathe(cx, cz, [[r + 0.02, y - 0.42], [r + 0.13, y - 0.4], [r + 0.13, y - 0.18], [r + 0.02, y - 0.16]], 30, L.flat, 0xc9c7c1, A); for (let i = 0; i < 20; i++) { const a = A + ((i + 0.5) / 20) * 6.2832, nx = Math.cos(a), nz = Math.sin(a), d = ((i + 0.5) / 20) * 360, back = d > 140 && d < 220; if (back) continue; const bal = i % 5 === 1 || i % 5 === 3; k.cell(bal ? LM.gtb : LM.gtw, cx + nx * (r + 0.1), bal ? y - 0.15 : y + 0.4, cz + nz * (r + 0.1), nx, nz, bal ? 2.4 : 2.75, bal ? 2.45 : 1.6, 70); if (bal) { const x = cx + nx * (r + 0.7), z = cz + nz * (r + 0.7); k.box(x, y - 0.28, z, 2.9, 0.16, 1.35, L.concrete, 0xd8d5cc, -nz, nx); k.box(cx + nx * (r + 1.34), y - 0.15, cz + nz * (r + 1.34), 2.9, 1.02, 0.07, L.flat, f % 3 === 2 ? 0xe9e7e1 : 0xd9472c, -nz, nx, 63, 90); for (const s of [-1, 1]) k.box(x - nz * 1.42 * s, y - 0.15, z + nx * 1.42 * s, 0.06, 1.02, 1.3, L.flat, f % 3 === 2 ? 0xe9e7e1 : 0xd9472c, -nz, nx, 63, 90); } } }

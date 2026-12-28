@@ -206,7 +206,7 @@ Najdôležitejšie kľúče v JSON: `nodes` a `edges` (graf ciest), `surf` (spev
 
 - Mesto: `landmarks.ts`, `works.ts`, `market.ts`, `lots.ts`, `fuel.ts`, `thermal.ts`, `kemp.ts`, `mlyn.ts`, `cemetery.ts`
 - Košúty: `kosuty.ts`
-- Galanta a Gáň: `galanta.ts`, `galmesto.ts`, `galkraj.ts`, vymyslené kanály v `kanal.ts`
+- Galanta a Gáň: `galanta.ts`, `galmesto.ts`, `galkraj.ts`, gymnázium aj s vnútrom `gympel.ts`, vymyslený byt vo vežiaku `byt.ts`, vymyslené kanály v `kanal.ts`
 - Sereď, Dolná Streda a Šintava: `sered.ts`, areál niklovky `niklovka.ts`, jej halda `halda.ts`
 - Senec a Kráľová pri Senci: `senec.ts`, breh jazier `senecjaz.ts`, aquapark `senecaqua.ts`, vymyslená práčovňa `pracovna.ts`
 - Čerpačky vo všetkých obciach: `fuel.ts`. Strecha, stojany a obchod sa osadia podľa ortofota funkciou `pumpa()`, najlepšie na obrys strechy z OSM.
@@ -269,3 +269,5 @@ Vzorom je `tools/pipeline/sered` a pre obec s jazerom alebo diaľnicou `tools/pi
 - **`roofs.py` používa poradie domu**, nie OSM ID. S novým výrezom OSM sa poradie posunie.
 - **Parkované autá, taxíky a zastávky** pridané ručne nesmú stáť na miestach misií. Stanovištia taxíkov sú v `src/missions/side.ts` a držia sa aspoň 25 m od nich.
 - **Klasifikátor dvorov** sa neučí znova, natrénovaný je v `tools/pipeline/hard.npz`.
+- **Ručná výška domu:** pred nastavením `wallH` zavolaj `layout(b)`. Výpočet sa robí len raz, a keby prišiel až pri načítaní bloku, ručnú výšku by prepísal. Dôležité je to všade, kde sa chodí vnútri alebo pod časťou domu.
+- **Miestnosť, do ktorej sa vchádza:** viditeľná podlaha je 5 cm nad terénom a potrebuje pod sebou pevnú dosku v rovnakej výške, inak sa hráč zaborí po členky. Vzorom je `gympel.ts`.

@@ -25,7 +25,7 @@ export function varna(m: Run) {
 export const para = (K: P2, dt: number, k = 1) => { const n = g.night > 0.3; /* v noci ju osvetľuje kotol, nie obloha */ if (R() < dt * 9 * k) g.fx.add(n ? 13 : 0, K[0] + (R() - 0.5) * 1.1, 1.5, K[1] + (R() - 0.5) * 1.1, (R() - 0.5) * 0.4, 0.9 + R() * 0.6, (R() - 0.5) * 0.4, 2.6, 0.3, 1.6, n ? (R() < 0.6 ? 0x5a7657 : 0x6f7d6a) : R() < 0.6 ? 0xc6efc4 : 0xe8f4e4, n ? 0.13 : 0.4); };
 
 /** budík nad kotlom: ručička 0–1, zelené pásmo a koľko z kroku už je hotové */
-class Budik {
+export class Budik {
   v = 0; a = 0.4; b = 0.6; hot = 0; private bl = 0; private Z; constructor(m: Run, public nazov: string, public pod: string) { this.Z = platno(m, 720, 330, '', 'budik'); (g as any).budik = this; }
   kresli(dt: number) {
     if ((this.bl -= dt) > 0) return; this.bl = 1 / 40; const k = this.Z.k, u = (q: number) => ((-68 + clamp(q) * 136) * Math.PI) / 180; k.clearRect(0, 0, 720, 330); k.fillStyle = '#12161acc'; k.beginPath(); k.roundRect(4, 4, 712, 322, 22); k.fill(); pis(k, this.nazov, 360, 36, 30, '#ffffff', 'center', 800, 680);

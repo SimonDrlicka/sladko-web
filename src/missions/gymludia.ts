@@ -1,0 +1,51 @@
+import { g } from '../game/ctx';
+import * as T from '../actors/lines';
+import { hypot2 } from '../core/util';
+import { LASKA, P, F, VCHOD, gymnazium, jeVByte, klaraDoma, prichod, skola } from './gym';
+import { hotovo } from './gal';
+import { rovnikStav } from './gym4';
+import { desiata, gymdoma, hviezdy, initDoma, kamPojdeme, kolkoFotiek, magellan, mapaHra, MIESTA, objat, odveta, palacinkyHra, rande, slnecnica, suplovanie, tanec } from './gymdoma';
+import { valcikLekcia } from './gym3';
+
+type Opt = [string, () => unknown, boolean?];
+type Menu = (id: string, first: () => string, opts: () => Opt[], bye?: string[]) => void;
+/** Rozhovory so stálymi postavami gymnázia, Klárin telefón a kvetinárka na námestí. */
+export function gymludia(menu: Menu) {
+  const k = T.pick, h = hotovo, ty = () => h('magellan'), rek = (n: string, f: (v: number) => string) => { const v = F()[n]; return v !== undefined ? ` (${f(v)})` : ''; };
+  prichod.set('prezuvkova', () => menu('prezuvkova', () => k(LASKA() ? ['Počula som ten valčík až do šatne. Moja škola!', 'Tak čo, mládenec, kedy bude svadba? Mám nové prezuvky pre hostí.', 'Zajace doma nosíš? Dobre. Tie sa doma nosia.'] : h('nahradny') ? ['Á, telocvikár! Zajace máš čisté?', 'Ukáž podrážky. Dobre. Môžeš dýchať.', 'Chodba je umytá. Chod po nej očami.'] : ['Stoj! Ukáž podrážky.', 'Kam v topánkach? Po mojej chodbe?']), () => [
+    [`Valčík s pani Prezúvkovou${rek('valc', (v) => `rekord ${v} %`)}`, () => { void valcikLekcia(); return 0; }, !LASKA()],
+    ['Prečo sú prezuvky také dôležité?', () => k(['V deväťdesiatom ôsmom tu jeden prešiel v kopačkách. Podlahu dodnes počujem plakať.', 'Topánka nesie svet dnu. Prezuvka ho necháva vonku. To nie je pravidlo, to je filozofia.'])],
+    ['Komu patrili tie zajačie papuče?', () => k(['Jednému inšpektorovi. Odišiel bosý a viac sa nevrátil.', 'Služobné tajomstvo. Poviem len toľko, že mu pristali viac než tebe.'])],
+    ['Čo je nové v škole?', () => k(['Biológia hľadá kostru Jozefa. Ja viem, kde je. Suplovala dejepis.', 'Pani riaditeľka sa včera usmiala. Dvaja žiaci museli ísť domov.', 'Mišo z druhej bé zjedol z nástenky ovocie. Bolo z papiera.', 'Niekto píše na lavice básne. Umývam ich až po prečítaní.'])]], ['A po chodbe sa nebehá!', 'Zatvor dvere, ťahá mi na kolená!', 'Dovidenia, a nohy hore!']));
+  prichod.set('kriedova', () => menu('kriedova', () => k(LASKA() ? ['Pán kolega. Za ruky sa držte až po zvonení.', 'Telocvikár, čo vydržal dlhšie než krieda. Zapíšem si to do kroniky.', 'Dozor na chodbe ste zvládli. Chodba ešte stojí.'] : h('pravda') ? ['Pán kolega. Počula som, že druhá bé dýcha. Gratulujem.', 'Hodina prebehla a budova stojí. Pokračujte.'] : ['Stručne, prosím. O tri minúty zvoní.', 'Ak nesiete ospravedlnenku, neberiem.']), () => [
+    [`Suplovať vybíjanú${rek('svyb', (v) => `rekord ${v} s`)}`, () => { void suplovanie(0); return 0; }, !h('pravda')], [`Suplovať rozcvičku${rek('sroz', (v) => `rekord ${v} %`)}`, () => { void suplovanie(1); return 0; }, !h('pravda')], [`Suplovať hody na kôš${rek('stroj', (v) => `rekord ${v} z 5`)}`, () => { void suplovanie(2); return 0; }, !h('derby')],
+    ['Koľko sa tu platí za hodinu?', () => k(['Podľa tabuliek. Tabuľky sú smutné čítanie, ale poctivé.', 'Toľko, že si z toho kúpite píšťalku. Splátkami.'])],
+    ['Prečo tu telocvikári nevydržia?', () => k(['Prvý odišiel na maródku, druhý do Šale a tretí sa dodnes hľadá v sklade náradia.', 'Lebo si myslia, že telesná je o tele. Je o nervoch.'])],
+    ['Máte pre mňa nejakú radu?', () => k(['Nikdy sa neotáčajte chrbtom k triede. Ani k mikrovlnke v zborovni.', 'Keď nastane ticho, bežte sa pozrieť. Ticho je najdrahší zvuk v škole.', 'Deti si nepamätajú, čo ste povedali. Pamätajú si, či ste prišli.'])]], ['Zvoní. Teda vám.', 'Dvere sú tie s kľučkou.', 'Hodina sa začína, pán kolega.']));
+  const doma = () => klaraDoma() && jeVByte();
+  prichod.set('klara', () => menu('klara', () => k(!LASKA() ? (ty() ? ['Ahoj, Dano. Magellan ťa pozdravuje. Začal s tým včera.', 'Vieš, kde práve stojíš? Štyridsaťosem stupňov a dvanásť minút severnej šírky.'] : h('zaskolou') ? ['Pán kolega, dnes bez mobilu? Som na vás pyšná.', 'Mapu máte? Výborne. Tak ste len napoly stratený.'] : ['Dobrý deň. Hľadáte niečo? Poviem vám azimut.', 'Vy ste ten nový? Telocvičňa je na juhozápad.']) : doma() ? (h('rovnik') ? ['Cestou z obchodu som dnes trikrát prekročila rovník.', 'Vitaj doma, telocvikár. Prezuvky máš? Vidím. Uši ti smerujú na sever.', 'Magellan pri tebe zrýchlil. Skoro som si to všimla.'] : ['Vitaj doma, telocvikár. Prezuvky máš? Výborne.', 'Ahoj! Práve som hľadala na mape miesto na večer.', 'Magellan počul výťah. Už pol hodiny ti ide naproti.']) : ['Ahoj, telocvikár. Mám štyri minúty a dve ospravedlnenky.', 'Druhá bé sa pýta, či sme už boli v kine. Celá.']), () => LASKA() ? [
+    [`Pozvať ju von (fotky ${kolkoFotiek()} / ${MIESTA.length})`, async () => { await kamPojdeme(g.peds.get('klara') ?? null); return 0; }],
+    ['Objať ju', () => { void objat(g.peds.get('klara')!); return 0; }], ['Desiata a káva', () => desiata()], ...(F().kvety ? [['Dať jej slnečnicu', () => slnecnica()] as Opt] : []),
+    ...(doma() ? [['Hviezdy z balkóna', () => { void hviezdy(); return 0; }], [`Slepá mapa Galanty${rek('slepa', (v) => `rekord ${v} m`)}`, () => { void mapaHra(); return 0; }], ['Palacinky pre dvoch', () => { void palacinkyHra(); return 0; }], [`Valčík v obývačke${rek('tanec', (v) => `rekord ${v} %`)}`, () => { void tanec(); return 0; }], ['Nakŕmiť Magellana', () => magellan()]] as Opt[] : []),
+    ['Ako sa máš?', () => k(['Ako mapa. Trochu pokrčená, ale vidno na mne všetko dôležité.', 'Dobre. Peťo mi dnes priniesol ospravedlnenku, že nemá ospravedlnenku.', 'Výborne. Opravovala som písomky. Podľa druhej bé leží Afrika pri Šali.', 'Lepšie, keď ťa vidím. To si nezapisuj.'])]] : [
+    ['Prečo práve zemepis?', () => k(['Lebo svet je veľký a ja som zvedavá. A dejepis bol obsadený.', 'Ľudia si kupujú navigáciu, aby nemuseli vedieť, kde sú. Ja to vedieť chcem.'])],
+    ['Naozaj ste nikdy neboli na rovníku?', () => 'Nie. Najjužnejšie som bola v Komárne. Mali tam tridsaťpäť stupňov a zmrzlinu, takže to skoro platí.', ty()],
+    ['Kde je tu sever?', () => k(['Tam, kde je tabuľa. Okná sú na juhovýchod a riaditeľňa je všade.', 'Severná je tá strana, na ktorej v zime nikto nechce stáť dozor.'])], ['Ako sa má Magellan?', () => k(['Pomaly. Ale vytrvalo. Čo by za to iní dali.', 'Včera prešiel celú obývačku. Oslavovali sme do noci.'])]], ['Maj sa! A keby si zablúdil, sever je hore.', 'Zatiaľ ahoj. Nezabudni, kde som.', 'Choď rovno za nosom. Ten máš na mape správne.']));
+  prichod.set('protein', () => menu('protein', () => k(h('derby') ? ['Ahoj, Dano. Ja som Erik. Stále si na to slovo zvykám.', 'Ja som dnes zabehol dva kilometre. Sám. Za autobusom.', 'Ja mám dnes normálne ruky. A vieš čo? Zmestia sa do rukávov.'] : ['Erik práve trénuje dýchanie.', 'Erik ťa zvážil očami. Výsledok si nechá pre seba.', 'Neruš Erika. Erik počíta svaly.']), () => [
+    ['Odveta v behu o 20 €', () => { void odveta(0); return 0; }, !h('derby')], ['Odveta v hodoch na kôš o 20 €', () => { void odveta(1); return 0; }, !h('derby')], ['Odveta v ťahaní lanom o 20 €', () => { void odveta(2); return 0; }, !h('derby')],
+    ['Koľko dvihneš na lavičke?', () => (h('derby') ? k(['Ja? Štyridsať kíl. Poctivých. A potom si na ňu sadnem.', 'Seba. A to je po ránu dosť.']) : k(['Erik dvíha celú lavičku. Aj s tým, kto na nej sedí.', 'Erik nedvíha. Erik tlačí Zem nižšie.']))],
+    ['Prečo hovoríš o sebe v tretej osobe?', () => (h('derby') ? k(['Hovoril som. Klára mi nakreslila tabuľku zámen a prvé mi pristane.', 'Lebo keď prehral Erik, nebolel ma z toho žalúdok. Už viem, že to bol môj žalúdok.']) : 'Erik nehovorí v tretej osobe. Erik to o sebe vie.')]], ['Ja sa lúčim! Prvá osoba!', 'Drž sa. A pi vodu.', 'Športu zdar!']));
+  prichod.set('georgina', () => menu('georgina', () => k(['Kvety! Ráno ešte rástli!', 'Mladý pán, slečna mala z kvetu radosť? Vidím vám to na ušiach.', 'Dnes mám slnečnice, čo sa otáčajú aj za autobusom.']), () => [
+    [`Slnečnica pre Kláru (5 €)${F().kvety ? `, máš ${F().kvety}` : ''}`, () => { if (!P().pay(5, 'slnečnica')) return 'Bez peňazí len privoňať. Ale poriadne, aby stačilo na dlho.'; F().kvety = (F().kvety || 0) + 1; g.snd.play('grass', P().pos.x, P().pos.z, 0.6); return k(['Stonku zrežte šikmo a dajte ju k oknu. Slnečnicu, nie slečnu.', 'Dobrá voľba. Ruža sa pýta na obdiv, slnečnica na cestu.']); }],
+    ['Odkiaľ máte kvety?', () => k(['Zo záhradky za Gáňou. Rozprávam sa s nimi. Odpovedajú až v júli.', 'Vlastné. Kradnuté kvety vydržia dva dni, vlastné celý týždeň. Vyskúšané.'])],
+    ['Ako ide obchod?', () => k(['Na Valentína stoja v rade, na Deň matiek bežia a v novembri mlčia.', 'Dobre. Najviac kupujú tí, čo niečo pokazili. Takže každý deň.'])]], ['Nech vám kvitne!', 'A vodu im meňte každý deň!', 'Pozdravujte tú, čo sa nestratí!']));
+  initDoma(); telefon(); g.every.push((dt: number) => { gymdoma(dt); rovnikStav(dt); }); gymnazium(0);
+}
+/** Klára v zozname telefónu */
+function telefon() {
+  const vrav = (s: string) => { g.hud.sub('Klára Rovníková', s, Math.max(3, g.snd.len(s, null, 'klara') + 0.3)); g.snd.say(s, { female: true, voice: 0.5, x: g.cam.position.x, z: g.cam.position.z }, 1.5, 'klara'); };
+  g.mis.contacts.push(['Klára', () => (LASKA() ? (skola() ? 'učí, ale zdvihne' : 'je doma') : null), async () => {
+    if (g.mis.cur) { vrav('Teraz nie, počujem, že niečo robíš. Zavolaj potom.'); return; } const noc = g.hour > 22.8 || g.hour < 6, s = T.pick(noc ? ['Dano? Vieš, koľko je hodín? Ja áno. Priveľa.', 'Spím. Teda spala som. Čo sa deje?'] : skola() ? ['Píšu písomku, mám minútu. Čo potrebuješ?', 'Som na chodbe. Šepkám. Aj ty šepkaj.'] : ['Ahoj! Kde si? Neodpovedaj, uhádnem to z ozveny.', 'Ahoj, telocvikár. Magellan práve zaspal, hovor potichu.']); vrav(s); const o = await g.hud.dialog('Klára Rovníková · telefón', s, ['*Poďme niekam*', '*Kde si práve teraz?*', 'Len som ťa chcel počuť'], null); if (o === 0) { if (P().dead || g.mis.cur) return; await kamPojdeme(null); } else if (o === 1) { vrav(klaraDoma() ? 'Doma. Deviate poschodie, zvonček dole svieti nažlto. Ukážem ti to na mape.' : 'V škole. Prvé dvere vľavo za schodmi, voňajú mapami.'); g.hud.guide([VCHOD.p[0], VCHOD.p[1]]); } else vrav('Aj ja teba. Maj sa!');
+  }]);
+  void hypot2; void rande;
+}

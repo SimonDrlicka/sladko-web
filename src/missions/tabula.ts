@@ -107,6 +107,8 @@ class Platno {
   constructor() { this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; const q = PLATNO; this.M = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), new THREE.MeshStandardMaterial({ map: this.t, roughness: 0.8, emissive: 0xffffff, emissiveMap: this.t, emissiveIntensity: 0.2 })); this.M.position.set(q.x + q.nx * 0.03, q.y + q.h / 2, q.z + q.nz * 0.03); this.M.rotation.y = Math.atan2(q.nx, q.nz); this.M.receiveShadow = true; this.M.layers.enable(1); g.gfx.scene.add(this.M, this.L); znova = () => { if (this.co.startsWith('plan')) { nastenka(this.k); this.t.needsUpdate = true; } }; }
   /** 'plan' alebo číslo snímky; prázdny text plátno zhasne */
   ukaz(co: string) { if (co === this.co) return; this.co = co; if (!co) return; this.k.save(); if (co.startsWith('plan')) nastenka(this.k); else SNIMKY[+co](this.k); this.k.restore(); this.t.needsUpdate = true; }
+  /** vlastný obraz, napríklad políčko filmu */
+  film(f: (k: CanvasRenderingContext2D, w: number, h: number) => void) { this.co = 'film'; this.k.save(); f(this.k, W, H); this.k.restore(); this.t.needsUpdate = true; }
   frame(dt: number) { const on = !!this.co; this.M.visible = on; const n = g.night; (this.M.material as THREE.MeshStandardMaterial).emissiveIntensity = (0.06 + 0.56 * n) * this.svetlo; this.L.visible = on && n > 0.25; const u = (this.L.material as THREE.ShaderMaterial).uniforms; u.t.value += dt; u.k.value = n * this.svetlo; }
 }
 let pl: Platno | null = null; const klic = () => { const p = plan(); return 'plan' + [p.a, p.zam, p.hak, p.sof, p.foto.length, ...['krtko', 'ferdinand', 'vybava', 'splach'].map((i) => (g.mis.done.has(i) ? 1 : 0))].join('-'); };

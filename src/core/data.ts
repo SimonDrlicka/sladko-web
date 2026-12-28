@@ -153,18 +153,21 @@ export class Town {
   private inc: Edge[][] | null = null;
   /** vyvýšené stavby, po ktorých sa chodí (kúpalisko); f vráti −99 mimo stavby */
   tops: { x: number; z: number; r: number; f: (x: number, z: number) => number }[] = [];
+  /** obývané podlažia vežiakov: kto je vo výške okolo y, stojí na tejto podlahe; ostatní pod ním chodia po zemi */
+  floors: { y: number; in: (x: number, z: number) => boolean }[] = [];
+  podl(x: number, z: number, y?: number) { if (y === undefined || y < 9) return 0; for (const f of this.floors) if (Math.abs(y - f.y) < 3.4 && f.in(x, z)) return f.y; return 0; }
   /** výška terénu (brehy, hrádze, mosty); všade inde 0 */
   /** podlaha pod hráčom: povrch, alebo kanál, kým je v ňom */
   height(x: number, z: number, y?: number) { return UNDER.on ? UNDER.floor(x, z) : this.ground(x, z, y); }
   /** jeden je na nadjazde a druhý pod ním: priamo sa k sebe nedostanú, treba ísť po ceste */
-  inde(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) { return Math.abs(a.y - b.y) > 2.5 && (nadY(a.x, a.z, a.y) > 2.5 || nadY(b.x, b.z, b.y) > 2.5); }
+  inde(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) { return Math.abs(a.y - b.y) > 2.5 && (nadY(a.x, a.z, a.y) > 2.5 || nadY(b.x, b.z, b.y) > 2.5 || this.podl(a.x, a.z, a.y) > 0 || this.podl(b.x, b.z, b.y) > 0); }
   /** výška v bode cesty e: na nadjazde mostovka, inde spodná úroveň */
   levelY(e: Edge | null | undefined, x: number, z: number) { return e?.nad ? Math.max(0, nadY(x, z, 99)) : this.ground(x, z); }
   /** výška vozovky na ceste; 0 všade okrem nadjazdov */
   roadY(e: Edge | null | undefined, s: number) { const q = e?.nad; return q ? nadAt(q[0], q[1] + ((q[2] - q[1]) * s) / e!.len) : 0; }
   /** výška povrchu bez ohľadu na to, kde je hráč (svet, autá, tráva) */
   ground(x: number, z: number, /** vlastná výška pýtajúceho sa: na moste rozhodne, či je hore, alebo pod ním */ y?: number) {
-    { const h = nadY(x, z, y); if (h > 0) return h; }
+    { const h = nadY(x, z, y) || this.podl(x, z, y); if (h > 0) return h; }
     for (const t of this.tops) if (Math.abs(x - t.x) < t.r && Math.abs(z - t.z) < t.r) { const h = t.f(x, z); if (h > -9) return h; }
     const c = this.chunks.get(ckey(cof(x), cof(z))); if (!c || !c.gnd) return 0; /* po moste sa chodí po mostovke, nie po dne */ for (const d of c.deck) { const q = d.ring; let k = false; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) if (q[i + 1] > z !== q[j + 1] > z && x < ((q[j] - q[i]) * (z - q[i + 1])) / (q[j + 1] - q[i + 1]) + q[i]) k = !k; if (k) return d.y || 0; } const N = 101;
     if (!c.hg) { c.hg = new Float32Array(N * N); const ox = c.cx * CH, oz = c.cz * CH; const fill = (ring: Float32Array, holes: Float32Array[], hf: (i: number) => number) => { const all: number[] = []; const hs: number[] = []; let k = 0; for (const r of [ring, ...holes]) for (let i = 0; i < r.length; i += 2) { all.push(r[i] - ox, r[i + 1] - oz); hs.push(hf(k++)); } const tr = triangulate(ring, holes); for (let t = 0; t < tr.length; t += 3) { const [a, b, d] = [tr[t], tr[t + 1], tr[t + 2]], ax = all[a * 2], az = all[a * 2 + 1], bx = all[b * 2], bz = all[b * 2 + 1], dx = all[d * 2], dz = all[d * 2 + 1], ar = (bx - ax) * (dz - az) - (bz - az) * (dx - ax); if (Math.abs(ar) < 1e-6) continue; const x0 = Math.max(0, Math.floor(Math.min(ax, bx, dx) / 2)), x1 = Math.min(N - 1, Math.ceil(Math.max(ax, bx, dx) / 2)), z0 = Math.max(0, Math.floor(Math.min(az, bz, dz) / 2)), z1 = Math.min(N - 1, Math.ceil(Math.max(az, bz, dz) / 2)); for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) { const px = i * 2, pz = j * 2, u = ((bx - px) * (dz - pz) - (bz - pz) * (dx - px)) / ar, v = ((dx - px) * (az - pz) - (dz - pz) * (ax - px)) / ar, w = 1 - u - v; if (u >= -0.01 && v >= -0.01 && w >= -0.01) c.hg![j * N + i] = u * hs[a] + v * hs[b] + w * hs[d]; } } };

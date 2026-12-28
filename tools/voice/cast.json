@@ -662,6 +662,96 @@
     "ako": "nevesta",
     "tempo": 1.3
   },
+  "klara": {
+    "opis": "Klára Rovníková, učiteľka zemepisu na gymnáziu, 30, hravá a bystrá",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nevesta",
+    "tempo": 0.97
+  },
+  "prezuvkova": {
+    "opis": "Pani Prezúvková, vrátnička gymnázia, 62, rázna, stráži podlahu",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "zena3",
+    "tempo": 1.03
+  },
+  "kriedova": {
+    "opis": "Riaditeľka Kriedová, 55, suchá a stručná",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "etela",
+    "tempo": 0.96
+  },
+  "protein": {
+    "opis": "Mgr. Erik Protein, druhý telocvikár, 32, plné pľúca sebavedomia",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "betonik",
+    "tempo": 1.06
+  },
+  "peto": {
+    "opis": "Peťo Ospravedlnenka zo II. B, 17, vždy má papier",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "risko",
+    "tempo": 1.08
+  },
+  "zuza": {
+    "opis": "Zuza Šprintová zo II. B, 17, stále v pohybe",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nika",
+    "tempo": 1.08
+  },
+  "filip": {
+    "opis": "Filip Mobil zo II. B, 17, duchom na sieti",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "gugl",
+    "tempo": 1.05
+  },
+  "sara": {
+    "opis": "Sára Referátová zo II. B, 17, hovorí ako učebnica",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "cukorfm",
+    "tempo": 0.96
+  },
+  "miso": {
+    "opis": "Mišo Desiata zo II. B, 17, hovorí s plnými ústami",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 0.92
+  },
+  "georgina": {
+    "opis": "Pani Georgína, kvetinárka na námestí, 66, milá a rozhľadená",
+    "pohlavie": "female",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "aranka",
+    "tempo": 1.03
+  },
   "zak0": {
     "opis": "Hasič Laco, 40",
     "pohlavie": "male",

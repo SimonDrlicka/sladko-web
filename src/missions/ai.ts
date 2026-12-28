@@ -9,7 +9,7 @@ import { Look, P, P2 } from '../actors/body';
 import { Marker, Run } from './core';
 import { clamp, hypot2, wrapPi } from '../core/util';
 
-/** Vzhľad hlavných postáv. Tváre 8–39 sú vlastné, nerozmazané. */
+/** Vzhľad hlavných postáv. Tváre od 8 vyššie sú vlastné, nerozmazané. */
 export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = {
   irma: { n: 'Babka Irma', look: { skin: 0xe8b896, top: 0x6b2f4a, bottom: 0x3a3f5a, shoes: 0x3a2a1e, hair: 0xd0ccc4, extra: 0xc8281e, face: 9, mask: P.SCARF | P.APRON | P.SKIRT | P.GLASS | P.BELLY, h: 0.91, wide: 1.1 }, o: { female: true, old: true, voice: 0.62 } },
   zoli: { n: 'Zoli', look: { skin: 0xd9a582, top: 0xd9d2c2, bottom: 0x2f4a7a, shoes: 0x1a1a1c, hair: 0x17130f, extra: 0xe2558d, face: 11, mask: P.CAP | P.BEARD | P.BELLY | P.DUNG, h: 1.0, wide: 1.12, sleeve: false }, o: { voice: 0.3 } },
@@ -73,6 +73,16 @@ export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = 
   zehlicka: { n: 'Žehlička', look: { skin: 0xd9a07a, top: 0xf8f8f6, bottom: 0xf8f8f6, shoes: 0xf4f4f0, hair: 0x2a1c14, extra: 0xb7a4e0, face: 49, mask: P.APRON, h: 1.07, wide: 1.2, sleeve: false }, o: { voice: 0.5 } },
   kolik: { n: 'Kolík', look: { skin: 0xf0cdb0, top: 0xf8f8f6, bottom: 0xf8f8f6, shoes: 0xf4f4f0, hair: 0x6a4a2c, extra: 0xb7a4e0, face: 50, mask: P.HAIR | P.PEG | P.APRON, h: 1.08, wide: 0.88 }, o: { voice: 0.5 } },
   klucik: { n: 'Pán Kľúčik', look: { skin: 0xe8bf9f, top: 0x28324a, bottom: 0x1c2230, shoes: 0x15171a, hair: 0xcfcac0, extra: 0x1c2438, face: 51, mask: P.CAP | P.MOUST | P.BELLY, h: 0.97, wide: 1.06 }, o: { old: true, voice: 0.5 } },
+  georgina: { n: 'Pani Georgína', look: { skin: 0xe8b896, top: 0x7a9a4a, bottom: 0x4a3a5a, shoes: 0x3a2a20, hair: 0xb8b2a8, extra: 0xe86a8a, face: 2, mask: P.BUN | P.APRON | P.SKIRT, h: 0.95, wide: 1.1 }, o: { female: true, old: true, voice: 0.6 } },
+  klara: { n: 'Klára Rovníková', look: { skin: 0xf0cbb0, top: 0x2f7f78, bottom: 0x35456a, shoes: 0x7a4a2c, hair: 0x7a3a1e, extra: 0xe0b34a, face: 52, mask: P.LONG | P.HOOD, h: 0.97, wide: 0.92 }, o: { female: true, voice: 0.55 } },
+  kriedova: { n: 'Riaditeľka Kriedová', look: { skin: 0xeccab2, top: 0x6a2f44, bottom: 0x3a2a34, shoes: 0x1a1416, hair: 0x8e8a86, extra: 0xf4f0e6, face: 53, mask: P.BUN | P.GLASS | P.SUIT | P.SKIRT, h: 0.96, wide: 0.98 }, o: { female: true, voice: 0.3 } },
+  prezuvkova: { n: 'Pani Prezúvková', look: { skin: 0xecc0a0, top: 0x5f8fc4, bottom: 0x3a3f5a, shoes: 0xc8483a, hair: 0xc9c2b6, extra: 0xf3efe4, face: 54, mask: P.HAIR | P.APRON | P.SKIRT | P.BELLY, h: 0.9, wide: 1.1 }, o: { female: true, old: true, voice: 0.6 } },
+  protein: { n: 'Mgr. Erik Protein', look: { skin: 0xc8794a, top: 0xf0c419, bottom: 0x17181b, shoes: 0xf4f4f4, hair: 0x17110d, extra: 0xd8332c, face: 55, mask: P.HAIR | P.STRIPE, m2: P2.KRATKE, h: 1.06, wide: 1.32, sleeve: false }, o: { voice: 0.2 } },
+  peto: { n: 'Peťo Ospravedlnenka', look: { skin: 0xf4d2b8, top: 0x3f7fc4, bottom: 0x3a4a6a, shoes: 0xd8d6d0, hair: 0xb8602a, extra: 0xc8483a, face: 56, mask: P.HAIR | P.HOOD, h: 0.95, wide: 0.92 }, o: { voice: 0.8 } },
+  zuza: { n: 'Zuza Šprintová', look: { skin: 0xe8bf9f, top: 0xd8332c, bottom: 0x1f2a44, shoes: 0xf4f4f4, hair: 0x3a2418, extra: 0xf4f1ea, face: 57, mask: P.BUN | P.STRIPE, h: 0.93, wide: 0.88 }, o: { female: true, voice: 0.75 } },
+  filip: { n: 'Filip Mobil', look: { skin: 0xf0d0b8, top: 0x2a2c34, bottom: 0x2a2c30, shoes: 0x3a3f46, hair: 0x2a1c14, extra: 0x5f6670, face: 58, mask: P.HAIR | P.HOOD, h: 0.97, wide: 0.88 }, o: { voice: 0.7 } },
+  sara: { n: 'Sára Referátová', look: { skin: 0xf2d0b6, top: 0xe8e0d0, bottom: 0x5a4a7a, shoes: 0x3a2a1e, hair: 0x5a3a24, extra: 0x7a4f8e, face: 59, mask: P.LONG | P.GLASS | P.CHECK, h: 0.92, wide: 0.9 }, o: { female: true, voice: 0.65 } },
+  miso: { n: 'Mišo Desiata', look: { skin: 0xf0c4a4, top: 0x4f9a4a, bottom: 0x5a4634, shoes: 0xd8d6d0, hair: 0x7a5230, extra: 0xe07a2a, face: 60, mask: P.CAP | P.BELLY, h: 0.94, wide: 1.1 }, o: { voice: 0.75 } },
 };
 /** postava príbehu */
 export const actor = (m: Run | null, id: string, x: number, z: number, yaw: number, mode: any = 'idle', o: any = {}): Human => { if (m && g.peds.npcs.get(id)?.talk) return borrow(m, id, x, z, yaw, mode); /* stálu postavu si misia len požičia, inak by po nej zmizla */ const c = CAST[id] || CAST[id.replace(/\d+$/, '')]; const opt = { ...c.o, ...o }; return m ? m.npc(id, c.n, c.look, x, z, yaw, mode, opt) : g.peds.npc(id, c.n, c.look, x, z, yaw, mode, opt).h; };
