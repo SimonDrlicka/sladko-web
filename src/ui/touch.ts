@@ -73,6 +73,7 @@ const SAY: [RegExp, string][] = [
   [/\[A\] \[D\] ťa vynesú na stenu, \[W\] zrýchli/, 'Páčka do strán ťa vynesie na stenu, hore zrýchli'],
   [/Rozbehni sa s \[Shift\]\. Vo vzduchu ťa \*\[A\]\* a \*\[D\]\* roztočia/, 'Rozbehni sa s [TURBO]. Vo vzduchu ťa roztočí *páčka*'],
   [/Mier \*myšou\*, strieľaj \*ľavým tlačidlom\* alebo \[E\]/, 'Mier *ťahom vpravo*, strieľaj tlačidlom *[ÚDER]*'],
+  [/Podrž \*\[Q\]\* a vyber povel, krátke \*\[Q\]\* ho zavolá/, 'Povely sú pod tlačidlom *[PES]*, medzi nimi aj *[K NOHE]*'],
 ];
 const NAME: Record<string, string> = { W: 'PLYN', S: 'BRZDA', medzerník: 'SKOK', T: 'TEL', M: 'MAPA', R: 'E', Shift: 'NITRO', Esc: 'II' };
 /** klávesy v textoch prepíše na názvy dotykových tlačidiel */
@@ -91,7 +92,7 @@ const SET: Record<string, Btn[]> = {
   plav: top(['PONOR', 'KeyX'], ['', ''], ['KRAUL', 'ShiftLeft'], ['HORE', 'Space']),
   lod: top(['PLYN', 'gas'], ['BRZDA', 'brk'], ['TRÚB', 'KeyH'], ['TURBO', 'ShiftLeft']),
   /** pri sledovaní */ kryt: top(['NOVINY', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
-  /** povely pre psa */ pes: top(['HĽADAJ', 'pes0'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3']),
+  /** povely pre psa */ pes: [['HĽADAJ', 'pes0'], ['K NOHE', 'pes9'], ['E', 'KeyE'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3'], ...SYS],
   /** na streche vlaku a pri zakrádaní */ strecha: top(['ČUPNI', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
 };
 const key = (t: string, code: string) => dispatchEvent(new KeyboardEvent(t, { code }));

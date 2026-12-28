@@ -1024,5 +1024,14 @@
     "hlas": "",
     "ako": "gauner",
     "tempo": 1.03
+  },
+  "stevard2": {
+    "opis": "Nálepkár v sklade firmy Kolóna, 27, úzkostlivý",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "plavec",
+    "tempo": 0.96
   }
 }
