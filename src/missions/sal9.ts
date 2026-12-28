@@ -52,7 +52,7 @@ export class Divadlo {
   get vyska() { const q = this.skokT / 0.85; return this.skokT < 0 ? 0 : 4 * q * (1 - q); }
   private uloha(dt: number) {
     const u = this.u; if (!u || this.uf) return; this.ut += dt; const X = this.X, K = this.K, T = this.pom; if (u.t === 'obrys') { const dx = Math.abs(X - u.x!), dk = Math.abs(Math.log(K / u.k!)); if (dx < (0.36 + 0.075 * u.k!) * T && dk < 0.13 * T && this.skokT < 0) { this.poza = u.poza ?? 'stoj'; this.s = u.s ?? 1; if ((this.uh += dt) > 0.6) this.koniec(true); } else { this.uh = Math.max(0, this.uh - dt * 1.5); this.poza = 'stoj'; } if (this.ut > u.cas) this.koniec(false); }
-    else if (u.t === 'skok') { if (this.letX <= X && !this.uf) this.koniec(this.vyska > 0.28); }
+    else if (u.t === 'skok') { /* kto stojí za mýtnikom, najprv sa vráti pred neho */ if (this.ut < 0.5 && X > this.S.zx - 2.9) { this.X -= 7 * dt; this.ut = 0; return; } if (this.letX <= X && !this.uf) this.koniec(this.vyska > 0.28); }
     else if (u.t === 'stek') { if (this.ut > u.cas + 0.27 * T) this.koniec(false); }
     else if (u.t === 'nes') { if (!this.faza && Math.abs(X - u.x!) < 0.8) { this.faza = 1; this.nesie = true; g.snd.play('stone', this.pes.x, this.pes.z, 0.8); } if (this.faza && Math.abs(X - u.do!) < 0.7) { this.nesie = false; this.koniec(true); } if (this.ut > u.cas) { this.nesie = false; this.koniec(false); } }
     else if (u.t === 'drz') { this.X = clamp(this.X + (u.tah ?? 0) * dt, 0.8, SW - 0.8); if (this.ut > 1.1 && Math.abs(X - u.cesta!(this.ut)) > this.okruh) this.uo += dt; if (this.uo > 1.05 * T) this.koniec(false); else if (this.ut > u.cas) this.koniec(true); }
