@@ -94,6 +94,7 @@ const SET: Record<string, Btn[]> = {
   /** pri sledovaní */ kryt: top(['NOVINY', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
   /** pri teodolite */ kol: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['BÚCHAJ', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS],
   /** pri ďalekohľade pani Kukátkovej */ dal: [['', ''], ['', ''], ['', ''], ['', ''], ['BLIŽŠIE', 'Space'], ['ZAVOLAJ', 'KeyE'], ...SYS],
+  /** ručná brzda výťahu a ovievanie polievky */ vytah: [['', ''], ['', ''], ['BRZDA', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS], vej: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
   /** povely pre psa */ pes: [['HĽADAJ', 'pes0'], ['K NOHE', 'pes9'], ['E', 'KeyE'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3'], ...SYS],
   /** na streche vlaku a pri zakrádaní */ strecha: top(['ČUPNI', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
 };
@@ -120,7 +121,7 @@ export function touchUi() {
   const B = [...d.querySelectorAll('button')], act: string[] = [], held = new Map<HTMLElement, string>();
   B.forEach((b, i) => { b.onpointerdown = (e) => { e.preventDefault(); held.set(b, act[i]); press(act[i]); }; b.onpointerup = b.onpointercancel = b.onpointerleave = b.onlostpointercapture = () => { const a = held.get(b); if (a) { held.delete(b); release(a); } }; });
   let was = ''; const label = () => {
-    const p = g.player; if (!p) return; const W = p.weapon === 3, m = T.fly ? 'fly' : (g as any).strecha?.stav && (g as any).strecha.stav !== 'von' ? 'strecha' : p.lod ? 'lod' : p.jaz ? 'plav' : p.car && !p.seat ? (p.car.s.id === 'hasic' ? 'voda' : g.save?.flags?.nitro && !p.car.s.body ? 'nitro' : 'car') : ((g as any).kryt ?? ((g as any).pes?.dot && (g as any).pes.tu ? 'pes' : 'foot')), pe = m === 'foot' && !W && !!(g as any).pes?.tu, n = m + pe + p.weapon + (g.input.btn & 4) + Object.values(p.has).join() + p.inv.petardy; if (n === was) return; was = n;
+    const p = g.player; if (!p) return; const W = p.weapon === 3, m = T.fly ? 'fly' : (g as any).strecha?.stav && (g as any).strecha.stav !== 'von' ? 'strecha' : p.lod ? 'lod' : p.jaz ? 'plav' : p.car && !p.seat ? (p.car.s.id === 'hasic' ? 'voda' : g.save?.flags?.nitro && !p.car.s.body && !(g as any).bezNitra ? 'nitro' : 'car') : ((g as any).kryt ?? ((g as any).pes?.dot && (g as any).pes.tu ? 'pes' : 'foot')), pe = m === 'foot' && !W && !!(g as any).pes?.tu, n = m + pe + p.weapon + (g.input.btn & 4) + Object.values(p.has).join() + p.inv.petardy; if (n === was) return; was = n;
     SET[m].forEach(([t, a], i) => { if (pe && a === 'aim') { t = 'PES'; a = 'pes'; } act[i] = a; B[i].textContent = t; B[i].classList.toggle('no', !a || (a === 'aim' && !W) || (a === 'next' && !p.weapon && !Object.values(p.has).some(Boolean) && !p.inv.petardy)); B[i].classList.toggle('on', a === 'aim' && !!(g.input.btn & 4)); }); if ((m !== 'foot' || !W) && g.input.btn & 4) g.input.btn &= ~4;
   }; label(); setInterval(label, 120);
   // výzva „[E] …“ sa dá aj ťuknúť

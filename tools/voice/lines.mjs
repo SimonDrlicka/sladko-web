@@ -15,8 +15,8 @@ const KRIK = { 'gal1:G.h': 'gauner', 'gal3:t': 'gauner', 'gal3:str': 'gauner', '
   /* gymnázium */ "gym1:g.peds.get('zuza')!": 'zuza', 'gym3:b': 'klara', 'gymdoma:kl': 'klara', 'gymdoma:h': 'klara', 'gymdoma:pr': 'protein',
   /* Šaľa */ 'sal:h': 'rampa', 'sal1:a.h': 'zenichk', 'sal2:S1.h': 'stevard', 'sal2:muz': 'Cestujúci' };
 /** Veča: misie a mená; nájomníci z paneláka majú hlasy z ulice (vkey.ts) */
-const VEC = ['veca', 'veca1', 'vecludia']; for (const f of VEC) for (const S of [NOVE, JE_SER, KOS]) S.add(f);
-for (const n of ['kukatkova', 'ondrej', 'nina', 'kristina', 'slusny', 'Pán Šach', 'Pani Remízová', 'Pán Pešiak', 'Pani Tichá', 'Pán Tichý', 'Pán Správa', 'Pán Pedál', 'Pani Prachová', 'Pani Fikusová', 'Pán Mokrý', 'Pán Sekera', 'Marek', 'Pán Novotný']) NAMES.add(n);
+const VEC = ['veca', 'veca1', 'veca2', 'vecjazda', 'vecludia']; for (const f of VEC) for (const S of [NOVE, JE_SER, KOS]) S.add(f);
+for (const n of ['kukatkova', 'ondrej', 'nina', 'kristina', 'slusny', 'Pán Šach', 'Pani Remízová', 'Pán Pešiak', 'Pani Tichá', 'Pán Tichý', 'Pán Správa', 'Pán Pedál', 'Pani Prachová', 'Pani Fikusová', 'Pán Mokrý', 'Pán Sekera', 'Marek', 'Pán Novotný', 'Pani matrikárka', 'Svokra', 'Svadobčan', 'Svadobčianka', 'Pán Stonal', 'Pani Stonalová', 'Dispečerka', 'Doktor v nočnej', 'Chlapec s mobilom']) NAMES.add(n);
 /** Senec: tabuľky výkrikov a kto z nich hovorí; funkcia dostane jeden riadok tabuľky a vráti dvojice [kto, text] */
 const ULICA = ['muz', 'zena'], PLECHY = ['kolik', 'gauner'], CHLAPI = ['kolik', 'gauner', 'zehlicka'], POLE = (q) => Object.fromEntries(q.properties.map((p) => [p.key.name, p.value]));
 const TABULKY = {
@@ -34,7 +34,7 @@ const TABULKY = {
   gym2: { DIVY: ULICA, FAN: ULICA }, gym3: { ZLE: ULICA }, gymhry2: { SLEPA: (q) => [['klara', q.elements[1]]] }, gymdoma: { NEBOREC: 'klara' },
   /* Šaľa: vodiči v kolóne sú obyvatelia, z amplióna hovorí Rampa */ kolona: { KRIK_K: ULICA, KRIK_P: ULICA, TRHNI: ULICA }, sal: { AMPLION: 'rampa' }, sal1: { KRAJ: ULICA }, sal3: { PRESNE: 'olivia', DOBRE: 'olivia', UJDE: 'olivia', ZLE: 'olivia' }, kolik: { KRICI: 'krik' }, sal2: { KRIK1: 'stevard', KRIK2: 'stevard2', STOPA: (q) => [['dano', POLE(q).s]] },
 };
-/* Veča */ Object.assign(TABULKY, { veca1: { ZLE: 'kukatkova', DOBRE: 'kukatkova', OTOC: 'slusny', VYHOV: 'slusny', SUSED: (q) => [['kukatkova', q.elements[3]]] } });
+/* Veča */ Object.assign(TABULKY, { veca1: { ZLE: 'kukatkova', DOBRE: 'kukatkova', OTOC: 'slusny', VYHOV: 'slusny', SUSED: (q) => [['kukatkova', q.elements[3]]] }, vecjazda: { PEKNE: 'kristina', NARAZ: 'kristina', VYLIATE: (q) => [['kristina', q.elements[1]]] } });
 /** gymnázium: otázky s možnosťami [otázka, [[odpoveď hráča, reakcia]], správne] a kto ich kladie */
 const KVIZ = { gym1: 'sara', gym3: 'klara' };
 /** kto všetko vie poradiť, čo ďalej */ const RADCOVIA = ['irma', 'lujza', 'bozka', 'aranka', 'medulka', 'sona', 'berta'];

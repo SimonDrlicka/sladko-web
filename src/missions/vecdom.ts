@@ -24,9 +24,9 @@ const FN = '"Avenir Next Condensed","Arial Narrow",Arial,sans-serif';
 /** poradie poschodia tak, ako ho povie domová dôverníčka */
 export const poschodie = (p: number) => (p ? `${p}. poschodie` : 'prízemie');
 
-type Lampa = [number, number, number, number, number?];
+export type Lampa = [number, number, number, number, number?];
 /** zapečie svetlo lámp do farieb vrcholov */
-function pec(G: THREE.BufferGeometry, L: Lampa[], amb: number) {
+export function pec(G: THREE.BufferGeometry, L: Lampa[], amb: number) {
   const p = G.attributes.position.array as Float32Array, n = G.attributes.normal.array as Float32Array, c = G.attributes.color.array as Float32Array, T = L.map((l) => new THREE.Color(l[4] ?? 0xffe2b8));
   for (let i = 0; i < p.length; i += 3) { const e = [amb, amb, amb * 1.12]; L.forEach((l, j) => { const x = l[0] - p[i], y = l[1] - p[i + 1], z = l[2] - p[i + 2], d2 = x * x + y * y + z * z, nl = Math.max(0, (x * n[i] + y * n[i + 1] + z * n[i + 2]) / (Math.sqrt(d2) || 1)), k = (l[3] * (0.24 + 0.76 * nl)) / (0.5 + d2 * 0.4); e[0] += k * T[j].r; e[1] += k * T[j].g; e[2] += k * T[j].b; }); for (let j = 0; j < 3; j++) c[i + j] *= e[j]; }
   return G;

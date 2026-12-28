@@ -92,7 +92,7 @@ export const CAST: Record<string, { n: string; look: Partial<Look>; o: any }> = 
   kukatkova: { n: 'Drahomíra Kukátková', look: { skin: 0xf0cbb0, top: 0x5d6f4a, bottom: 0x7a3f62, shoes: 0x5a4636, hair: 0xa894b4, extra: 0xe3c9d6, face: 76, mask: P.HAIR | P.SKIRT | P.APRON, h: 0.9, wide: 1.06 }, o: { female: true, old: true, voice: 0.64 } },
   ondrej: { n: 'Ondrej Horváth', look: { skin: 0xb9805a, top: 0xe9e3d4, bottom: 0x39404e, shoes: 0x2a1c14, hair: 0x8f8d8a, extra: 0x5b2a30, face: 77, mask: P.HAIR | P.MOUST | P.VEST, h: 0.99, wide: 1.06 }, o: { old: true, voice: 0.22 } },
   nina: { n: 'Ing. Nina Horváthová', look: { skin: 0xc48c66, top: 0x2f6f78, bottom: 0x2b303c, shoes: 0x3a2a20, hair: 0x17100c, extra: 0xf2b21a, face: 78, mask: P.LONG, h: 0.97, wide: 0.92 }, o: { female: true, voice: 0.36 } },
-  kristina: { n: 'Kristína Horváthová', look: { skin: 0xc48c66, top: 0xd0342c, bottom: 0xc22e28, shoes: 0x1c1c20, hair: 0x1c130e, extra: 0xe9e24a, face: 79, mask: P.BUN | P.VEST, h: 0.95, wide: 0.92 }, o: { female: true, voice: 0.52 } },
+  kristina: { n: 'Kristína Horváthová', look: { skin: 0xc48c66, top: 0xd0342c, bottom: 0xc22e28, shoes: 0x1c1c20, hair: 0x1c130e, extra: 0xe9e24a, face: 79, mask: P.LONG | P.VEST, h: 0.95, wide: 0.92 }, o: { female: true, voice: 0.52 } },
   slusny: { n: 'Ing. Slušný', look: { skin: 0xf0c6a6, top: 0x33465e, bottom: 0x2c3c52, shoes: 0x14110e, hair: 0x4f3520, extra: 0xb8323c, face: 80, mask: P.HAIR | P.SUIT | P.TIE, h: 1.03, wide: 0.96 }, o: { voice: 0.58 } },
   lanoml: { n: 'Matej Lano', look: { skin: 0xd59a72, top: 0x3f6f92, bottom: 0x3b4250, shoes: 0x4a3626, hair: 0x9a713c, extra: 0xe8e2d2, face: 81, mask: P.HAIR | P.STRIPE, h: 1.03, wide: 1.0 }, o: { voice: 0.62 } },
   /* Šaľa */

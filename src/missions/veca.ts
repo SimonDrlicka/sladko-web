@@ -21,6 +21,7 @@ export const VE = {
   /** dvere výťahu na ulici, dvere na streche a kruh, kde Dana zbadá Kukátková */ vytah: [...od(0.52), YS, 0] as P4, vytahH: [...od(-1.3), YS + Math.PI, PARK_H] as P4, kruh: od(7.5, 4),
   /** posed na rohu strechy, stanovisko s kobercom */ posed: [18118.3, 4633.9, YP, PARK_H] as P4, stan: [18119.6, 4628.2, YP, PARK_H] as P4,
   /** Kukátková: na okraji strechy pred misiou, po nej dolu pri výťahu */ okraj: [...od(0.45, 3), YS, PARK_H + 0.3] as P4, dolu: [...od(0.95, 3.7), YS] as P3,
+  /** Kristína pri sanitke pred panelákom a kde sanitka parkuje */ kristina: [18097.4, 4601.4, 1.05] as P3, sanitka: [18103.4, 4600.2, 2.74] as P3,
   /** Ondrej pri šachovom stolíku pred kultúrnym domom */ ondrej: [18603.5, 4001.2, 0.9] as P3,
 };
 /** bod v miestnych osiach stanoviska alebo posedu */
@@ -51,14 +52,17 @@ const clovek = (id: string, on: boolean, mode: Mode, q: P3 | P4, f?: (h: Human) 
 };
 /** okuliare má Kukátková až po prvej misii */
 export const okuliare = (h: Human, on = true) => { h.look.mask = on ? (h.look.mask || 0) | M_.GLASS : (h.look.mask || 0) & ~M_.GLASS; };
-let T = 0;
+let T = 0, stoji = false;
 function obyvatelia() {
   for (const [k, q] of Object.entries(KUSV)) { const d = near(q.p[0], q.p[1]), on = !bez.has(k); if (q.off && (!on || d > 520)) { q.off(); q.off = null; } else if (!q.off && on && d < 430) q.off = q.stav(); }
-  if (g.mis.cur) return; const o = hotovo('osoby'); clovek('kukatkova', near(VE.posed[0], VE.posed[1]) < 420, o ? 'talk' : 'lean', o ? VE.dolu : VE.okraj, (h) => { if (o) okuliare(h); }); clovek('ondrej', o, 'cross', VE.ondrej);
+  if (g.mis.cur) return; const o = hotovo('osoby'); clovek('kukatkova', near(VE.posed[0], VE.posed[1]) < 420, o ? 'talk' : 'lean', o ? VE.dolu : VE.okraj, (h) => { if (o) okuliare(h); }); clovek('ondrej', o, 'cross', VE.ondrej); clovek('kristina', o, 'cross', VE.kristina); if (o && !stoji) { stoji = true; g.traffic.stoj(...VE.sanitka, 'sanitka', 0); } else if (o && near(VE.sanitka[0], VE.sanitka[1]) > 70) { /* po službe sa sanitka vráti na svoje miesto */ const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (q?.used && !q.c) q.used = false; }
 }
+/** sanitka stojaca pred panelákom: počas nočnej služby tam nestojí, lebo na nej Dano jazdí */
+export function schovSanitku() { const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (!q) return; if (q.c && q.c !== P().car) q.c.dispose(); q.c = null; q.used = true; }
 /** každú snímku */
 export function veca(dt: number) { const p = P().pos; if ((T -= dt) > 0) return; T = 0.5; if (p.x > 16500 && p.z > 2500 && p.z < 7000) obyvatelia(); else for (const q of Object.values(KUSV)) if (q.off) { q.off(); q.off = null; } }
 /** nápovedy pre Lana a pre telefón */
 export const HINT_VEC: Record<string, string> = {
   osoby: 'Vo Veči stojí na streche parkovacieho domu pani Kukátková. Celý panelák má v zošite a potrebuje niekoho s dobrým zrakom.',
+  nocna: 'Kristína z tretieho poschodia stojí pri sanitke pred panelákom číslo šesť. Odišiel jej šofér a má plný hrniec polievky.',
 };
