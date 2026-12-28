@@ -971,6 +971,33 @@
     "ako": "bozka",
     "tempo": 0.97
   },
+  "semafor": {
+    "opis": "Rotmajster Semafor, dopravný policajt, 50, unavený a presný",
+    "pohlavie": "male",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "kapelnik",
+    "tempo": 0.98
+  },
+  "crepova": {
+    "opis": "Doktorka Črepová, archeologička, 44, trpezlivá",
+    "pohlavie": "female",
+    "vek": "middle_aged",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "bankarka",
+    "tempo": 0.96
+  },
+  "kedysi": {
+    "opis": "Kronikár Kedysi, uvádza večer povestí, 70",
+    "pohlavie": "male",
+    "vek": "old",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "svokor",
+    "tempo": 0.95
+  },
   "susedka": {
     "opis": "Susedka Žofka z Veče, 66, vie všetko",
     "pohlavie": "female",
@@ -1042,6 +1069,15 @@
     "hlas": "",
     "ako": "titulko",
     "tempo": 1.06
+  },
+  "betka": {
+    "opis": "Betka, Dymova nevesta, 33, trpezlivá a suchá",
+    "pohlavie": "female",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "nika",
+    "tempo": 0.95
   },
   "kukatkova": {
     "opis": "Drahomíra Kukátková, domová dôverníčka na dôchodku, 74, prísna, zvedavá a nakoniec dojatá",

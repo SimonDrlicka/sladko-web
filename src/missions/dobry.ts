@@ -79,7 +79,8 @@ export class Dobry {
     const p = P(), q = p.pos, S = Math.sin(p.h.yaw), C_ = Math.cos(p.h.yaw), M = ig(0xffff, GR.ST | GR.VEH | GR.LOW); for (const [f, b] of [[-1.4, 0.9], [-1.4, -0.9], [-1.5, 0], [-0.2, 1.15], [-0.2, -1.15], [1.4, 0], [-0.8, 0.3], [-0.8, -0.3]]) { const dx = S * f + C_ * b, dz = C_ * f - S * b, l = hypot2(dx, dz); if (g.phys.cast(q.x, q.y + 0.4, q.z, dx / l, 0, dz / l, l + 0.25, M)) continue; const x = q.x + dx, z = q.z + dz, y = this.podlaha(x, z, q.y); if (Math.abs(y - q.y) < 0.6 && !mokro(x, z, y)) return [x, z, y]; } const y = this.podlaha(q.x - S * 0.45, q.z - C_ * 0.45, q.y); return p.swim || !p.ground || Math.abs(y - q.y) > 0.7 || mokro(q.x, q.z, q.y) ? null : [q.x - S * 0.45, q.z - C_ * 0.45, y];
   }
   /** objaví sa pri Danovi; false, keď pri ňom nie je kam */ sem() { const q = this.priDanovi(); if (!q) return false; this.pusti(); this.poloz(q[0], q[1], P().h.yaw, q[2]); this.breh = false; this.ine = 0; return true; }
-  private zem(dt: number) { const y = this.podlaha(this.x, this.z, this.y); this.y = Math.abs(y - this.y) > 1.4 ? y : damp(this.y, y, 16, dt); }
+  /** stojí na niečom, čo sa hýbe (kompa): výšku určuje misia */ drziY: number | null = null;
+  private zem(dt: number) { if (this.drziY !== null) { this.y = this.drziY; return; } const y = this.podlaha(this.x, this.z, this.y); this.y = Math.abs(y - this.y) > 1.4 ? y : damp(this.y, y, 16, dt); }
   private dalsi() { this.kroky.shift(); this.kt = 0; this.k0 = false; }
   private krok(dt: number) {
     const k = this.kroky[0]; this.kt += dt; if ('p' in k) { if (this.hyb(k.p[0], k.p[1], k.v ?? 5.8, dt, k.plaz) < (k.r ?? 0.2)) this.dalsi(); return; }
