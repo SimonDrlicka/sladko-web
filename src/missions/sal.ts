@@ -58,7 +58,7 @@ export function vezmiPsa(on: boolean) { if (g.save) (g.save.flags ??= {}).pes = 
 let pT = 0;
 function pesVMeste(dt: number) {
   if (g.mis.cur) { if (!PES.misia && PES.d) PES.d.off(); return; } if ((pT -= dt) > 0) return; pT = 0.5; const d = PES.d, so = spolu(); if (!hotovo('anipes')) { d?.off(); return; }
-  if (so) { if (!d && !g.busy && !P().dead) { const p = P(), y = p.h.yaw, n = (PES.d = new Dobry(p.pos.x - Math.sin(y) * 1.5 + Math.cos(y), p.pos.z - Math.cos(y) * 1.5 - Math.sin(y), y)); n.obojok(true); n.rob = 'za'; n.sluzi = true; } return; }
+  if (so) { if (!d && !g.busy && !P().dead && P().ground && !P().swim) { const p = P(), y = p.h.yaw, n = (PES.d = new Dobry(p.pos.x - Math.sin(y) * 1.5 + Math.cos(y), p.pos.z - Math.cos(y) * 1.5 - Math.sin(y), y)); n.obojok(true); n.rob = 'za'; n.sluzi = true; if (!n.sem()) n.off(); } return; }
   const [x, z, yaw] = SA.pes, k = near(x, z); if (!d && k < 130) { const n = (PES.d = new Dobry(x, z, yaw)); n.obojok(true); n.mod = 'sed'; } else if (d && k > 170 && d.d(P().pos.x, P().pos.z) > 60) d.off(); else if (d && !d.robi && d.rob === 'nic') { /* sám sa vráti k zastávke a tam si ľahne */ if (d.d(x, z) > 1.2) { const dal = d.d(P().pos.x, P().pos.z), l = d.d(x, z), volno = l < 60 && !g.phys.cast(d.x, d.y + 0.35, d.z, (x - d.x) / l, 0, (z - d.z) / l, l, ig(0xffff, GR.ST)); /* cez domy a plot nejde: počká, kým sa Dano nepozerá, a domov trafí sám */ if (!volno) { if (dal > 60 || (dal > 9 && !vidno(d))) d.off(); } else if (dal > 7) d.daj([{ p: [x, z], v: 2.6 }, { kam: [x + Math.sin(yaw) * 4, z + Math.cos(yaw) * 4] }, { f: () => { d.mod = 'lez'; } }]); } else if (k < 5 && d.mod !== 'sed') { d.mod = 'sed'; d.rad = 2; } }
 }
 /** každú snímku */
