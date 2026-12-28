@@ -28,9 +28,13 @@ export const VE = {
 export const vMiest = (q: P4, x: number, z: number): [number, number] => { const s = Math.sin(q[2]), c = Math.cos(q[2]); return [q[0] + c * x + s * z, q[1] - s * x + c * z]; };
 
 /* ------------------------------------------------------------------ čo vo Veči stojí ------------------------------------------------------------------ */
-interface Kus { p: P4; stav: () => () => void; off: (() => void) | null }
+interface Kus { p: P4; stav: () => () => void; off: (() => void) | null; /** kedy tam už stojí; bez podmienky stále */ ked?: () => boolean }
 /** výťahová búdka aj s prekážkou, aby do nej nevošla kamera ani hráč */
 const budkaV = (q: P4, napis?: string) => { const a = postav(vytahS(napis), ...q), b = vMiest(q, 0, -0.27), c = solid(b[0], q[3] + 1.28, b[1], 0.85, 1.28, 0.24, q[2]); return () => { a(); c(); }; };
+/** misia pridá do sveta kúsok, ktorý po nej zostane */
+export const kusV = (k: string, p: P4, ked: () => boolean, stav: () => () => void) => { KUSV[k] = { p, ked, stav, off: null }; };
+/** obyvatelia, ktorých pridali misie: kto, kedy, ako a kde; s = doplnok, ktorý sa kontroluje dvakrát za sekundu */
+export const DALSI: { id: string; ked: () => boolean; mode: Mode; p: P3 | P4 }[] = [], STALE: (() => void)[] = [];
 const KUSV: Record<string, Kus> = {
   vytah: { p: VE.vytah, stav: () => budkaV(VE.vytah), off: null },
   vytahH: { p: VE.vytahH, stav: () => budkaV(VE.vytahH, 'DOLU MEDZI ĽUDÍ'), off: null },
@@ -54,8 +58,8 @@ const clovek = (id: string, on: boolean, mode: Mode, q: P3 | P4, f?: (h: Human) 
 export const okuliare = (h: Human, on = true) => { h.look.mask = on ? (h.look.mask || 0) | M_.GLASS : (h.look.mask || 0) & ~M_.GLASS; };
 let T = 0, stoji = false;
 function obyvatelia() {
-  for (const [k, q] of Object.entries(KUSV)) { const d = near(q.p[0], q.p[1]), on = !bez.has(k); if (q.off && (!on || d > 520)) { q.off(); q.off = null; } else if (!q.off && on && d < 430) q.off = q.stav(); }
-  if (g.mis.cur) return; const o = hotovo('osoby'); clovek('kukatkova', near(VE.posed[0], VE.posed[1]) < 420, o ? 'talk' : 'lean', o ? VE.dolu : VE.okraj, (h) => { if (o) okuliare(h); }); clovek('ondrej', o, 'cross', VE.ondrej); clovek('kristina', o, 'cross', VE.kristina); if (o && !stoji) { stoji = true; g.traffic.stoj(...VE.sanitka, 'sanitka', 0); } else if (o && near(VE.sanitka[0], VE.sanitka[1]) > 70) { /* po službe sa sanitka vráti na svoje miesto */ const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (q?.used && !q.c) q.used = false; }
+  for (const [k, q] of Object.entries(KUSV)) { const d = near(q.p[0], q.p[1]), on = !bez.has(k) && (!q.ked || q.ked()); if (q.off && (!on || d > 520)) { q.off(); q.off = null; } else if (!q.off && on && d < 430) q.off = q.stav(); }
+  if (g.mis.cur) return; for (const q of DALSI) clovek(q.id, q.ked(), q.mode, q.p); for (const f of STALE) f(); const o = hotovo('osoby'); clovek('kukatkova', near(VE.posed[0], VE.posed[1]) < 420, o ? 'talk' : 'lean', o ? VE.dolu : VE.okraj, (h) => { if (o) okuliare(h); }); clovek('ondrej', o, 'cross', VE.ondrej); clovek('kristina', o, 'cross', VE.kristina); if (o && !stoji) { stoji = true; g.traffic.stoj(...VE.sanitka, 'sanitka', 0); } else if (o && near(VE.sanitka[0], VE.sanitka[1]) > 70) { /* po službe sa sanitka vráti na svoje miesto */ const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (q?.used && !q.c) q.used = false; }
 }
 /** sanitka stojaca pred panelákom: počas nočnej služby tam nestojí, lebo na nej Dano jazdí */
 export function schovSanitku() { const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (!q) return; if (q.c && q.c !== P().car) q.c.dispose(); q.c = null; q.used = true; }
@@ -65,4 +69,5 @@ export function veca(dt: number) { const p = P().pos; if ((T -= dt) > 0) return;
 export const HINT_VEC: Record<string, string> = {
   osoby: 'Vo Veči stojí na streche parkovacieho domu pani Kukátková. Celý panelák má v zošite a potrebuje niekoho s dobrým zrakom.',
   nocna: 'Kristína z tretieho poschodia stojí pri sanitke pred panelákom číslo šesť. Odišiel jej šofér a má plný hrniec polievky.',
+  mat: 'Ondrej Horváth stojí pri šachovom stolíku vedľa kultúrneho domu vo Veči. Hľadá kapitána, ktorý vie počúvať.',
 };

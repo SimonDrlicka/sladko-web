@@ -1,7 +1,7 @@
 import { clamp } from '../core/util';
 /** Klávesnica, myš, gamepad a dotyk zjednotené do akcií. */
 export class Input {
-  keys = new Set<string>(); private hits = new Set<string>(); mx = 0; my = 0; wheel = 0; btn = 0; private bHit = 0; locked = false; sens = 1; invY = false; enabled = true; pad: Gamepad | null = null; private pPrev: boolean[] = []; touch = { x: 0, y: 0, lx: 0, ly: 0, on: false, gas: 0, brk: 0, run: false, fly: false, /** drží prst na obrazovke počas strihu, keď sú tlačidlá skryté */ drz: false }; last = 'kb'; onAny: (() => void) | null = null; wantLock = false;
+  keys = new Set<string>(); private hits = new Set<string>(); mx = 0; my = 0; wheel = 0; btn = 0; private bHit = 0; locked = false; sens = 1; invY = false; enabled = true; pad: Gamepad | null = null; private pPrev: boolean[] = []; touch = { x: 0, y: 0, lx: 0, ly: 0, on: false, gas: 0, brk: 0, run: false, fly: false, /** drží prst na obrazovke počas strihu, keď sú tlačidlá skryté */ drz: false, /** kam sa naposledy krátko ťuklo mimo tlačidiel; kto si to vezme, ten to zmaže */ tuk: null as { x: number; y: number } | null }; last = 'kb'; onAny: (() => void) | null = null; wantLock = false;
   constructor(public el: HTMLElement) {
     addEventListener('keydown', (e) => { if ((e.target as HTMLElement)?.tagName === 'INPUT') return; if (!e.repeat) { this.hits.add(e.code); this.onAny?.(); } this.keys.add(e.code); this.last = 'kb'; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'F1', 'Slash', 'Quote'].includes(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.btn = 0; });

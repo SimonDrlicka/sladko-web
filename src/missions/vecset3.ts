@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { g } from '../game/ctx';
+import type { Run } from './core';
 import { canvas } from '../core/assets';
 import { C, H, X, diel } from './galset';
 import { sign, text } from './set';
-import { skup } from './vecset';
+import { sachovnica, skup } from './vecset';
 import { rng } from '../core/util';
 import type { Fig } from './vecasach';
 
@@ -21,7 +23,7 @@ export function klobuk(f: Fig, biely: boolean, m = 1.28): THREE.Object3D {
   if (f === 'Q') { P.push([C(0.17, 0.115, 0.19, 20), a, 0, y + 0.095, 0], [S(0.085, 14, 10), t, 0, y + 0.19, 0], [S(0.04, 10, 8), z, 0, y + 0.3, 0]); for (let i = 0; i < 8; i++) { const u = ((i + 0.5) / 8) * PI * 2; P.push([K(0.042, 0.12, 6), a, Math.sin(u) * 0.156, y + 0.235, Math.cos(u) * 0.156], [S(0.024, 8, 6), z, Math.sin(u) * 0.156, y + 0.3, Math.cos(u) * 0.156]); } }
   if (f === 'K') { P.push([C(0.165, 0.12, 0.2, 20), a, 0, y + 0.1, 0], [C(0.17, 0.17, 0.026, 20), z, 0, y + 0.205, 0], [S(0.13, 14, 10).scale(1, 0.62, 1), t, 0, y + 0.21, 0], [X(0.04, 0.2, 0.04), z, 0, y + 0.38, 0], [X(0.13, 0.04, 0.04), z, 0, y + 0.4, 0]); for (let i = 0; i < 6; i++) { const u = (i / 6) * PI * 2; P.push([S(0.02, 8, 6), z, Math.sin(u) * 0.15, y + 0.1, Math.cos(u) * 0.15]); } }
   if (f === 'N') { P.push([X(0.15, 0.3, 0.17), a, 0, y + 0.13, -0.02, 0.22, 0, 0], [X(0.13, 0.14, 0.32), a, 0, y + 0.265, 0.11, 0.5, 0, 0], [X(0.135, 0.03, 0.1), z, 0, y + 0.2, 0.2, 0.5, 0, 0]); for (const s of [-1, 1]) P.push([K(0.03, 0.09, 4), a, 0.045 * s, y + 0.385, -0.02, -0.15, 0, 0], [S(0.018, 8, 6), z, 0.07 * s, y + 0.315, 0.08]); for (let i = 0; i < 5; i++) P.push([X(0.035, 0.075, 0.07), z, 0, y + 0.345 - i * 0.07, -0.075 - i * 0.014, 0.22, 0, 0]); }
-  const o = diel(P, 0.85); o.scale.setScalar(m); o.position.y = -0.225 * (m - 1); const q = new THREE.Group(); q.add(o); return q;
+  const o = diel(P, 0.85); o.scale.setScalar(m); /* o kúsok vyššie a dozadu, aby okraj nezakrýval oči */ o.position.set(0, 0.04 - 0.225 * (m - 1), -0.022); o.rotation.x = -0.15; const q = new THREE.Group(); q.add(o); return q;
 }
 
 /* ------------------------------------------------------------------ doska ------------------------------------------------------------------ */
@@ -84,3 +86,27 @@ export const kuforM = () => diel([[X(0.34, 0.56, 0.22), 0x2f7fc0, 0, 0.36, 0], [
 /** stolík s občerstvením: melón, šálky a nôž pána Sekeru */
 export function obcerstvenie() { const P: D[] = [[X(1.5, 0.04, 0.66), 0xf6f3ec, 0, 0.76, 0], ...[-0.68, 0.68].flatMap((x) => [-0.27, 0.27].map((z) => [X(0.05, 0.75, 0.05), 0x9a6b3e, x, 0.375, z] as D)), [S(0.17, 18, 12).scale(1.25, 1, 1), 0x2f6a34, -0.42, 0.94, 0.02]]; for (let i = 0; i < 5; i++) { const x = -0.06 + i * 0.13; P.push([C(0.13, 0.13, 0.025, 18, ).rotateX(H), 0x3f8a42, x, 0.865, 0.02 + (i % 2) * 0.05, 0, 0.5, 0], [C(0.112, 0.112, 0.028, 18).rotateX(H), 0xd8323c, x, 0.865, 0.02 + (i % 2) * 0.05, 0, 0.5, 0]); } for (let i = 0; i < 4; i++) P.push([C(0.032, 0.026, 0.06, 10), 0xf4f0e6, 0.66 - (i % 2) * 0.1, 0.81, -0.2 + Math.floor(i / 2) * 0.12]); return diel(P, 0.7); }
 export { skup };
+
+/** Ondrejov stolík: betónový, aký stojí v každom parku, s rozohranou partiou, dvoma taburetkami a hrnčekom */
+export function stolikSach() {
+  const B = 0x9aa0a4, B2 = 0x858b90, P: D[] = [[C(0.24, 0.3, 0.06, 18), B2, 0, 0.03, 0], [C(0.1, 0.13, 0.66, 14), B, 0, 0.38, 0], [X(0.8, 0.06, 0.8), B, 0, 0.73, 0], [X(0.82, 0.02, 0.82), B2, 0, 0.75, 0], ...skup(sachovnica(5, 0.56), 0, 0.76, 0)]; for (const s of [-1, 1]) P.push([C(0.17, 0.2, 0.42, 16), B, 0, 0.21, 0.78 * s], [C(0.19, 0.19, 0.04, 18), 0x7a5230, 0, 0.44, 0.78 * s]); P.push([C(0.035, 0.03, 0.08, 12), 0xe8e2d4, 0.33, 0.8, 0.28], [C(0.03, 0.03, 0.01, 12), 0x3a2a1e, 0.33, 0.836, 0.28]); const o = new THREE.Group(); o.add(diel(P, 0.85)); return o;
+}
+
+/* ------------------------------------------------------------------ tlačivo na tvári ------------------------------------------------------------------ */
+const TLAC: [string, string[]][] = [
+  ['ŽIADOSŤ O PREDBEHNUTIE', ['Meno a smer jazdy', 'Dôvod: náhlivosť / zvedavosť / zošit', 'Podpis predbiehaného']],
+  ['SÚHLAS S PRENASLEDOVANÍM', ['Prenasledovaný súhlasí / nesúhlasí', 'Nehodiace sa prečiarknite za jazdy', 'Druhá kópia pre rodinu']],
+  ['POTVRDENIE O NEDOBEHNUTÍ', ['Dnes som nedobehol koho', 'Čestne vyhlasujem, že som sa snažil', 'Miesto na kolok']],
+  ['HLÁSENIE O ZVONENÍ', ['Počet zazvonení', 'Komu to vadilo', 'Pečiatka zvončeka']],
+];
+let naTvari: { e: HTMLElement; t: number } | null = null;
+/** prilepí hráčovi na obrazovku tlačivo; strasie ho [E], inak ho o chvíľu odfúkne vietor; n = -1 upratuje */
+export function formular(m: Run, n: number) {
+  const prec = () => { const q = naTvari; naTvari = null; if (!q) return; q.e.classList.add('prec'); setTimeout(() => q.e.remove(), 420); }; if (n < 0) { prec(); return; } prec(); const [t, L] = TLAC[n % TLAC.length], e = document.createElement('div'); e.className = 'tlacS'; e.style.setProperty('--u', `${n % 2 ? 7 : -8}deg`); e.innerHTML = `<b>${t}</b><small>Tlačivo č. ${27 + n * 4}/B</small>${L.map((x) => `<p>${x}<i></i></p>`).join('')}<u>KOLÓNA, a. s.</u>`; document.getElementById('ui')!.before(e); const q = { e, t: 0 }; naTvari = q; g.snd.play('swing', g.cam.position.x, g.cam.position.z, 0.9);
+  m.on('tick', (dt: number) => { if (naTvari !== q) return; q.t += dt; if (g.freeze || q.t > 4.2 || (q.t > 0.15 && g.input.hit('KeyE', 'P2'))) { if (q.t <= 4.2) g.snd.play('swing', g.cam.position.x, g.cam.position.z, 0.6); prec(); } }); m.clean(() => { if (naTvari === q) naTvari = null; e.remove(); });
+}
+/** hárky, ktoré slušný pán hádže za seba */
+export class Harky { private L: { o: THREE.Object3D; v: [number, number, number]; t: number }[] = []; private i = 0;
+  constructor(m: Run, n = 10) { const a = tlacivo(); for (let i = 0; i < n; i++) { const o = i ? a.clone() : a; o.visible = false; g.gfx.scene.add(o); this.L.push({ o, v: [0, 0, 0], t: 9 }); } m.clean(() => this.L.forEach((q) => q.o.removeFromParent())); m.on('tick', (dt: number) => { for (const q of this.L) { if (q.t > 3.4) { q.o.visible = false; continue; } q.t += dt; const y0 = 0.03, w = q.o.position.y > y0; if (w) { q.v[1] = Math.max(-1.1, q.v[1] - dt * 3.2); q.o.position.x += (q.v[0] + Math.sin(q.t * 7) * 0.7) * dt; q.o.position.y = Math.max(y0, q.o.position.y + q.v[1] * dt); q.o.position.z += (q.v[2] + Math.cos(q.t * 6) * 0.7) * dt; q.o.rotation.x += dt * 5; q.o.rotation.z += dt * 3.4; q.v[0] *= 1 - dt * 0.8; q.v[2] *= 1 - dt * 0.8; } else { q.o.rotation.x = -Math.PI / 2; } } }); }
+  hod(x: number, y: number, z: number, tx: number, tz: number, n = 4) { for (let k = 0; k < n; k++) { const q = this.L[this.i++ % this.L.length]; q.t = 0; q.o.visible = true; q.o.position.set(x, y, z); q.v = [-tx * 2.2 + (Math.random() - 0.5) * 3, 1.4 + Math.random() * 1.2, -tz * 2.2 + (Math.random() - 0.5) * 3]; } }
+}

@@ -10,7 +10,7 @@ import { clamp, damp } from '../core/util';
  *  Kreslí sa vo virtuálnych jednotkách, obrazovka je vždy 720 vysoká. */
 const P = () => g.player, UHLY = [25, 10, 4.4], RUKA = '"Noteworthy","Segoe Print","Bradley Hand","Comic Sans MS","Dancing Script",cursive', PI2 = Math.PI * 2;
 /** plátno umiestnené vo virtuálnych jednotkách a ostré aj na jemnej obrazovke */
-class Vrstva {
+export class Vrstva {
   k: CanvasRenderingContext2D; c: HTMLCanvasElement; off: () => void; w = 0; h = 0; private kl = '';
   constructor(m: Run, cls: string) { const q = platno(m, 4, 4, 'left:0;top:0;', cls); this.k = q.k; this.c = q.c; this.off = q.off; }
   /** umiestni plátno; vráti true, keď sa zmenila mierka a treba ho prekresliť */

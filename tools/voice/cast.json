@@ -1123,5 +1123,14 @@
     "hlas": "",
     "ako": "zoli",
     "tempo": 0.95
+  },
+  "lanoml": {
+    "opis": "Matej Lano, syn prievozníka, 26, veselý a zamilovaný, príde na bicykli",
+    "pohlavie": "male",
+    "vek": "young",
+    "voice_id": "",
+    "hlas": "",
+    "ako": "radiorepa",
+    "tempo": 1.0
   }
 }

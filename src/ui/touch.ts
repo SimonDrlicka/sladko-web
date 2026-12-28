@@ -100,6 +100,7 @@ const SET: Record<string, Btn[]> = {
   /** pri teodolite */ kol: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['BÚCHAJ', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS],
   /** pri ďalekohľade pani Kukátkovej */ dal: [['', ''], ['', ''], ['', ''], ['', ''], ['BLIŽŠIE', 'Space'], ['ZAVOLAJ', 'KeyE'], ...SYS],
   /** ručná brzda výťahu a ovievanie polievky */ vytah: [['', ''], ['', ''], ['BRZDA', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS], vej: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
+  /** živý šach: ťuká sa priamo na dosku */ sach: [['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['PORAĎ', 'KeyH'], ...SYS],
   /** povely pre psa */ pes: [['HĽADAJ', 'pes0'], ['K NOHE', 'pes9'], ['E', 'KeyE'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3'], ...SYS],
   /** na streche vlaku a pri zakrádaní */ strecha: top(['ČUPNI', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
 };
@@ -119,8 +120,8 @@ export function touchUi() {
   const stop = () => { T.x = T.y = 0; T.run = false; j.classList.remove('run'); k.style.transform = ''; };
   j.onpointerdown = (e) => { j.setPointerCapture(e.pointerId); mv(e); }; j.onpointermove = (e) => { if (j.hasPointerCapture(e.pointerId)) mv(e); }; j.onpointerup = j.onpointercancel = j.onlostpointercapture = stop;
   // rozhľad: posun rátame sami, movementX na telefónoch chýba alebo má inú mierku
-  const lk = d.querySelector('.lk') as HTMLElement; let lx = 0, ly = 0;
-  const film = document.getElementById('bars2')!; lk.onpointerdown = (e) => { lk.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY; T.drz = !film.classList.contains('hide'); if (T.drz) g.input.fake('Enter'); /* v scéne ťuknutie = ďalej */ }; lk.onpointerup = lk.onpointercancel = lk.onlostpointercapture = () => { T.drz = false; };
+  const lk = d.querySelector('.lk') as HTMLElement; let lx = 0, ly = 0, tx = 0, ty = 0, tt = 0;
+  const film = document.getElementById('bars2')!; lk.onpointerdown = (e) => { lk.setPointerCapture(e.pointerId); lx = tx = e.clientX; ly = ty = e.clientY; tt = performance.now(); T.drz = !film.classList.contains('hide'); if (T.drz) g.input.fake('Enter'); /* v scéne ťuknutie = ďalej */ }; lk.onpointercancel = lk.onlostpointercapture = () => { T.drz = false; }; lk.onpointerup = (e) => { T.drz = false; if (performance.now() - tt < 380 && Math.hypot(e.clientX - tx, e.clientY - ty) < 14) T.tuk = { x: e.clientX, y: e.clientY }; };
   lk.onpointermove = (e) => { if (!lk.hasPointerCapture(e.pointerId)) return; T.lx += (e.clientX - lx) * 1.1; T.ly += (e.clientY - ly) * 1.1; lx = e.clientX; ly = e.clientY; };
   // tlačidlá
   const B = [...d.querySelectorAll('button')], act: string[] = [], held = new Map<HTMLElement, string>();
