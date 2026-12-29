@@ -63,6 +63,8 @@ function obyvatelia() {
 }
 /** sanitka stojaca pred panelákom: počas nočnej služby tam nestojí, lebo na nej Dano jazdí */
 export function schovSanitku() { const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (!q) return; if (q.c && q.c !== P().car) q.c.dispose(); q.c = null; q.used = true; }
+/** po službe stojí sanitka zase pred panelákom, aj keď je Dano pri nej */
+export function vratSanitku() { const q = g.traffic.parks.find((e) => e.id === 'sanitka' && hypot2(e.x - VE.sanitka[0], e.z - VE.sanitka[1]) < 5); if (!q || q.c) return; q.used = false; q.c = g.fleet.spawn('sanitka', ...VE.sanitka, { col: q.col, y: 0.06 }); q.c.locked = false; }
 /** každú snímku */
 export function veca(dt: number) { const p = P().pos; if ((T -= dt) > 0) return; T = 0.5; if (p.x > 16500 && p.z > 2500 && p.z < 7000) obyvatelia(); else for (const q of Object.values(KUSV)) if (q.off) { q.off(); q.off = null; } }
 /** nápovedy pre Lana a pre telefón */

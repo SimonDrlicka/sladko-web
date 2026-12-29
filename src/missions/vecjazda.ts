@@ -16,13 +16,28 @@ const okraj = (v: number) => 0.19 + 0.66 * (1 - v);
 /* ------------------------------------------------------------------ rozhovory počas jazdy ------------------------------------------------------------------ */
 /** Bloky viet idú za sebou s pauzami. Čo sa práve stalo, má prednosť. */
 export class Reci {
-  private L: Veta[][] = []; private N: Veta[][] = []; private t = 2.5; hovori = false; /** pauza medzi blokmi v sekundách */ pauza = 5; on = true;
+  private L: Veta[][] = []; private N: Veta[][] = []; private t = 2.5; hovori = false; /** kto hovorí z vysielačky */ radio = 'Dispečerka'; /** pauza medzi blokmi v sekundách */ pauza = 5; on = true;
   constructor(private m: Run) { m.on('tick', (dt: number) => { if (!this.on || g.freeze || g.busy || this.hovori) return; this.t -= dt; const n = this.N.length && this.t < this.pauza - 0.9; if (this.t > 0 && !n) return; const b = n ? this.N.shift() : this.L.shift(); if (b) void this.povedz(b); }); }
   pridaj(...b: Veta[][]) { this.L.push(...b); return this; }
   /** poznámka k tomu, čo sa práve stalo; staršie nevyslovené zahodí */ hned(...b: Veta[]) { this.N = [b]; }
   zmaz() { this.L = []; this.N = []; }
-  private async povedz(b: Veta[]) { this.hovori = true; try { for (const [w, s] of b) { if (w === 'Dispečerka') g.snd.play('cvak', g.cam.position.x, g.cam.position.z, 0.6); await this.m.say(w, s, { tu: true }); } } catch { /* misia skončila */ } finally { this.hovori = false; this.t = this.pauza; } }
-  /** počká, kým všetci dohovoria */ ticho() { return this.m.until(() => !this.hovori); }
+  private async povedz(b: Veta[]) { this.hovori = true; this.dost = false; try { for (const [w, s] of b) { if (this.dost) break; if (w === this.radio) g.snd.play('cvak', g.cam.position.x, g.cam.position.z, 0.6); await this.m.say(w, s, { tu: true }); } } catch { /* misia skončila */ } finally { this.hovori = false; this.t = this.pauza; } }
+  private dost = false;
+  /** počká, kým všetci dohovoria; s hned stačí dopovedať začatú vetu */ ticho(hned = false) { if (hned) this.dost = true; return this.m.until(() => !this.hovori); }
+}
+
+/* ------------------------------------------------------------------ opatrný vodič ------------------------------------------------------------------ */
+/** Plyn, brzda a volant s oneskorením: krátke ťuknutie je jemné, dlhé podržanie prudké. */
+export class Hladka {
+  private pl = 0; private br = 0; private st = 0; private dr = 0; private sg = 0;
+  constructor(private c: Car) {}
+  riad(dt: number) {
+    const c = this.c, C = c.ctl, v = c.speed, s = c.s, F = Math.min(5.6 + s.power / 90, (s.power * 1180) / s.mass / Math.max(3, Math.abs(v))); let A = 0, B = C.brk; if (C.thr > 0) { if (v > -1.2) A = C.thr * 3.1; else B = Math.max(B, C.thr); } else if (C.thr < 0) { if (v < 1.2) A = C.thr * 1.9; else B = Math.max(B, -C.thr); } if (B > 0.02) A = 0;
+    this.pl = A > this.pl ? Math.min(A, Math.max(A > 0 ? 0.6 : -9, this.pl + dt * (A > 0 ? 1.6 : 4))) : Math.max(A, this.pl - dt * (B > 0.02 ? 9 : A < 0 ? 1.8 : 2.9)); this.br = B > 0.02 ? Math.min(B * 9, Math.max(1.1, this.br + dt * (2.6 + this.br * 1.2))) : Math.max(0, this.br - dt * 12); C.thr = clamp(this.pl / F, -1, 1); C.brk = this.br / 13; if (C.brk > 0.01) C.thr = 0;
+    /* volant: krátko drží miernu odstredivú silu, podržaný zatočí ostro */ const q = Math.sign(C.steer) * (Math.abs(C.steer) > 0.22 ? 1 : 0); this.dr = q && q === this.sg ? this.dr + dt : 0; this.sg = q; const w = Math.hypot(c.vel.x, c.vel.z), mx = lerp(0.62, 0.085, smooth(2, 40, w)), sm = Math.min(1, Math.atan(((3.1 + 5.2 * smooth(0.5, 1.4, this.dr)) * s.wb) / Math.max(1, v * v)) / mx), k = C.steer * sm, r = Math.max(0.05, sm) * (Math.abs(k) < Math.abs(this.st) || k * this.st < 0 ? 6 : lerp(4.6, 2.9, smooth(3, 9, Math.abs(v)))) * dt; this.st += clamp(k - this.st, -r, r); C.steer = this.st;
+  }
+  /** po presune auta začína odznova */ pokoj() { this.pl = this.br = this.st = 0; }
+  /** zapne sa pre auto, ktoré šoféruje Dano; vráti vypnutie */ zapni() { const c = this.c, krok = c.step.bind(c); (c as any).step = (dt: number) => { if (c.kin || c.driver !== g.player.h) { krok(dt); return; } const C0 = c.ctl, raw = { ...C0 }; this.riad(dt); krok(dt); Object.assign(C0, raw); }; return () => { delete (c as any).step; }; }
 }
 
 /* ------------------------------------------------------------------ hrniec s polievkou ------------------------------------------------------------------ */
@@ -35,19 +50,13 @@ const PEKNE = ['Pekne. Ani oko sa nepohlo.', 'Takto jazdili naposledy, keď tu e
 export class Polievka {
   /** koľko ostalo: 0 až 1 */ v: number; /** náklon hladiny v radiánoch: a dozadu, b doprava */ a = 0; b = 0; private va = 0; private vb = 0; on = true; /** upravuje plyn, brzdu a volant na plynulé */ hladko = true; /** hladina sa hýbe a dá sa vyliať */ zive = true;
   /** teplomer pána Stonala; null = nemeria sa */ teplo: { t: number; min: number; max: number } | null = null; /** štikútka: 0 pokoj až 1 hik */ stik = -1;
-  private pl = 0; private br = 0; private st = 0; private dr = 0; private sg = 0; private pv: [number, number] | null = null; private Z; private K: Kus[] = []; private D: Kvapka[] = []; private T = 0; private bl = 0; private vylT = 0; private pekT = 0; private hl = 0; private nar = 0; private hv = 1; private pn = 0; private o3: THREE.Mesh; private s3: THREE.Mesh; private lz = 0; private vid = true;
+  private ria: Hladka; private pv: [number, number] | null = null; private Z; private K: Kus[] = []; private D: Kvapka[] = []; private T = 0; private bl = 0; private vylT = 0; private pekT = 0; private hl = 0; private nar = 0; private hv = 1; private pn = 0; private o3: THREE.Mesh; private s3: THREE.Mesh; private lz = 0; private vid = true;
   /** r = kde sa vravia poznámky */
   constructor(private m: Run, public c: Car, v = 1, private r: Reci | null = null) {
-    this.v = this.hv = v; const z = 1 - v; this.hl = VYLIATE.filter((q) => q[0] <= z).length; this.Z = platno(m, 440, 400, '', 'polievka'); const R = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }; for (let i = 0; i < 17; i++) this.K.push({ r: 0.16 + 0.74 * Math.sqrt(R(i, 1)), f: R(i, 2) * 6.283, k: (i % 3) as 0, o: R(i, 3) * 6.283, z: 0.75 + R(i, 4) * 0.5 });
+    this.v = this.hv = v; this.ria = new Hladka(c); const z = 1 - v; this.hl = VYLIATE.filter((q) => q[0] <= z).length; this.Z = platno(m, 440, 400, '', 'polievka'); const R = (i: number, k: number) => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }; for (let i = 0; i < 17; i++) this.K.push({ r: 0.16 + 0.74 * Math.sqrt(R(i, 1)), f: R(i, 2) * 6.283, k: (i % 3) as 0, o: R(i, 3) * 6.283, z: 0.75 + R(i, 4) * 0.5 });
     /* skutočný hrniec na palubnej doske */ const P: any[] = [[new THREE.CylinderGeometry(0.135, 0.125, 0.17, 20, 1, true), 0xc8281e, 0, 0.085, 0], [C(0.125, 0.125, 0.01, 20), 0x7d130d, 0, 0.005, 0], [new THREE.TorusGeometry(0.136, 0.007, 6, 24), 0xf0ece2, 0, 0.17, 0, H, 0, 0], [X(0.05, 0.016, 0.03), 0x23262b, -0.16, 0.13, 0], [X(0.05, 0.016, 0.03), 0x23262b, 0.16, 0.13, 0]]; this.o3 = diel(P, 0.35, 0.1); (this.o3.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide; this.s3 = new THREE.Mesh(new THREE.CircleGeometry(0.13, 20).rotateX(-H), new THREE.MeshStandardMaterial({ color: 0xe8a63a, roughness: 0.25 })); this.o3.add(this.s3); for (const q of [this.o3, this.s3]) q.layers.enable(1); this.o3.matrixAutoUpdate = false; g.gfx.scene.add(this.o3);
-    const krok = c.step.bind(c); (c as any).step = (dt: number) => { if (!this.on || c.kin || c.iced) { krok(dt); return; } const C0 = c.ctl, raw = { ...C0 }; if (this.hladko && c.driver === g.player.h) this.riad(dt); this.kyv(dt); krok(dt); Object.assign(C0, raw); };
+    const krok = c.step.bind(c); (c as any).step = (dt: number) => { if (!this.on || c.kin || c.iced) { krok(dt); return; } const C0 = c.ctl, raw = { ...C0 }; if (this.hladko && c.driver === g.player.h) this.ria.riad(dt); this.kyv(dt); krok(dt); Object.assign(C0, raw); };
     m.on('tick', (dt: number) => this.tik(dt)); m.clean(() => this.off());
-  }
-  /** plyn, brzda a volant s oneskorením: krátke ťuknutie je jemné, dlhé podržanie prudké */
-  private riad(dt: number) {
-    const c = this.c, C = c.ctl, v = c.speed, s = c.s, F = Math.min(5.6 + s.power / 90, (s.power * 1180) / s.mass / Math.max(3, Math.abs(v))); let A = 0, B = C.brk; if (C.thr > 0) { if (v > -1.2) A = C.thr * 3.1; else B = Math.max(B, C.thr); } else if (C.thr < 0) { if (v < 1.2) A = C.thr * 1.9; else B = Math.max(B, -C.thr); } if (B > 0.02) A = 0;
-    this.pl = A > this.pl ? Math.min(A, Math.max(A > 0 ? 0.6 : -9, this.pl + dt * (A > 0 ? 1.6 : 4))) : Math.max(A, this.pl - dt * (B > 0.02 ? 9 : A < 0 ? 1.8 : 2.9)); this.br = B > 0.02 ? Math.min(B * 9, Math.max(1.1, this.br + dt * (2.6 + this.br * 1.2))) : Math.max(0, this.br - dt * 12); C.thr = clamp(this.pl / F, -1, 1); C.brk = this.br / 13; if (C.brk > 0.01) C.thr = 0;
-    /* volant: krátko drží miernu odstredivú silu, podržaný zatočí ostro */ const q = Math.sign(C.steer) * (Math.abs(C.steer) > 0.22 ? 1 : 0); this.dr = q && q === this.sg ? this.dr + dt : 0; this.sg = q; const w = Math.hypot(c.vel.x, c.vel.z), mx = lerp(0.62, 0.085, smooth(2, 40, w)), sm = Math.min(1, Math.atan(((3.1 + 5.2 * smooth(0.5, 1.4, this.dr)) * s.wb) / Math.max(1, v * v)) / mx), k = C.steer * sm, r = Math.max(0.05, sm) * (Math.abs(k) < Math.abs(this.st) || k * this.st < 0 ? 6 : lerp(4.6, 2.9, smooth(3, 9, Math.abs(v)))) * dt; this.st += clamp(k - this.st, -r, r); C.steer = this.st;
   }
   /** hladina ako tlmené kyvadlo nad zrýchlením auta */
   private kyv(dt: number) {
@@ -56,7 +65,7 @@ export class Polievka {
     const th = Math.hypot(this.a, this.b), o = okraj(this.v); if (th > o && this.v > 0) { const q = Math.min(this.v, (th - o) * 0.5 * dt * (0.4 + 0.6 * this.v)); this.v -= q; this.vylT += q; this.pekT = 0; const s = Math.atan2(this.b, this.a); if (Math.random() < 0.55) this.D.push({ x: Math.sin(s) * 150, y: Math.cos(s) * 44, vx: Math.sin(s) * (60 + Math.random() * 110), vy: -70 - Math.random() * 130, t: 0, k: Math.floor(Math.random() * 5), r: 3 + Math.random() * 6 }); }
   }
   /** štuchnutie autom: štikútka alebo výmoľ; k = zmena rýchlosti v m/s */ myk(k: number) { const c = this.c, m = c.s.mass; c.body.applyImpulse({ x: c.fwd.x * k * m, y: 0, z: c.fwd.z * k * m }, true); g.player.shake = Math.max(g.player.shake, Math.min(1.4, k)); }
-  /** po presune auta sa hladina upokojí */ pokoj() { this.pv = null; this.a = this.b = this.va = this.vb = 0; this.pl = this.br = this.st = this.nar = 0; }
+  /** po presune auta sa hladina upokojí */ pokoj() { this.pv = null; this.a = this.b = this.va = this.vb = this.nar = 0; this.ria.pokoj(); }
   /** hrniec na palubnej doske a na obrazovke; false = práve ho niekto nesie */ o3v(on: boolean) { this.vid = on; this.zive = on; }
   /** odoberie lyžicu */ lyzica(k = 0.035) { this.v = Math.max(0, this.v - k); this.lz = 1; }
   /** slovom, koľko ostalo */ get stav(): 0 | 1 | 2 { return this.v >= 0.7 ? 2 : this.v >= 0.35 ? 1 : 0; }

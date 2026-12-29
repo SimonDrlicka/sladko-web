@@ -1,5 +1,6 @@
 import * as T from '../actors/lines';
 import { hotovo, pri } from './gal';
+import { sluzba } from './vecsluzba';
 
 type Opt = [string, () => unknown, boolean?];
 type Menu = (id: string, first: () => string, opts: () => Opt[], bye?: string[]) => void;
@@ -24,6 +25,7 @@ export function vecludia(menu: Menu, hint: (kto?: string) => string) {
     ['Hrávate aj so Šaľou?', () => k(h('mat') ? ['S Lanom kričíme ďalej. Teraz mu odtiaľto kričí aj vlastný syn.', 'Rok nesmie nikto z nás povedať o druhom brehu nič zlé. Lano radšej kašle.'] : ['S Lanom. Cez rieku. On ťah zakričí, ja ho nepočujem, a tak sme už deväť rokov nerozhodne.', 'Zo Šale je každý ťah na dlhé čakanie. Most, rozumieš.'])],
     ['Čo mám robiť ďalej?', () => hint('lano')]], ['Drž sa. A nechoď vežou tam, kde stačí pešiak.', 'Tak zdravím! Voda nech ti tečie.', 'Dovidenia. Dvere nezamykám, len ich privri.']));
   pri.set('kristina', () => menu('kristina', () => k(h('skok') && Math.random() < 0.6 ? ['Ahoj, pilot. Pacienti sa ma pýtajú, či vieme aj pristávať.', 'Dobromila priberá a Dobrý ju stráži. Obaja veľa spia. Závidím.', 'Dvojka má novú samolepku. Lietadielko. To Kubko.'] : ['Ahoj, Dano. Nohy hore, kým je ticho.', 'Nadýchni sa. Vydýchni. Dobre, nič ti nie je.', 'Dnes bez polievky. Tá je len v piatok.']), () => [
+    ['Potrebuješ šoféra na nočnú?', () => { void sluzba(); return 0; }, !h('nocna')],
     ['Čo pán Stonal?', () => k(['Včera mal tridsaťšesť deväť. Volal, že umiera od zdravia.', 'Priniesol nám rezne. Vraj na pozorovanie.'])],
     ['A pán Mokrý?', () => k(['Modrú lampu nad vchodom sme nechali svietiť. Odvtedy trafí domov sám.', 'Kúpil si letenku k moru. Zatiaľ spáva pri kufri.'])],
     ['Aká je nová dispečerka?', () => k(['Najlepšia, akú sme mali. Vie, kde kto býva, čo jedol a prečo nespí.', 'Raz nás poslala k chlapovi, ktorý ešte len stál na rebríku. Prišli sme presne.'])],
