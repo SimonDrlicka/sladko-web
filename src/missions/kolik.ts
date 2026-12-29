@@ -103,7 +103,7 @@ function ker(m: Run, x: number, z: number, i: number, s: number): Ker { const o 
 export function krovie(m: Run) { const r = rng(77); return PRAVE.map(([s, w], i) => ker(m, ...na(s, w), i, 0.86 + r() * 0.24)); }
 
 /** človek firmy KOLÓNA v kríku; môže ich byť viac naraz a všetci majú jeden hlas */
-export function krikac(m: Run, n: number | '', x: number, z: number, yaw: number, mode: Mode = 'idle') { const h = actor(m, 'krik' + n, x, z, yaw, mode); h.tag = 'krik'; h.name = 'Krík'; h.ai.mute = true; h.y = town.height(x, z); return h; }
+export function krikac(m: Run, n: number | '', x: number, z: number, yaw: number, mode: Mode = 'idle') { const h = actor(m, 'krik' + n, x, z, yaw, mode); h.tag = h.hlas = 'krik'; h.name = 'Krík'; h.ai.mute = true; h.y = town.height(x, z); return h; }
 /** krík navlečený na postave */
 export function nasad(m: Run, h: Human, s = 0.74) { const o = krik(s); g.gfx.scene.add(o); let on = true; const off = () => { on = false; o.removeFromParent(); }; m.clean(off); m.on('tick', () => { if (!on) return; o.visible = h.visible && g.humans.has(h); o.position.set(h.x, h.y + 0.36, h.z); o.rotation.y = h.yaw; }); return off; }
 export const KRICI = ['Ja som len krík!', 'Nesvieť mi do listov!', 'V zmluve bolo, že len stojím!', 'Odvolajte toho psa, som ihličnan!', 'Povedzte šéfovi, že som zvädol!', 'Au! Do konára nie!'];

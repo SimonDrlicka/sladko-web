@@ -7,7 +7,8 @@ const TIE: Record<string, string> = { sachta: 'vendo', kufrik: 'duri', hadica: '
   /* gymnázium v Galante */ rovnikova: 'klara', desiata: 'miso',
   /* pán Polovica */ rozhlas: 'vytah', masinfira: 'muz3', rusnovodic: 'muz3', kvido: 'pizzar',
   /* Veča: susedia z paneláka */ sach: 'muz3', remizova: 'zena3', pesiak: 'muz', ticha: 'zena', tichy: 'muz2', sprava: 'muz3', pedal: 'muz2', prachova: 'zena', fikusova: 'zena3', mokry: 'muz', sekera: 'muz2', marek: 'muz', novotny: 'muz3', matrikarka: 'zena2', svokra: 'zena3', svadobcan: 'muz2', svadobcianka: 'zena', stonal: 'muz3', stonalova: 'zena3', dispecerka: 'zena2', nocnej: 'muz', mobilom: 'miso',
-  /* Šaľa */ nevestak: 'nevesta', zenichk: 'zenich', langosom: 'muz2', cestujuci: 'muz3' };
+  /* Šaľa */ nevestak: 'nevesta', zenichk: 'zenich', langosom: 'muz2', cestujuci: 'muz3', krik1: 'krik', krik2: 'krik', krik3: 'krik', krik4: 'krik',
+  /* nočné služby vo Veči */ rozhodca: 'muz3', slahackova: 'zena2', rosada: 'muz3', kuchar: 'muz2', sval: 'muz', harmonikar: 'muz2', ucho: 'muz3', kocka: 'muz', nespava: 'zena3' };
 /** Obyvatelia bez mena: tri mužské a tri ženské hlasy, každý chodec má ten svoj podľa čísla. */
 export const STREET: Record<string, string[]> = { muz: ['muz', 'muz2', 'muz3'], zena: ['zena', 'zena2', 'zena3'] };
 /** Čísla sa do kľúča nerátajú: „Máš ich 3“ a „Máš ich 7“ je tá istá nahrávka. */

@@ -37,7 +37,7 @@ export const PLAVBA: [Veta[], string?][] = [
   [[['lano', 'Drž sa. Teraz príde vlna.'], ['dano', 'Aká vlna?'], ['lano', 'Tá, čo už prešla. Zabudol som povedať.']]],
   [[['lano', 'Chceš kormidlovať?'], ['dano', 'A smiem?'], ['lano', 'Nie. Ale pekne si sa potešil.']]],
   [[['lano', 'Dedo tu vozil kone, otec svadby. Ja vozím ľudí, čo nechcú stáť.'], ['dano', 'A koho bude voziť Matej?'], ['lano', 'Jednu. Na bicykli. A stále tú istú.']], 'mat'],
-  [[['lano', 'Tam hore je most. Počuješ ho?'], ['dano', 'Nie.'], ['lano', 'Práve. Odkedy je obchvat, nemá na ňom kto trúbiť.']], 'skok'],
+  [[['lano', 'Tam hore je most. Počuješ ho?'], ['dano', 'Nepočujem nič.'], ['lano', 'Práve. Odkedy je obchvat, nemá na ňom kto trúbiť.']], 'skok'],
 ];
 
 const svet = (x: number, z: number, y = PAL.y): [number, number, number] => { K!.o.localToWorld(_v.set(x, y, z)); return [_v.x, _v.y, _v.z]; };
@@ -56,7 +56,7 @@ function telesa(on: boolean) {
 /** postaví kompu do sveta; vráti upratanie */
 export function stavKompu() {
   const C: (() => void)[] = [], m = { clean: (f: () => void) => { C.push(f); } } as unknown as Run; K = kompa(); g.gfx.scene.add(K.o); L = [0, 1, 2, 3].map((i) => new Lano(m, i < 2 ? 0.032 : 0.024)); for (const [a, s] of [[-4.5, 'PRIEVOZ ŠAĽA'], [138.5, 'PRIEVOZ VEČA']] as [number, string][]) { const q = kk(a, 9.5); C.push(postav(kol(s), q[0], q[1], YK + (a < 0 ? Math.PI : 0)), solid(q[0], 1.6, q[1], 0.18, 1.6, 0.18, 0, true)); }
-  la = new Human({ ...CAST.lano.look } as any, ...kk(u)); la.name = CAST.lano.n; Object.assign(la, CAST.lano.o); la.ai = { kind: 'free' }; g.humans.add(la); v = 0; u = ciel; plavi = false; naklad = []; umiestni(0.001); telesa(true);
+  la = new Human({ ...CAST.lano.look } as any, ...kk(u)); la.name = CAST.lano.n; la.hlas = 'lano'; Object.assign(la, CAST.lano.o); la.ai = { kind: 'free' }; g.humans.add(la); v = 0; u = ciel; plavi = false; naklad = []; umiestni(0.001); telesa(true);
   return () => { if (plavi) pristan(); telesa(false); C.forEach((f) => f()); if (K) g.gfx.scene.remove(K.o); if (la) g.humans.delete(la); K = null; la = null; L = []; };
 }
 /** poloha kompy, lán a všetkého, čo na nej stojí */

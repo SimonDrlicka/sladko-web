@@ -24,9 +24,9 @@ const NEM: [number, number] = [17091, 5712], /** koľko pacientov je za jednu no
 
 export const PRIPADY: Pripad[] = [
   { kto: 'Rozhodca', druh: 'jemne', uk: 'Spiace psy', s: 31, k: 'muz', look: { top: 0xf2d21c, bottom: 0x17181c, shoes: 0x17181c, mask: MA.HAIR | MA.MOUST, m2: M2.KRATKE }, mode: 'hands', zvuk: 'pistalka',
-    vola: [[KU, 'Dvojka, mám tu rozhodcu, ktorý zhltol píšťalku.'], [KR, 'Dýcha?'], [KU, 'Dýcha. A pri každom výdychu odpíska faul. Celá ulica je hore.']],
+    vola: [[KU, 'Dvojka, mám tu rozhodcu, ktorý zhltol píšťalku.'], [KR, 'A dýcha vôbec?'], [KU, 'Dýcha. A pri každom výdychu odpíska faul. Celá ulica je hore.']],
     nastup: [['Rozhodca', 'Dobrý večer. Faul bol jasný, len som sa zľakol vlastného hvizdu.'], [KR, 'Dýchajte zľahka. A ty jazdi zľahka, inak zobudíme všetky psy.']],
-    cestou: [[['Rozhodca', 'Odpískal som tristo zápasov. Zvnútra je to prvýkrát.'], ['dano', 'A aké to je?'], ['Rozhodca', 'Objektívnejšie.']], [['Rozhodca', 'Viete, čo je zvláštne? Nikto sa so mnou neháda.']]],
+    cestou: [[['Rozhodca', 'Odpískal som tristo zápasov. Zvnútra je to prvýkrát.'], ['dano', 'A aké to je?'], ['Rozhodca', 'Oveľa objektívnejšie.']], [['Rozhodca', 'Viete, čo je zvláštne? Nikto sa so mnou neháda.']]],
     au: [[KR, 'A prvý pes je hore. Pomaly, Dano.'], ['Rozhodca', 'Pardon! To nebol faul, to bol výmoľ!'], [KR, 'Už štekajú aj tí, čo nemajú psa.']],
     dobre: [[KR, 'Píšťalka je vonku a psy spia. Toto bol čistý zápas.']], zle: [[KR, 'Zobudili sme všetko, čo má labky. Rozhodca dostal žltú kartu.']] },
   { kto: 'Pani Šľahačková', druh: 'jemne', uk: 'Torta', s: 44, k: 'zena', look: { top: 0xf6d6de, bottom: 0x8a5a7a, shoes: 0xf4f0e6, mask: MA.BUN | MA.SKIRT | MA.APRON }, mode: 'podaj', zvuk: 'plac',

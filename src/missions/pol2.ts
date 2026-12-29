@@ -30,7 +30,7 @@ const vNaruci = (h: Human, o: THREE.Object3D) => predBruchom(h, o, 0.88, 0.33);
 const ZMENA: Veta[][] = [
   [['edo', 'Moja polovica zmeny skončila.'], ['ivo', 'Moja sa ešte nezačala.'], ['edo', 'Tak kto teraz stráži?'], ['ivo', 'Nikto. Je prestávka.']],
   [['ivo', 'Požičaj mi tú bundu.'], ['edo', 'Bundu mám ja, ty máš nohavice. Tak sme sa dohodli.'], ['ivo', 'Ale mne je zima hore.'], ['edo', 'A mne dole.']],
-  [['edo', 'Koľko nám šéf vlastne platí?'], ['ivo', 'Polovicu.'], ['edo', 'Z čoho?'], ['ivo', 'To nepovedal.']],
+  [['edo', 'Koľko nám šéf vlastne platí?'], ['ivo', 'Presne polovicu.'], ['edo', 'Z čoho?'], ['ivo', 'To nepovedal.']],
 ];
 /** čo hovorí zo sna, keď prestane chrápať */
 const SNY: Veta[] = [['polovica', 'Polovicu… ja chcem len polovic…'], ['polovica', 'Mami… a kde je druhá ponožk…'], ['polovica', 'Nie celú… to je na mňa vež…'], ['polovica', 'Pol koláča… a tú väčšiu pol…']];
@@ -132,5 +132,5 @@ export const vystraha: Mission = { id: 'vystraha', name: 'Výstraha', sub: 'Trpa
     { p: W3(8.5, -3.6, 4.1), q: W3(8.2, -3.5, 4.08), l: W3(6.55, -3.0, 4.02), t: 2.2, fov: 34, f: () => { const [x, z] = pd(6.5, -2.86); po.x = x; po.z = z; po.y = 3.44; po.nosi = true; po.set('sed'); const [nx, nz] = pd(6.92, -2.9); nv.rotation.set(0, pdyaw(-1, 0.35), 0); nv.position.set(nx, 3.8, nz); g.snd.play('trubka', po.x, po.z, 1.5); }, say: [['polovica', 'Sebastián! Kde máš zvyšok?!']] },
     { p: D3(12.6, 13.6, 3.7), q: D3(14.3, 17.2, 4.7), l: D3(8.2, -6, 2.9), t: 5.4, fov: 46, f: () => { (g.trains.spawn(0, false, si - 95) as any).horn = 999; g.snd.play('trubka', po.x, po.z, 1.7); const c = W3(6, -4, 8.4); for (let i = 0; i < 26; i++) g.fx.add(8, c[0] + (R() - 0.5) * 6, c[1] + R(), c[2] + (R() - 0.5) * 4, (R() - 0.5) * 7, 3 + R() * 3, (R() - 0.5) * 7, 2.6, 0.12, 0.1, 0x2a2c30, 1, -0.6, 0.5); }, say: [['edo', 'Počul si to?'], ['ivo', 'Len polovicu. Druhú prehlušil vlak.']] }], { fadeIn: true, keep: true });
   await scene(m, () => { p.h.visible = true; m.free(); p.warp(ex, ez, pdyaw(1, 0)); p.yaw = p.h.yaw; }, 0.35);
-  await call(m, [['polovica', 'Haló? Kto to spravil? Kto mu to urob…'], ['dano', 'Dobré ráno, pán Polovica. To bola výstraha.'], ['polovica', 'Sebastián nikomu nič neurobil! On len stál a počúval!'], ['dano', 'Fotky z jeho bruška už máme. Chýba tá naša.'], ['polovica', 'Tú nosím pri sebe! Odchádzam! Dnes, posledným spoj…'], ['dano', 'Kam?'], ['polovica', 'Do Serede. Tam ju predám. A prvýkrát v živote za celú cen…'], ['dano', 'Zložil. V polovici slova.']]);
+  await call(m, [['polovica', 'Haló? Kto to spravil? Kto mu to urob…'], ['dano', 'Dobré ráno, pán Polovica. To bola výstraha.'], ['polovica', 'Sebastián nikomu nič neurobil! On len stál a počúval!'], ['dano', 'Fotky z jeho bruška už máme. Chýba tá naša.'], ['polovica', 'Tú nosím pri sebe! Odchádzam! Dnes, posledným spoj…'], ['dano', 'A kam pôjdete?'], ['polovica', 'Do Serede. Tam ju predám. A prvýkrát v živote za celú cen…'], ['dano', 'Zložil. V polovici slova.']]);
 } };
