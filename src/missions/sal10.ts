@@ -86,7 +86,7 @@ async function oslava(m: Run) {
     { p: k(4.7, 1.5, 1.6), q: k(4.9, 1.4, 1.58), l: k(7.5, 0.55, 1.45), t: 5, fov: 38, say: svadba ? [['dano', 'Veď ste sa brali minulý týždeň!'], ['zenichk', 'V tej kolóne sme stáli deväť mesiacov.']] : [['dano', 'Veď ste sa ešte ani nezobrali!'], ['zenichk', 'Keď sme do tej kolóny vošli, išli sme sa len brať.']] },
     { p: k(5.4, 5.4, 4.4), q: k(5.0, 5.6, 4.6), l: k(4, 24, -4.6), t: 4.4, fov: 46, say: [['dano', 'A kompa?'], ['rampa', 'Na kompe je môj ohňostroj.']] },
     { p: ((q) => [q[0], 9.5, q[2]] as V3)(bod(882, 70)), q: ((q) => [q[0], 8.6, q[2]] as V3)(bod(885, 73)), l: [HELI[0], 6.6, HELI[1]], t: 4.4, fov: 48, say: [['kristina', 'Tak nech priletí vrtuľník!'], ['rampa', 'Na jeho mieste pristál môj balón.']] },
-    { p: k(3.9, 0.9, 1.64), q: k(3.95, 0.7, 1.62), l: k(6.3, -1.1, 1.42), t: 6, fov: 40, f: () => { p.warp(...na2(5.4, -1.9), Math.atan2(kr.x - na2(5.4, -1.9)[0], kr.z - na2(5.4, -1.9)[1]), y0); kr.yaw = Math.atan2(na2(5.4, -1.9)[0] - kr.x, na2(5.4, -1.9)[1] - kr.z); }, say: [['kristina', 'Ostáva už len jeden most.'], ['dano', 'Ten, čo nie je?'], ['kristina', 'Ten, čo skoro je.']] },
+    { p: k(3.9, 0.9, 1.64), q: k(3.95, 0.7, 1.62), l: k(6.3, -1.1, 1.42), t: 6, fov: 40, uz: { l: k(6.45, -0.85, 1.42), fov: 48 }, f: () => { /* na výšku stoja bližšie pri sebe */ const q = g.cam.aspect < 1 ? na2(5.9, -1.3) : na2(5.4, -1.9); p.warp(...q, Math.atan2(kr.x - q[0], kr.z - q[1]), y0); kr.yaw = Math.atan2(q[0] - kr.x, q[1] - kr.z); }, say: [['kristina', 'Ostáva už len jeden most.'], ['dano', 'Ten, čo nie je?'], ['kristina', 'Ten, čo skoro je.']] },
   ].map((q: any) => (q.say && !q.say.length ? { ...q, say: undefined } : q)), { keep: true });
 }
 
@@ -121,14 +121,15 @@ async function stavba(m: Run, B0: number): Promise<Stav> {
   }, 0.6);
   const rec = new Reci(m), S: Stav = { Z, sa, L, rec, H: { ondrej: on, nina: ni, olivia: ol, kristina: kr, zenichk: ze, hmla: hm, dymo: dy, semafor: se, lano: la }, su, stoj, cas: cs }; rec.pauza = 0.8; rec.on = false; if (B0 >= 2) { Z.zaparkuj(); return S; }
   const W = (a: number, b: number, y = 0): V3 => mb(a, b, y);
+  const uzky = g.cam.aspect < 1, kNine = () => { p.warp(...w2(10.4, 2.7), YW - 0.8, Y); ni.yaw = Math.atan2(p.pos.x - ni.x, p.pos.z - ni.z); }; if (uzky) kNine();
   if (!m.retry || B0 < 1) await m.cut([
     { p: W(-14, 16, 9), q: W(-8, 13, 7.4), l: W(16, 0, 1.5), t: 5, fov: 52, f: () => chod(m, ze, [w2(42, 0.4), w2(42, 3.4), w2(41, 0.6)], 1.7, () => {}), say: [['nina', 'Potrebujem rampu.']] },
-    { p: W(6.7, 2.7, 1.72), q: W(6.95, 2.85, 1.68), l: W(10, 3.95, 1.42), t: 4.6, fov: 38, f: () => { p.warp(...w2(10.4, 2.7), YW - 0.8, Y); ni.yaw = Math.atan2(p.pos.x - ni.x, p.pos.z - ni.z); }, say: [['dano', 'Tá práve krája tortu.'], ['nina', 'Nie tú. Nájazdovú.']] },
+    ...(uzky ? [{ ...ots(p.h, ni, 1, 2.2, 38), say: [['dano', 'Tá práve krája tortu.']] }, { ...ots(ni, p.h, -1, 2.2, 38), say: [['nina', 'Nie tú. Nájazdovú.']] }] as Shot[] : [{ p: W(6.7, 2.7, 1.72), q: W(6.95, 2.85, 1.68), l: W(10, 3.95, 1.42), t: 4.6, fov: 38, f: kNine, say: [['dano', 'Tá práve krája tortu.'], ['nina', 'Nie tú. Nájazdovú.']] }] as Shot[]),
     ...(znam ? [] : [{ p: W(8.6, 2.2, 1.65), q: W(8.8, 2.3, 1.62), l: W(11.2, 4.4, 1.45), t: 4, fov: 42, say: [['olivia', 'To je Nina, statička. Má vždy pravdu a nerada ju opakuje.']] as Veta[] }]),
     { p: W(4.4, -3.4, 2.1), q: W(3.2, -2.6, 2.3), l: W(-6, 2.4, 0.4), m: W(-22, 1, 0.8), t: 6, fov: 50, say: [['nina', 'Dvadsaťštyri metrov. Sanitka ich preletí, ak dostane kopec a poriadny rozbeh.']] },
     { p: W(24, -1.4, 2.0), q: W(26, -1.0, 2.0), l: W(31, 1.4, 0.7), t: 5, fov: 54, say: [['dano', 'A z čoho postavíme kopec?'], ['ondrej', 'Z toho, čo kto našiel doma.']] },
     { p: W(9.4, 0.9, 1.75), q: W(9.2, 0.7, 1.72), l: W(11.4, -1.5, 1.55), t: 6, fov: 42, f: () => { on.yaw = Math.atan2(p.pos.x - on.x, p.pos.z - on.z); }, say: [['ondrej', 'Tridsať rokov som týmto žeriavom dvíhal rúry. Teraz mi neslúži rameno.'], ['ondrej', 'Páky sú na tebe. Ja budem ukazovať.']] },
-    { p: W(38.6, -1.5, 1.7), q: W(38.9, -1.5, 1.68), l: W(43.5, -1.65, 1.3), t: 4.6, fov: 44, f: () => { stoj(ze, 42.4, 0.3, YW + 0.25, 'hands'); stoj(kr, 42.6, -3.2, YW - 0.2, 'talk'); }, say: [['kristina', 'Pohnite si! Sťahy má každých päť minút!'], ['zenichk', 'A ja každé dve!']] },
+    { p: W(38.6, -1.5, 1.7), q: W(38.9, -1.5, 1.68), l: W(43.5, -1.65, 1.3), t: 4.6, fov: 44, uz: { p: W(35.6, -1.45, 1.9), q: W(36.0, -1.45, 1.85), l: W(43.5, -1.45, 1.3), fov: 50 }, f: () => { stoj(ze, 42.4, 0.3, YW + 0.25, 'hands'); stoj(kr, 42.6, -3.2, YW - 0.2, 'talk'); }, say: [['kristina', 'Pohnite si! Sťahy má každých päť minút!'], ['zenichk', 'A ja každé dve!']] },
   ] as Shot[], { keep: true });
   m.free(); g.peds.density = g.traffic.density = 0; stoj(on, 11.2, -1.3, YW, 'regul'); stoj(ni, 11.8, 5.2, YW + 0.3); Z.ukazuje = on; Z.zapni(true); rec.on = true; g.hud.help(ZE_POMOC, '', 22); let sk = 0; const TX: Record<string, { ber: string; vis: Veta[]; hot: Veta[]; kam: string }> = {
     skruz: { ber: 'Zaves *betónovú skruž* na hák', kam: 'Polož skruž na *zelené miesto* pri hrane', vis: [['ondrej', 'Skruž pôjde pod hranu. Studňa v Selici počká.']], hot: [['nina', 'Sedí. Betón mám rada, ten sa neháda.']] },
@@ -151,7 +152,7 @@ async function stavba(m: Run, B0: number): Promise<Stav> {
     { p: W(0.2, 5.9, 1.68), q: W(0.3, 5.75, 1.64), l: W(2.3, 4.5, 1.35), t: 6.4, fov: 40, f: () => on.set('podaj'), say: [['ondrej', 'Moja šachovnica má presne tri.'], ['nina', 'Oci, na tej hráš tridsať rokov.'], ['ondrej', 'Tak nech aj ona raz niekam ide.']] },
     { p: W(-1.7, 4.4, 1.55), q: W(-1.5, 4.1, 1.5), l: W(0.1, 2.9, 1.12), t: 2.4, fov: 34, f: () => { sach!.off(); g.snd.play('wood', ...w2(0, 3), 1.2); } },
     { p: W(19, 5.6, 2.5), q: W(17.5, 5.2, 2.2), l: W(4, 1.8, 0.8), t: 5, fov: 50, f: () => { hlad(ni, 4.6, 4.9); }, say: [['dano', 'A udrží to sanitku?'], ['nina', 'Podľa výpočtu áno. Raz.']] },
-    { p: W(38.6, -1.5, 1.7), q: W(38.9, -1.5, 1.68), l: W(43.5, -1.65, 1.3), t: 6, fov: 44, f: () => { p.warp(...w2(40.8, -1.3), YW + Math.PI, Y); hlad(d, 43, -1.6); }, say: [['kristina', 'Kto bude šoférovať?'], ['zenichk', 'Ja nemôžem! Ja rodím!'], ['kristina', 'Vy nerodíte.'], ['dano', 'Dajte mi kľúče.']] },
+    { p: W(38.6, -1.5, 1.7), q: W(38.9, -1.5, 1.68), l: W(43.5, -1.65, 1.3), t: 6, fov: 44, uz: { p: W(34.9, -1.4, 1.9), q: W(35.2, -1.4, 1.85), l: W(43.5, -1.5, 1.3) }, f: () => { p.warp(...w2(40.8, -1.3), YW + Math.PI, Y); hlad(d, 43, -1.6); }, say: [['kristina', 'Kto bude šoférovať?'], ['zenichk', 'Ja nemôžem! Ja rodím!'], ['kristina', 'Vy nerodíte.'], ['dano', 'Dajte mi kľúče.']] },
   ] as Shot[], { keep: true });
   return S;
 }
@@ -212,8 +213,8 @@ async function zaver(m: Run, S: Stav, ZD: number) {
     { p: W(-33.2, 4.9, 0.95), q: W(-33.2, 4.5, 0.9), l: W(-33.3, 2.0, 0.55), t: 4.6, fov: 42, f: () => { pes.daj([{ p: w2(-33.4, 2.0), v: 1.3, r: 0.25 }, { f: () => { const o = pes.pusti(true); if (o) { kul(o); o.rotation.set(H, YW + 0.4, 0); m.clean(() => o.removeFromParent()); } g.snd.play('wood', pes.x, pes.z, 0.8); } }, { sed: 9 }] as any); hlad(ra, -33.2, 2.1); } },
     { p: W(-0.9, -0.2, 1.6), q: W(-0.7, -0.3, 1.58), l: W(1.6, -1.6, 1.42), t: 3.6, fov: 36, say: [['ondrej', 'Ale je. Volá sa tak.']] },
     { p: W(-31.2, 3.5, 1.25), q: W(-31.4, 3.3, 1.2), l: W(-34, 1.9, 0.95), t: 2.6, fov: 42, f: () => { srdcia(pes.x, pes.y + 0.9, pes.z, 6); g.snd.play('stek', pes.x, pes.z, 1); } },
-    { p: W(-31.4, 0.4, 1.62), q: W(-31.6, 0.5, 1.6), l: W(-33.7, 2.6, 1.38), t: 12, fov: 46, f: () => { stoj(h.semafor, -32.9, 3.4, YW, 'idle'); hlad(h.semafor, -34.2, 1.9); hlad(ra, -32.9, 3.4); }, say: [['semafor', 'Dvadsaťštyri kolíkov, dvadsaťštyri pokút, pán Rampa.'], ['rampa', 'A v čom sa platí?'], ['semafor', 'V metroch. Jeden za každú noc.']] },
-    { p: W(-31.0, 0.9, 1.6), q: W(-31.1, 1.0, 1.58), l: W(-28.2, 0.6, 1.4), t: 5, fov: 42, f: () => { hlad(h.kristina, -33.6, 1.8); hlad(d, -33.6, 1.8); }, say: [['rampa', 'A čo budú robiť moji stojaci?'], ['kristina', 'Stáť budeme my. Vy budete robiť.']] },
+    { p: W(-31.4, 0.4, 1.62), q: W(-31.6, 0.5, 1.6), l: W(-33.7, 2.6, 1.38), t: 12, fov: 46, uz: { p: W(-31.4, 4.1, 1.62), q: W(-31.5, 4.2, 1.6), l: W(-33.6, 2.7, 1.38) }, f: () => { stoj(h.semafor, -32.9, 3.4, YW, 'idle'); hlad(h.semafor, -34.2, 1.9); hlad(ra, -32.9, 3.4); }, say: [['semafor', 'Dvadsaťštyri kolíkov, dvadsaťštyri pokút, pán Rampa.'], ['rampa', 'A v čom sa platí?'], ['semafor', 'V metroch. Jeden za každú noc.']] },
+    { p: W(-31.0, 0.9, 1.6), q: W(-31.1, 1.0, 1.58), l: W(-28.2, 0.6, 1.4), t: 5, fov: 42, uz: { l: W(-28, 0.2, 1.4) }, f: () => { hlad(h.kristina, -33.6, 1.8); hlad(d, -33.6, 1.8); }, say: [['rampa', 'A čo budú robiť moji stojaci?'], ['kristina', 'Stáť budeme my. Vy budete robiť.']] },
     { p: W(-15, 24, 7), q: W(-14, 28, 9.5), l: W(-12, 0, 0.4), t: 6.4, fov: 58, uz: { p: W(-14, 44, 9), q: W(-13, 52, 13) }, f: () => { jasot(); }, say: [['olivia', 'Zajtra o siedmej! Kto má dosku, nech ju prinesie!']] },
   ] as Shot[], { keep: true });
 }
