@@ -29,7 +29,7 @@ export const SA: Record<string, P3> = {
 };
 /** vždy vypočítané až po načítaní mapy: závora na chodníku, prievoz na oboch brehoch, Lanov čln */
 export const SB: Record<string, P3> = {};
-export function miesta() { if (SB.lano) return SB; const s = (a: number, w: number, y = 0): P3 => { const b = bod(a, w); return [b[0], b[2], osa(a).yaw + y]; }; SB.zavora = s(281, 9.6, Math.PI); SB.prievoz = s(724, 17, 0.5); SB.lano = s(726.6, 18.6, 0.2); SB.cln = s(737.5, 21, 1.2); SB.prievozV = s(896.5, 17, Math.PI - 0.5); SB.clnV = s(884, 20, -1.9); SB.lanoV = s(893.5, 19, Math.PI + 0.2); return SB; }
+export function miesta() { if (SB.lano) return SB; const s = (a: number, w: number, y = 0): P3 => { const b = bod(a, w); return [b[0], b[2], osa(a).yaw + y]; }; SB.zavora = s(281, 9.6, Math.PI); SB.prievoz = s(724, 17, 0.5); /* na čistinke pri tabuli, inde visia koruny stromov až po hlavu */ SB.lano = s(722.3, 17.4, -Math.PI / 2); SB.cln = s(737.5, 21, 1.2); SB.prievozV = s(896.5, 17, Math.PI - 0.5); SB.clnV = s(884, 20, -1.9); SB.lanoV = s(893.5, 19, Math.PI + 0.2); return SB; }
 
 /* ------------------------------------------------------------------ čo stojí v meste ------------------------------------------------------------------ */
 const m24w = (d: number): P3 => { const q = m24(d); return [q.x, q.z, 0]; };
