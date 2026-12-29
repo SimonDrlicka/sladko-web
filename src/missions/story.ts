@@ -47,7 +47,7 @@ import { SER4 } from './ser4';
 import { SER5 } from './ser5';
 import { SER6 } from './ser6';
 import { trezorStav } from './lupk'; import { HINT_SAL, sala } from './sal'; import { salludia } from './salludia'; import { HINT_VEC, veca } from './veca'; import { vecludia } from './vecludia'; import { VEC1, initVeca } from './veca1'; import { VEC2 } from './veca2'; import { VEC3 } from './veca3'; import { SAL1 } from './sal1'; import { SAL2 } from './sal2';
-import { SAL3 } from './sal3'; import { SAL4 } from './sal4'; import { SAL5 } from './sal5'; import { SAL6 } from './sal6'; import { SAL7 } from './sal7'; import { SAL8 } from './sal8'; import { SAL9 } from './sal9';
+import { SAL3 } from './sal3'; import { SAL4 } from './sal4'; import { SAL5 } from './sal5'; import { SAL6 } from './sal6'; import { SAL7 } from './sal7'; import { SAL8 } from './sal8'; import { SAL9 } from './sal9'; import { SAL10 } from './sal10';
 import { PREP, pripravy } from './prep';
 import { GATE } from './autobal';
 import * as S from './side';
@@ -92,7 +92,7 @@ const tell = (po?: string) => { if (g.mis.cur) return; for (const m of g.mis.lis
 
 export function initStory() {
   g.mis.on('done', (id) => setTimeout(() => tell(id), 5500)); g.mis.on('load', () => setTimeout(() => { if (g.mis.done.size) tell(); }, 4000));
-  for (const m of [...STORY1, ...STORY2, ...STORY3, stahovanie, ...GAL1, ...GAL2, ...GAL3, ...PLAN, ...PREP, ...PREP2, ...PREP3, ...PREP4, ...LUP, ...GAN1, ...GAN2, ...SER1, ...SER2, ...SER3, ...SER4, ...SER5, ...SER6, ...SNC1, ...SNC2, ...SNC3, ...SNC4, ...SNC5, ...SNC6, ...SNC7, ...SNC8, ...SNC9, ...GYM1, ...GYM2, ...GYM3, ...GYM4, tien, vystraha, spoj, ...SAL1, ...SAL2, ...SAL3, ...SAL4, ...SAL5, ...SAL6, ...SAL7, ...SAL8, ...SAL9, ...VEC1, ...VEC2, ...VEC3] as Mission[]) g.mis.add(m); buildStand(); garage(front(577.4, 11.8, 0.02)); g.hud.blips.set('s:gar', { x: GAR.cx, z: GAR.cz, c: '#fbf7ee', l: 'D', name: 'Zoliho dielňa' });
+  for (const m of [...STORY1, ...STORY2, ...STORY3, stahovanie, ...GAL1, ...GAL2, ...GAL3, ...PLAN, ...PREP, ...PREP2, ...PREP3, ...PREP4, ...LUP, ...GAN1, ...GAN2, ...SER1, ...SER2, ...SER3, ...SER4, ...SER5, ...SER6, ...SNC1, ...SNC2, ...SNC3, ...SNC4, ...SNC5, ...SNC6, ...SNC7, ...SNC8, ...SNC9, ...GYM1, ...GYM2, ...GYM3, ...GYM4, tien, vystraha, spoj, ...SAL1, ...SAL2, ...SAL3, ...SAL4, ...SAL5, ...SAL6, ...SAL7, ...SAL8, ...SAL9, ...SAL10, ...VEC1, ...VEC2, ...VEC3] as Mission[]) g.mis.add(m); buildStand(); garage(front(577.4, 11.8, 0.02)); g.hud.blips.set('s:gar', { x: GAR.cx, z: GAR.cz, c: '#fbf7ee', l: 'D', name: 'Zoliho dielňa' });
   const P = g.player, A = (id: string, x: number, z: number, yaw: number, mode: any = 'idle', o: any = {}) => actor(null, id, x, z, yaw, mode, o);
   A('irma', STAND.ix, STAND.iz, STAND.yaw, 'idle', { tip: 'Lángoše a klebety' }); irma(false); A('zoli', GAR.zx, GAR.zz, GAR.yaw, 'cross'); A('fero', -921.8, 788.0, -2.8, 'idle'); A('titulko', -805.4, -25.2, -2.4, 'cross'); A('rudo', 375.4, -466.2, -1.0, 'idle'); const K = bank(446, -436, 46); g.world.reeds.cut(K[0] + Math.sin(K[2]) * 2.5, K[1] + Math.cos(K[2]) * 2.5, 4.6); let fish = false;
   airInit(); A('cmelo', -645, 1558, 2.2, 'cross'); A('gugl', -396.8, -46.6, 2.6, 'idle'); A('pista', -59.2, 531.5, 1.9, 'lean'); const GC = g.fleet.spawn('gugl', -399.2, -45.2, 0.66, { kin: true }); GC.owner = 'zamok'; GC.tag = 'guglstoji'; let gc: any = GC;

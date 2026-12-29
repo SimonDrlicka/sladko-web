@@ -80,4 +80,5 @@ export const HINT_SAL: Record<string, string> = {
   predok: 'Prievozník Lano v Šali vraví, že na štrkovom ostrove niečo našli. Odvezie ťa.',
   trava: 'Olívii pri obchvate zarástli kolíky. Cez noc a o dva metre.',
   povest: 'V prírodnom kine pri kaštieli je večer povestí. Kronikárovi Kedysimu chýba už len povesť.',
+  skok: 'Olívia pri obchvate to premerala znova. Mostu stále chýba dvadsaťštyri metrov.',
 };
