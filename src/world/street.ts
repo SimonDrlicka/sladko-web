@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Dialka } from '../gfx/dialka';
 import { Edge, town } from '../core/data';
 import { GeoBuf } from '../core/geobuf';
 import { L, canvas } from '../core/assets';
@@ -40,14 +41,14 @@ export function nameAtlas() {
 }
 
 export class Street {
-  group = new THREE.Group(); lamps: Lamp[] = []; signs: SignPost[] = []; poles: number[][] = []; private B = new Map<string, Blk>(); private glow: THREE.Points; shelters: { x: number; z: number; name: string }[] = [];
+  group = new THREE.Group(); bloky = new Dialka(); lamps: Lamp[] = []; signs: SignPost[] = []; poles: number[][] = []; private B = new Map<string, Blk>(); private glow: THREE.Points; shelters: { x: number; z: number; name: string }[] = [];
   private blk(x: number, z: number) { const bx = Math.floor(x / 400), bz = Math.floor(z / 400), k = bx + '|' + bz; let b = this.B.get(k); if (!b) this.B.set(k, (b = { u: new GeoBuf(1024), f: new GeoBuf(128), n: new GeoBuf(64), w: new WireBuf(), ox: bx * 400, oz: bz * 400 })); return b; }
   private wire(a: number[], b: number[], sag: number, r: number, seg = 7) { const q = this.blk((a[0] + b[0]) / 2, (a[2] + b[2]) / 2); q.w.line([a[0] - q.ox, a[1], a[2] - q.oz], [b[0] - q.ox, b[1], b[2] - q.oz], sag, r, seg); }
 
   build(scene: THREE.Scene, gfx: Gfx, mats: { uber: THREE.Material; fence: THREE.Material; fenceD: THREE.Material; names: THREE.Material; glass: THREE.Material }) {
     this.overhead(); this.power(); this.traffic(); this.nameSigns(); this.stops(); this.rails();
-    for (const b of this.B.values()) { const add = (g: any, m: THREE.Material, sh = true, o = 0, dep?: THREE.Material) => { if (!g) return; const q = new THREE.Mesh(g, m); q.position.set(b.ox, 0, b.oz); q.castShadow = sh; q.receiveShadow = true; q.renderOrder = o; if (dep) q.customDepthMaterial = dep; q.updateMatrix(); q.matrixAutoUpdate = false; this.group.add(q); return q; }; b.mu = add(b.u.geometry(), mats.uber); b.mf = add(b.f.geometry(), mats.fence, true, 0, mats.fenceD); b.mn = add(b.n.geometry(), mats.names, false); add(b.w.geometry(), this.wm, false, 5); b.u = b.f = b.n = b.w = null as any; /* stavebné polia už netreba, držali by vyše sto megabajtov */ }
-    this.lights(gfx); scene.add(this.group);
+    for (const b of this.B.values()) { const add = (g: any, m: THREE.Material, sh = true, o = 0, dep?: THREE.Material) => { if (!g) return; const q = new THREE.Mesh(g, m); q.position.set(b.ox, 0, b.oz); q.castShadow = sh; q.receiveShadow = true; q.renderOrder = o; if (dep) q.customDepthMaterial = dep; q.updateMatrix(); q.matrixAutoUpdate = false; /* rovnaký dohľad, aký majú domy */ this.bloky.daj(q, 2600, 5200); return q; }; b.mu = add(b.u.geometry(), mats.uber); b.mf = add(b.f.geometry(), mats.fence, true, 0, mats.fenceD); b.mn = add(b.n.geometry(), mats.names, false); add(b.w.geometry(), this.wm, false, 5); b.u = b.f = b.n = b.w = null as any; /* stavebné polia už netreba, držali by vyše sto megabajtov */ }
+    this.lights(gfx); this.group.add(this.bloky); scene.add(this.group);
   }
   private wm = wireMat();
   private lampHead(b: Blk, x: number, y: number, z: number, nx: number, nz: number, len: number, led: boolean) { // rameno smerom k ceste

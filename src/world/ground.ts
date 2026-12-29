@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Dialka, OBZOR } from '../gfx/dialka';
 import { CH, ChunkData, town } from '../core/data';
 import { GeoBuf } from '../core/geobuf';
 import { L, loadTex } from '../core/assets';
@@ -27,9 +28,9 @@ const regOf = (x: number, z: number) => { const M = mapa(x, z); if (M) { for (co
 export interface TriData { v: Float32Array; i: Uint32Array }
 
 export class Ground {
-  group = new THREE.Group(); mats: any = {}; uber = uberMaterial(); decal: THREE.Material; mark: THREE.Material; regions: Record<string, Region> = {}; waterMat: THREE.Material; jazMat: THREE.Material[]; dnoMat: THREE.Material[];
+  group = new Dialka(); mats: any = {}; uber = uberMaterial(); decal: THREE.Material; mark: THREE.Material; regions: Record<string, Region> = {}; waterMat: THREE.Material; jazMat: THREE.Material[]; dnoMat: THREE.Material[];
   async load() { await Promise.all(Object.keys(REG).map(async (k) => { if (LAZY.includes(k)) return; const r = REG[k]; this.regions[k] = { tex: await loadTex(`data/ground_${k}.webp`), x0: r[0], z0: r[1], w: r[2], h: r[3] }; })); for (const k of LAZY) this.regions[k] = { ...this.regions[ZAKL[mapOf(k)]] }; }
-  private lz: Record<string, { on: boolean; tex: THREE.Texture | null }> = {}; private meshes: { m: THREE.Mesh; x: number; z: number; r: number; far: number }[] = [];
+  private lz: Record<string, { on: boolean; tex: THREE.Texture | null }> = {};
   /** dočíta podrobnú snímku okolia; čiary, obrubníky a cesty v diaľke skryje */
   update(p: THREE.Vector3) {
     for (const k of LAZY) {
@@ -37,7 +38,7 @@ export class Ground {
       if (!o.on && d < 900) { o.on = true; void loadTex(`data/ground_${k}.webp`).then((t) => { if (!o.on) return t.dispose(); o.tex = t; put(t, r[0] - PAD, r[1] - PAD, r[2] + PAD * 2, r[3] + PAD * 2); }).catch(() => (o.on = false)); }
       else if (o.on && d > 1800) { o.on = false; const G = ZAKL[mapOf(k)], g = REG[G]; put(this.regions[G].tex, g[0], g[1], g[2], g[3]); o.tex?.dispose(); o.tex = null; }
     }
-    for (const q of this.meshes) q.m.visible = Math.hypot(q.x - p.x, q.z - p.z) - q.r < q.far * (p.y > 60 ? 2.5 : 1);
+    this.group.update(p);
   }
   /** celý terén naraz (málo vrcholov), zlúčený po 400 m blokoch */
   *build(scene: THREE.Scene, gfx: Gfx, map: Mapa = 0) {
@@ -63,7 +64,7 @@ export class Ground {
     }
     this.okolie(buf, map);
     this.scatter(buf, map); if (map) nadGround((k, x, z) => buf(k, k === 'r' || k === 'G' ? regOf(x, z) : '', x, z), map); yield; let nm = 0;
-    for (const o of S.values()) { const g = o.b.geometry(); if (!g) continue; const m = new THREE.Mesh(g, o.m); m.position.set(o.ox, 0, o.oz); m.receiveShadow = true; m.castShadow = o.k === 'G' || o.k === 'U'; m.renderOrder = o.ord; m.matrixAutoUpdate = false; m.updateMatrix(); this.group.add(m); if (o.k !== 'g' && o.k !== 'w' && o.k !== 'j') { g.computeBoundingSphere(); const s = g.boundingSphere!; this.meshes.push({ m, x: o.ox + s.center.x, z: o.oz + s.center.z, r: s.radius, far: o.k === 'r' || o.k === 'G' ? 3400 : 1150 }); } if (map > 1 && ++nm % 12 === 0) yield; }
+    for (const o of S.values()) { const g = o.b.geometry(); if (!g) continue; const m = new THREE.Mesh(g, o.m); m.position.set(o.ox, 0, o.oz); m.receiveShadow = true; m.castShadow = o.k === 'G' || o.k === 'U'; m.renderOrder = o.ord; m.matrixAutoUpdate = false; m.updateMatrix(); { const far = o.k === 'g' || o.k === 'w' || o.k === 'j' ? OBZOR : o.k === 'r' || o.k === 'G' ? 3400 : 1150; this.group.daj(m, far, Math.min(OBZOR, far * 2.5)); } if (map > 1 && ++nm % 12 === 0) yield; }
     scene.add(this.group);
   }
   /** za okrajom mapy pokračujú polia: krajné body textúry sa roztiahnu do diaľky. Pásy po 200 m vedľa územia, každý patrí najbližšej mape. */
