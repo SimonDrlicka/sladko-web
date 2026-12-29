@@ -12,6 +12,7 @@ import { postav } from './galset';
 import { HUBICA, cajovna, chodnik, kolonaStanok, prievoz } from './salset';
 import { bod, osa } from './kolona';
 import { Dobry, PES, pesTik } from './dobry';
+import { MEDZERA, m24, otvorObchvat, stavMost, stavZabrany } from './most24';
 import { hypot2 } from '../core/util';
 
 /** Šaľa mimo misií: kto kde stojí a čo kde stojí. */
@@ -31,6 +32,7 @@ export const SB: Record<string, P3> = {};
 export function miesta() { if (SB.lano) return SB; const s = (a: number, w: number, y = 0): P3 => { const b = bod(a, w); return [b[0], b[2], osa(a).yaw + y]; }; SB.zavora = s(281, 9.6, Math.PI); SB.prievoz = s(724, 17, 0.5); SB.lano = s(726.6, 18.6, 0.2); SB.cln = s(737.5, 21, 1.2); SB.prievozV = s(896.5, 17, Math.PI - 0.5); SB.clnV = s(884, 20, -1.9); SB.lanoV = s(893.5, 19, Math.PI + 0.2); return SB; }
 
 /* ------------------------------------------------------------------ čo stojí v meste ------------------------------------------------------------------ */
+const m24w = (d: number): P3 => { const q = m24(d); return [q.x, q.z, 0]; };
 interface Kus { p: () => P3; on: () => boolean; stav: () => () => void; off: (() => void) | null }
 const KUSS: Record<string, Kus> = {
   stanok: { p: () => SA.stanok, on: () => true, stav: () => postav(kolonaStanok(), ...SA.stanok), off: null },
@@ -39,6 +41,9 @@ const KUSS: Record<string, Kus> = {
   tabula: { p: () => SA.tabula, on: () => hotovo('povest'), stav: () => postav(tabulaPovesti(povest()), ...SA.tabula), off: null },
   prievoz: { p: () => SB.prievoz, on: () => true, stav: () => postav(prievoz(), ...SB.prievoz), off: null },
   prievozV: { p: () => SB.prievozV, on: () => true, stav: () => postav(prievoz(), ...SB.prievozV), off: null },
+  konZ: { p: () => m24w(-MEDZERA), on: () => !hotovo('skok'), stav: () => stavZabrany('Z'), off: null },
+  konV: { p: () => m24w(0), on: () => !hotovo('skok'), stav: () => stavZabrany('V'), off: null },
+  most: { p: () => m24w(-MEDZERA / 2), on: () => hotovo('skok'), stav: stavMost, off: null },
   cln: { p: () => SB.cln, on: () => true, stav: () => { const L: Lod = g.lode.daj('cln', ...SB.cln, { farba: 0x2f6b9c, tag: 'noenter', drz: true }); return () => { if (P().lod !== L) g.lode.zober(L); }; }, off: null },
 };
 const bezK = new Set<string>();
@@ -67,7 +72,7 @@ function pesVMeste(dt: number) {
 }
 /** každú snímku */
 export function sala(dt: number) {
-  pesTik(dt); pesVMeste(dt); const p = P().pos; if ((T -= dt) < 0) { T = 0.5; if (p.x > 13000 && p.z > 0) obyvatelia(); else for (const q of Object.values(KUSS)) if (q.off) { q.off(); q.off = null; } }
+  pesTik(dt); pesVMeste(dt); const p = P().pos; if ((T -= dt) < 0) { T = 0.5; if (!g.mis.cur) otvorObchvat(hotovo('skok')); if (p.x > 13000 && p.z > 0) obyvatelia(); else for (const q of Object.values(KUSS)) if (q.off) { q.off(); q.off = null; } }
   if (p.x < 13000 || p.z < 0) return; const c = SA.cajovna; if (KUSS.cajovna.off && near(c[0], c[1]) < 130 && (paT -= dt) < 0) { paT = 0.22; const s = Math.sin(c[2]), k = Math.cos(c[2]), [x, y, z] = HUBICA; g.fx.add(0, c[0] + k * x + s * z, y, c[1] - s * x + k * z, 0.2 - Math.random() * 0.2, 0.7, 0.1, 2.4, 0.12, 0.9, 0xf0ece8, 0.3, -0.25, 0.5); }
   if (!g.mis.cur && !g.freeze && !g.busy && KUSS.stanok.off && near(SA.stanok[0], SA.stanok[1]) < 60 && (ampT -= dt) < 0) { ampT = 32 + Math.random() * 26; const h = g.peds.npcs.get('rampa')?.h; if (h && g.hour > 6 && g.hour < 21) g.peds.say(h, AMPLION[Math.floor(Math.random() * AMPLION.length)], true); }
 }

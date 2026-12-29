@@ -5,7 +5,7 @@ import { mapa, SALA } from '../core/area';
 import { town } from '../core/data';
 import { DEC } from './decals';
 import { SURF } from './ground';
-import { FE, SG } from './facade';
+import { FE } from './facade';
 import { SOLIDS, poiLights, rails, type K } from './landmarks';
 
 /** Nadjazdy, rampy a hrádze: násypy, vozovka vo výške, mostovka s nosníkmi, piliere, zábradlie a zvodidlá. Vzhľad podľa pohľadu z ulice, rozmery počíta krok N mapy. */
@@ -112,16 +112,12 @@ function stavba(k: K, n: Nad) {
 }
 /** mosty s modrým zvislým zábradlím: či je modré aj na násype, od ktorej stanice a po ktorú vľavo a vpravo stojí zvodidlo pri chodníku */
 const MODRE = new Map<string, [number, number, number, number]>([['snp', [0, 22, 99, 99]], ['snp-v2', [1, 0, 99, 99]], ['vah-sala', [0, 0, 97, 122]]]), MODRA = 0x2d64b4;
-/** nedostavaný most: odrezaná mostovka s trčiacou výstužou, betónové zvodidlá naprieč, zábrany a tabuľa */
+/** nedostavaný most: odrezaná mostovka s trčiacou výstužou; zábrany a tabuľu stavia missions/most24.ts, lebo po dostavaní zmiznú */
 function koniec(k: K, n: Nad, e: number) {
-  const u = k.u, b = e ? n.b1 : n.b0, f = e ? 1 : -1, F = [n.tx[b] * f, n.tz[b] * f], T = [n.tz[b], -n.tx[b]], wl = n.wl[b], wr = n.wr[b], h = n.h[b], M = (o: number, y: number, d = 0): V3 => [n.x[b] + T[0] * o + F[0] * d - k.ox, h + y, n.z[b] + T[1] * o + F[1] * d - k.oz], v = [F[0], 0, F[1]], bl = (o: number, d: number, w: number, y: number, hh: number, t: number, c: number, l = L.concrete) => { const p = M(o, y, d); u.mat(l, c, 150); u.box(p[0], p[1], p[2], w, hh, t, T[0], T[1]); };
+  const u = k.u, b = e ? n.b1 : n.b0, f = e ? 1 : -1, F = [n.tx[b] * f, n.tz[b] * f], T = [n.tz[b], -n.tx[b]], wl = n.wl[b], wr = n.wr[b], h = n.h[b], M = (o: number, y: number, d = 0): V3 => [n.x[b] + T[0] * o + F[0] * d - k.ox, h + y, n.z[b] + T[1] * o + F[1] * d - k.oz], v = [F[0], 0, F[1]];
   u.mat(L.concrete, 0x9d988c, 160); face(u, M(wl, -0.5), M(-wr, -0.5), M(-wr, 0.13), M(wl, 0.13), v, [0, 0, wl + wr, 0.63]); face(u, M(wl - 0.16, -0.62), M(-wr + 0.16, -0.62), M(-wr + 0.16, -0.32), M(wl - 0.16, -0.32), v, [0, 0, wl + wr, 0.3]);
   const N = Math.max(2, Math.round((wl + wr - 1.4) / 1.5)); for (let q = 0; q <= N; q++) { const o = -wr + 0.7 + ((wl + wr - 1.4) * q) / N; u.mat(L.concrete, 0xa39e94, 150); face(u, M(o - 0.28, -NOSNIK, 0.02), M(o + 0.28, -NOSNIK, 0.02), M(o + 0.28, -NOSNIK + 0.22, 0.02), M(o - 0.28, -NOSNIK + 0.22, 0.02), v); face(u, M(o - 0.09, -NOSNIK + 0.2, 0.02), M(o + 0.09, -NOSNIK + 0.2, 0.02), M(o + 0.09, -0.3, 0.02), M(o - 0.09, -0.3, 0.02), v); }
   u.mat(L.flat, 0x7c4a30, 150); for (let o = -wr + 0.35, i = 0; o < wl - 0.2; o += 0.36, i++) for (const y of [-0.08, -0.4]) { const l = 0.7 + ((i * 7) % 5) * 0.13; u.tube(M(o, y, -0.1), M(o + ((i % 3) - 1) * 0.05, y + (y > -0.2 ? 0.08 : -0.05), l), 0.018, 0.018, 4); }
-  for (let o = -wr + 1.4, i = 0; o < wl - 0.6; o += 2.08, i++) { bl(o, -4.6, 2, 0, 0.82, 0.24, 0xc4bfb2); bl(o, -4.6, 2, 0, 0.28, 0.58, 0xb9b4a7); }
-  for (let o = -wr + 0.9, i = 0; o < wl - 0.5; o += 0.5, i++) bl(o, -1.6, 0.5, 0.78, 0.24, 0.05, i % 2 ? 0xf0f0ea : 0xc8281f, L.flat); for (let o = -wr + 0.7; o < wl; o += (wl + wr - 1.4) / 5) bl(o, -1.6, 0.08, 0, 1.05, 0.08, 0xc9a12c, L.flat);
-  { const w = 4.2, hh = (w * 0.75) / 3.6; for (const o of [-1.7, 1.7]) bl(o, -4.9, 0.1, 0, 2.5, 0.1, 0x7d8487, L.flat); bl(0, -4.9, w + 0.12, 1.45, hh + 0.12, 0.07, 0x3a3f41, L.flat); const p = M(0, 1.51, -4.95); k.cell(SG.vobch, p[0] + k.ox, p[1], p[2] + k.oz, -F[0], -F[1], w, hh, 120); } for (const o of [-wr + 0.8, 0, wl - 0.8]) { const p = M(o, 1.02, -4.6); u.mat(L.flat, 0xffa62a, 60, 200); u.box(p[0], p[1] - 0.2, p[2], 0.2, 0.24, 0.12, T[0], T[1]); poiLights.push({ x: p[0] + k.ox, y: p[1], z: p[2] + k.oz, c: 0xffa63a, r: 5 }); }
-  for (const [d, hh] of [[-4.6, 0.41], [-1.6, 0.55]]) { const p = M((wl - wr) / 2, 0, d); rails.push([p[0] + k.ox, p[2] + k.oz, T[0], T[1], (wl + wr) / 2 - 0.5, hh, d < -3 ? 0.28 : 0.06, 1, h]); }
 }
 /** pevný povrch: násypy a mostovka, po blokoch asi 40 m */
 function pevne(n: Nad) {

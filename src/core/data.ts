@@ -29,10 +29,7 @@ export class Town {
     this.names = d.names; this.nodes = P(d.nodes);
     d.edges.forEach((e: any, i: number) => {
       const p = P(e[7]), s = new Float32Array(p.length / 2); for (let k = 1; k < s.length; k++) s[k] = s[k - 1] + Math.hypot(p[k * 2] - p[k * 2 - 2], p[k * 2 + 1] - p[k * 2 - 1]);
-      this.edges.push({ i, a: e[0], b: e[1], cls: e[2], name: e[3], w: e[4] / 100, flags: e[5], ms: e[6], p, s, len: s[s.length - 1] });
-      for (let k = 0; k < s.length - 1; k++) { // priestorový index po 50 m
-        const n = Math.ceil((s[k + 1] - s[k]) / 25) + 1; for (let q = 0; q <= n; q++) { const x = p[k * 2] + ((p[k * 2 + 2] - p[k * 2]) * q) / n, z = p[k * 2 + 1] + ((p[k * 2 + 3] - p[k * 2 + 1]) * q) / n; const key = ckey(Math.floor(x / 50), Math.floor(z / 50)); let l = this.eg.get(key); if (!l) this.eg.set(key, (l = [])); if (!l.includes(i)) l.push(i); this.at(x, z).edges.add(i); }
-      }
+      this.edges.push({ i, a: e[0], b: e[1], cls: e[2], name: e[3], w: e[4] / 100, flags: e[5], ms: e[6], p, s, len: s[s.length - 1] }); this.indexuj(this.edges[i]);
     });
     nadLoad(d.nad || []); (d.nad || []).forEach((q: any, k: number) => { const N = NAD[k]; for (const [i, a, b] of q.e) { const e = this.edges[i]; e.nad = [N, a / 100, b / 100]; e.most = Math.max(a, b) / 100 > N.s[N.b0] + 1 && Math.min(a, b) / 100 < N.s[N.b1] - 1; } });
     for (const [n, ...l] of (d.refs || []) as [string, ...number[]][]) for (const i of l) this.edges[i].ref = n;
@@ -198,6 +195,12 @@ export class Town {
     s = clamp(s, 0, e.len); const S = e.s; let lo = 0, hi = S.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] <= s) lo = m; else hi = m; }
     const l = S[hi] - S[lo] || 1, t = (s - S[lo]) / l, p = e.p; out.x = p[lo * 2] + (p[hi * 2] - p[lo * 2]) * t; out.z = p[lo * 2 + 1] + (p[hi * 2 + 1] - p[lo * 2 + 1]) * t; out.tx = (p[hi * 2] - p[lo * 2]) / l; out.tz = (p[hi * 2 + 1] - p[lo * 2 + 1]) / l; return out;
   }
+  /** priestorový index hrany po 50 m */
+  private indexuj(e: Edge) { const { i, p, s } = e; for (let k = 0; k < s.length - 1; k++) { const n = Math.ceil((s[k + 1] - s[k]) / 25) + 1; for (let q = 0; q <= n; q++) { const x = p[k * 2] + ((p[k * 2 + 2] - p[k * 2]) * q) / n, z = p[k * 2 + 1] + ((p[k * 2 + 3] - p[k * 2 + 1]) * q) / n; const key = ckey(Math.floor(x / 50), Math.floor(z / 50)); let l = this.eg.get(key); if (!l) this.eg.set(key, (l = [])); if (!l.includes(i)) l.push(i); this.at(x, z).edges.add(i); } } }
+  /** cesta postavená až počas hry: ide na koniec zoznamu, poradie starých sa nemení */
+  pridajHranu(a: number, b: number, o: { cls: number; w: number; ms: number; name: number; nad?: [Nad, number, number] }) { const N = this.nodes, p = Float32Array.of(N[a * 2], N[a * 2 + 1], N[b * 2], N[b * 2 + 1]), len = Math.hypot(p[2] - p[0], p[3] - p[1]), e: Edge = { i: this.edges.length, a, b, cls: o.cls, name: o.name, w: o.w, flags: 0, ms: o.ms, p, s: Float32Array.of(0, len), len }; if (o.nad) { e.nad = o.nad; e.most = true; } this.edges.push(e); this.indexuj(e); this.smery(e); return e; }
+  /** znova zapíše, ktorými smermi sa po hrane dá ísť (po zmene jednosmerky) */
+  smery(e: Edge) { for (const n of [e.a, e.b]) this.adj[n] = this.adj[n].filter((q) => q.e !== e.i); this.adj[e.a].push({ e: e.i, dir: 1, to: e.b }); if (!(e.flags & 1)) this.adj[e.b].push({ e: e.i, dir: -1, to: e.a }); this.inc = undefined; }
   /** A* po cestách: vráti zoznam {e,dir} */
   route(x0: number, z0: number, x1: number, z1: number, foot = false, loose = false, y0?: number, y1?: number): { path: { e: number; dir: number }[]; s0: number; s1: number; A: any; B: any } | null {
     const ok = (e: Edge) => !e.blocked && (foot || e.cls < 4 || !!(e.flags & 16)), A = this.nearest(x0, z0, 700, ok, y0), B = this.nearest(x1, z1, 700, ok, y1); if (!A || !B) return null;

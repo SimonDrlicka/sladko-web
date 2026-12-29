@@ -21,13 +21,18 @@ export function nadLoad(L: any[]) {
   for (const q of L) {
     const n = q.st.length, col = (i: number, k: number) => Float32Array.from(q.st, (v: number[]) => v[i] * k), c = 0.01;
     const N: Nad = { id: q.id, n, s: Float32Array.from(q.s, (v: number) => v * c), x: col(0, c), z: col(1, -c), tx: col(2, 1e-4), tz: col(3, -1e-4), h: col(4, c), r: col(5, c), wl: col(6, c), wr: col(7, c), tl: col(8, c), tr: col(9, c), cl: col(10, c), cr: col(11, c), fl: q.st.map((v: number[]) => v[12]), b0: q.b[0], b1: q.b[1], kon: [q.kon[0] * c, q.kon[1] * c], pil: q.pil.map((p: any) => ({ s: p[0] * c, o: p[1].map((v: number) => v * c), k: p[2] || 0 })), siet: q.siet.map((v: number) => v * c), jeden: !!q.smer, cls: q.cls, typ: q.typ || 0, mk: q.mk?.map((m: number[]) => ({ w: m[1] * c, dash: m[2] * c, gap: m[3] * c, p: Float32Array.from(m.slice(4), (v) => v * c) })) };
-    const id = NAD.push(N) - 1;
-    for (let i = 0; i + 1 < n; i++) {
-      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const j of [i, i + 1]) for (const o of [N.wl[j] + N.tl[j], -N.wr[j] - N.tr[j]]) { const x = N.x[j] + N.tz[j] * o, z = N.z[j] - N.tx[j] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-      for (let a = Math.floor(x0 / B); a <= Math.floor(x1 / B); a++) for (let b = Math.floor(z0 / B); b <= Math.floor(z1 / B); b++) { const k = (a + 4096) * 8192 + b + 4096; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(id * 4096 + i); }
-    }
+    nadPridaj(N);
   }
 }
+/** zapíše nadjazd do zoznamu a do mriežky */
+export function nadPridaj(N: Nad) {
+  const id = NAD.push(N) - 1; for (let i = 0; i + 1 < N.n; i++) {
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const j of [i, i + 1]) for (const o of [N.wl[j] + N.tl[j], -N.wr[j] - N.tr[j]]) { const x = N.x[j] + N.tz[j] * o, z = N.z[j] - N.tx[j] * o; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    for (let a = Math.floor(x0 / B); a <= Math.floor(x1 / B); a++) for (let b = Math.floor(z0 / B); b <= Math.floor(z1 / B); b++) { const k = (a + 4096) * 8192 + b + 4096; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(id * 4096 + i); }
+  }
+}
+/** odstráni nadjazd pridaný za behu; musí byť posledný v zozname */
+export function nadZrus(N: Nad) { const id = NAD.length - 1; if (id < 0 || NAD[id] !== N) return; NAD.pop(); for (const [k, l] of cells) { const q = l.filter((v) => v >> 12 !== id); if (!q.length) cells.delete(k); else if (q.length !== l.length) cells.set(k, q); } }
 const mix = (a: Float32Array, i: number, t: number) => a[i] + (a[i + 1] - a[i]) * t;
 export interface NadHit { n: Nad; i: number; t: number; /** odstup od osi, vľavo kladný */ o: number; /** vzdialenosť po osi */ s: number }
 /** úsek nadjazdu, do ktorého bod patrí (aj svahy) */

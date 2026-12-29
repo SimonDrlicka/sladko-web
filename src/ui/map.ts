@@ -12,6 +12,8 @@ function mosty(g: C2, f: (x: number, z: number) => [number, number], k: number, 
     const L = (a: number, b: number) => { g.beginPath(); for (let i = a; i <= b; i++) { const p = f(n.x[i], n.z[i]); if (i === a) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); } g.stroke(); }, r = n.r[n.n >> 1]; g.lineCap = 'butt'; g.lineJoin = 'round';
     g.strokeStyle = '#2b2b2b'; g.lineWidth = (r * 2 + 3) * k; L(n.b0, n.b1); g.strokeStyle = SF[n.cls ? 1 : 0] || '#aaa'; g.lineWidth = r * 2 * k; L(0, n.n - 1); }
 }
+/** keď počas hry pribudne cesta, mapa sa nakreslí nanovo */
+export const prekresliMapu = () => { tiles.clear(); for (const S of HARKY) S.c = null; };
 /** bazény kúpaliska */
 function pools(g: C2, f: (x: number, z: number) => [number, number]) { g.fillStyle = '#58b9e6'; for (const w of POOL.water) { g.beginPath(); path(g, w.ring, f); g.fill(); } }
 export function tile(cx: number, cz: number) {
