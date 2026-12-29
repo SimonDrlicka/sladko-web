@@ -205,6 +205,31 @@ export const GOSSIPSA = [
   'Sused tvrdí, že vo Váhu žije sumec väčší ako jeho auto. To auto je naozaj malé.',
   'Kto chce vidieť celé mesto, nech si sadne do autobusu na most. Času bude mať dosť.',
 ];
+/** Šaľa a Veča, keď už provizórny most na obchvate stojí */
+export const GREETSAL = [
+  'Dobrý deň! Ideš cez obchvat? Tak si desiatu nechaj na doma.',
+  'Zdravím! Most stojí a my už nie.',
+  'Nazdar! Dnes som prišiel do roboty načas. Nikto tam ešte nebol.',
+  'Ahoj! Ty si ten, čo letel. Mám to z prvej ruky, od suseda.',
+  'Dobrý deň! Keby si videl kolónu, povedz jej, že nám nechýba.',
+  'Čau! Všetci sa teraz usmievajú. Zvykám si na to len ťažko.',
+  'Zdravím z druhého brehu! Ktorý je druhý, na tom sme sa ešte nedohodli.',
+  'Dobrý, dobrý! Po tebe sa volá náš kocúr. Tiež nikdy nečakal v rade.',
+];
+export const GOSSIPSAL = [
+  'Obchvat je hotový. Teda provizórne. Môj plot je tiež provizórny, od roku osemdesiatdva.',
+  'Cez obchvat som bol doma za päť minút. Manželka si myslela, že ma vyhodili z roboty.',
+  'Vieš, kto teraz púšťa autá cez most? Ten, čo ich dvadsať rokov zastavoval.',
+  'S manželkou sme sa zoznámili v kolóne. Náš malý to bude mať ťažšie.',
+  'Vo Veči majú novú Dobromilu. Je po psovi. Na matrike si to dali zopakovať.',
+  'V nedeľu chodíme k starému mostu so stoličkami. Len tak. Zo zvyku.',
+  'Tá sanitka letela dvadsaťštyri metrov. V knihe jázd má vraj napísané: lietadlo.',
+  'Rampa už dáva kávu aj s pohárom. Dedo vraví, že toto je koniec sveta.',
+  'Šaľania tvrdia, že most dostavali oni. Večania tiež. Tak ho máme dvakrát.',
+  'Na kompu je teraz rad. Samí výletníci. Konečne pekná kolóna.',
+  'Na moste je aj moja doska. Tretia zľava. V nedeľu ju chodíme pozerať.',
+  'Psa už pochválili aj na tabuli mesta. Čakám, kedy pochvália mňa.',
+];
 /** opaľovanie */
 export const PLAZ = ['Natrel si si chrbát? Vyzeráš ako paradajka.', 'Neclonil by si mi? Platím za slnko.', 'Ešte päť minút a otočím sa. Ako rezeň.', 'Kto mi zobral šľapku? Ráno boli dve!', 'Dnes je voda teplá. Viem aj prečo, ale nepovedzte deťom.', 'Kukurica! Volal niekto kukuricu?', 'Tá osa ide po mne od desiatej.', 'Nestúpaj mi na deku, mám ju prenajatú do štvrtej.'];
 /** misia KUKURICA!: ako si kto pýta kukuricu; na poradí tabuliek záleží (soľ, maslo, oboje) */

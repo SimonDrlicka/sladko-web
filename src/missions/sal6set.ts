@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 import { g } from '../game/ctx';
+import { town } from '../core/data';
 import { sign, text } from './set';
 import { diel, X, C, H } from './galset';
 import { type Run } from './core';
 /** rekvizity na kompu */
 type D = Parameters<typeof diel>[0][number]; const S = (r: number, a = 16, b = 12) => new THREE.SphereGeometry(r, a, b), T = (r: number, q: number) => new THREE.TorusGeometry(r, q, 8, 22);
+/** priečna os prechodu: u = 0 je voda pri šalianskom brehu, 135 pri večianskom; bok kladný je proti prúdu */
+export const M0: [number, number] = [17975.2, 5037.8], OT: [number, number] = [0.59, -0.807], OF: [number, number] = [0.807, 0.59], YK = Math.atan2(OT[0], OT[1]), U0 = 5.5, U1 = 128.6;
+export const kk = (u: number, b = 0): [number, number] => [M0[0] + OT[0] * u - OF[0] * b, M0[1] + OT[1] * u - OF[1] * b], k3 = (u: number, b: number, y: number): [number, number, number] => { const q = kk(u, b); return [q[0], y, q[1]]; }, zem = (u: number, b = 0) => town.height(...kk(u, b));
 /** paluba: polovica dĺžky, šírky a výška nad hladinou */ export const PAL = { l: 8, w: 3.1, y: 0.95 };
 /** dedova kompa: plaváky zo sudov, drevená paluba, zábradlie, vrátok a tabuľa */
 export function kompa() {

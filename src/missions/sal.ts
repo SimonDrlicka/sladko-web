@@ -9,11 +9,11 @@ import type { Run } from './core';
 import { actor } from './ai';
 import { hotovo, pri } from './gal';
 import { postav } from './galset';
-import { HUBICA, cajovna, chodnik, kolonaStanok, prievoz } from './salset';
+import { HUBICA, cajovna, chodnik, kolonaStanok, prievoz, roleta } from './salset'; import { tabulaMesta, terc } from './sal10stav'; import { kompaTik, stavKompu } from './salkompa'; import { kk } from './sal6set';
 import { bod, osa } from './kolona';
 import { Dobry, PES, pesTik } from './dobry';
 import { MEDZERA, m24, otvorObchvat, stavMost, stavZabrany } from './most24';
-import { hypot2 } from '../core/util';
+import { damp, hypot2 } from '../core/util';
 
 /** Šaľa mimo misií: kto kde stojí a čo kde stojí. */
 export type P3 = [number, number, number]; export type P2d = [number, number];
@@ -44,6 +44,9 @@ const KUSS: Record<string, Kus> = {
   konZ: { p: () => m24w(-MEDZERA), on: () => !hotovo('skok'), stav: () => stavZabrany('Z'), off: null },
   konV: { p: () => m24w(0), on: () => !hotovo('skok'), stav: () => stavZabrany('V'), off: null },
   most: { p: () => m24w(-MEDZERA / 2), on: () => hotovo('skok'), stav: stavMost, off: null },
+  kompa: { p: () => [...kk(67), 0] as P3, on: () => hotovo('kompa'), stav: stavKompu, off: null },
+  /* po poslednej misii */ roleta: { p: () => SA.stanok, on: () => hotovo('skok'), stav: () => postav(roleta(), ...SA.stanok), off: null },
+  mesto: { p: () => m24w(-34), on: () => hotovo('skok'), stav: () => { const q = m24(-34, 5.4); return postav(tabulaMesta(), q.x, q.z, m24(0).yaw + Math.PI, q.y); }, off: null },
   cln: { p: () => SB.cln, on: () => true, stav: () => { const L: Lod = g.lode.daj('cln', ...SB.cln, { farba: 0x2f6b9c, tag: 'noenter', drz: true }); return () => { if (P().lod !== L) g.lode.zober(L); }; }, off: null },
 };
 const bezK = new Set<string>();
@@ -51,13 +54,22 @@ const bezK = new Set<string>();
 export function bezS(m: Run, ...k: string[]) { for (const q of k) { bezK.add(q); KUSS[q].off?.(); KUSS[q].off = null; m.clean(() => bezK.delete(q)); } }
 
 /* ------------------------------------------------------------------ kto stojí v meste ------------------------------------------------------------------ */
-const clovek = (id: string, on: boolean, mode: Mode, q: P3, f?: (h: Human) => void) => { const n = g.peds.npcs.get(id); if (n?.talk && on && hypot2(n.h.x - q[0], n.h.z - q[1]) > 9) g.peds.drop(id); if (on && !g.peds.npcs.get(id)) { const h = actor(null, id, q[0], q[1], q[2], mode); h.y = town.height(q[0], q[1]); f?.(h); pri.get(id)?.(); } else if (!on && n?.talk) g.peds.drop(id); };
+/** štvrté číslo je výška, keď človek nestojí na zemi */ const clovek = (id: string, on: boolean, mode: Mode, q: P3 | [number, number, number, number], f?: (h: Human) => void) => { const n = g.peds.npcs.get(id); if (n?.talk && on && hypot2(n.h.x - q[0], n.h.z - q[1]) > 9) g.peds.drop(id); if (on && !g.peds.npcs.get(id)) { const h = actor(null, id, q[0], q[1], q[2], mode); h.y = q[3] ?? town.height(q[0], q[1]); f?.(h); pri.get(id)?.(); } else if (!on && n?.talk) g.peds.drop(id); };
+/** miesto na provizórnom moste; o = otočenie voči smeru jazdy */ const naM = (d: number, w: number, o: number): [number, number, number, number] => { const q = m24(d, w); return [q.x, q.z, m24(0).yaw + o, q.y]; };
 let T = 0, paT = 0, ampT = 20;
 /** Rampov amplión */
 export const AMPLION = ['Vážení stojaci! Rýchlejší pruh je vždy ten vedľa.', 'Pripomíname, že kto stojí, ten nezablúdi.', 'Káva za šesť eur. Pohár k nej za osem.', 'Hľadá sa majiteľ bielej dodávky. Nič sa nestalo, len ho hľadá manželka.', 'Koniec kolóny sa z technických príčin presúva. Dozadu.', 'Dnešná kolóna vám prináša včerajšia kolóna.'];
+/** a čo volá na provizórnom moste, odkedy musí autá púšťať */
+export const AMPLION2 = ['Voľne, vážení, voľne! Toto som v živote nepovedal.', 'Kto stojí, ten brzdí. Prosím, nehovorte to mojej mame.', 'Upozorňujeme, že most je provizórny. My ostatní tiež.', 'Rýchlejší pruh je dnes aj ten váš.', 'Káva za dve eurá. Pohár je v cene. Bolí ma to.', 'Koniec kolóny sa dnes nenašiel. Hľadáme ďalej.'];
+/** Rampov terč: ukazuje CHOĎTE, no raz za čas sa ruka zabudne */
+let te: THREE.Object3D | null = null, teA = Math.PI, teT = 9;
+function tercik(dt: number) {
+  const h = !g.mis.cur && hotovo('skok') ? g.peds.npcs.get('rampa')?.h : null; if (!h || near(h.x, h.z) > 170) { te?.removeFromParent(); te = null; return; } if (!te) g.gfx.scene.add((te = terc()));
+  if ((teT -= dt) < 0) teT = 17 + Math.random() * 14; teA = damp(teA, teT < 1.2 ? 0 : Math.PI, 9, dt); const s = Math.sin(h.yaw), c = Math.cos(h.yaw), r = h.mode === 'talk'; te.visible = h.visible; te.position.set(h.x + s * (r ? 0.05 : 0.36) - c * (r ? 0.36 : 0.17), h.y + (r ? 0.8 : 0.92), h.z + c * (r ? 0.05 : 0.36) + s * (r ? 0.36 : 0.17)); te.rotation.set(r ? Math.PI : 0, h.yaw + teA, 0, 'YXZ');
+}
 function obyvatelia() {
   miesta(); for (const [k, q] of Object.entries(KUSS)) { const w = q.p(), d = near(w[0], w[1]), on = q.on() && !bezK.has(k); if (q.off && (!on || d > 520)) { q.off(); q.off = null; } else if (!q.off && on && d < 430) q.off = q.stav(); }
-  if (g.mis.cur) return; clovek('rampa', true, 'cross', SA.rampa); clovek('lano', true, 'lean', SB.lano); clovek('salka', true, 'drink', SA.salka); clovek('hmla', true, 'sit', SA.hmla, (h) => (h.y += 0.36)); clovek('dymo', true, 'sit', SA.dymo, (h) => (h.y += 0.36)); clovek('olivia', hotovo('anipes'), 'cross', SA.olivia); clovek('autobusar', hotovo('zapcha'), 'idle', SA.autobusar); clovek('semafor', hotovo('koliky'), hotovo('regul') ? 'idle' : 'tpoza', SA.semafor); clovek('kedysi', hotovo('trava'), 'idle', SA.kedysi);
+  if (g.mis.cur) return; const sk = hotovo('skok'); clovek('rampa', true, sk ? 'podaj' : 'cross', sk ? naM(3.2, 4.7, Math.PI / 2) : SA.rampa); clovek('lano', true, 'lean', SB.lano); clovek('salka', true, 'drink', SA.salka); clovek('hmla', true, 'sit', SA.hmla, (h) => (h.y += 0.36)); clovek('dymo', true, 'sit', SA.dymo, (h) => (h.y += 0.36)); clovek('olivia', hotovo('anipes'), 'cross', sk ? naM(-28.4, 4.8, Math.PI / 2) : SA.olivia); clovek('autobusar', hotovo('zapcha'), 'idle', SA.autobusar); clovek('semafor', hotovo('koliky'), hotovo('regul') ? 'idle' : 'tpoza', SA.semafor); clovek('kedysi', hotovo('trava'), 'idle', SA.kedysi);
 }
 /* ---------- Dobrý mimo misií: býva pri zastávke, alebo chodí s Danom ---------- */
 const spolu = () => !!g.save?.flags?.pes;
@@ -72,9 +84,9 @@ function pesVMeste(dt: number) {
 }
 /** každú snímku */
 export function sala(dt: number) {
-  pesTik(dt); pesVMeste(dt); const p = P().pos; if ((T -= dt) < 0) { T = 0.5; if (!g.mis.cur) otvorObchvat(hotovo('skok')); if (p.x > 13000 && p.z > 0) obyvatelia(); else for (const q of Object.values(KUSS)) if (q.off) { q.off(); q.off = null; } }
-  if (p.x < 13000 || p.z < 0) return; const c = SA.cajovna; if (KUSS.cajovna.off && near(c[0], c[1]) < 130 && (paT -= dt) < 0) { paT = 0.22; const s = Math.sin(c[2]), k = Math.cos(c[2]), [x, y, z] = HUBICA; g.fx.add(0, c[0] + k * x + s * z, y, c[1] - s * x + k * z, 0.2 - Math.random() * 0.2, 0.7, 0.1, 2.4, 0.12, 0.9, 0xf0ece8, 0.3, -0.25, 0.5); }
-  if (!g.mis.cur && !g.freeze && !g.busy && KUSS.stanok.off && near(SA.stanok[0], SA.stanok[1]) < 60 && (ampT -= dt) < 0) { ampT = 32 + Math.random() * 26; const h = g.peds.npcs.get('rampa')?.h; if (h && g.hour > 6 && g.hour < 21) g.peds.say(h, AMPLION[Math.floor(Math.random() * AMPLION.length)], true); }
+  pesTik(dt); pesVMeste(dt); tercik(dt); const p = P().pos; if ((T -= dt) < 0) { T = 0.5; if (!g.mis.cur) otvorObchvat(hotovo('skok')); if (p.x > 13000 && p.z > 0) obyvatelia(); else for (const q of Object.values(KUSS)) if (q.off) { q.off(); q.off = null; } }
+  if (p.x < 13000 || p.z < 0) return; kompaTik(dt); const c = SA.cajovna; if (KUSS.cajovna.off && near(c[0], c[1]) < 130 && (paT -= dt) < 0) { paT = 0.22; const s = Math.sin(c[2]), k = Math.cos(c[2]), [x, y, z] = HUBICA; g.fx.add(0, c[0] + k * x + s * z, y, c[1] - s * x + k * z, 0.2 - Math.random() * 0.2, 0.7, 0.1, 2.4, 0.12, 0.9, 0xf0ece8, 0.3, -0.25, 0.5); }
+  if (!g.mis.cur && !g.freeze && !g.busy && (ampT -= dt) < 0) { const h = g.peds.npcs.get('rampa')?.h, L = hotovo('skok') ? AMPLION2 : AMPLION; if (!h || near(h.x, h.z) > 60) ampT = 1; else { ampT = 32 + Math.random() * 26; if (g.hour > 6 && g.hour < 21) g.peds.say(h, L[Math.floor(Math.random() * L.length)], true); } }
 }
 /** nápovedy pre Lana a pre telefón */
 export const HINT_SAL: Record<string, string> = {

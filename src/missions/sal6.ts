@@ -17,13 +17,11 @@ import { HJ } from '../core/jaz';
 import { kurz } from '../veh/lode';
 import { vezmiPsa } from './sal';
 import { pult } from './sal2set';
-import { Lano, PAL, kol, kompa, poleno, torta, vlnka } from './sal6set';
+import { Lano, M0, OF as F, OT as T, PAL, U0, U1, YK, k3, kk, kol, kompa, poleno, torta, vlnka, zem } from './sal6set';
 
 type P2 = [number, number];
 /** Kompa: Lanova stará kompa na lane. Prúd ju tlačí, keď sa natočí šikmo, a náklad musí byť vyvážený, lebo sa naozaj nakláňa. Miesto je skutočná Veľká pláž pri Váhu a čistina na večianskom brehu. */
-/** priečna os prechodu: u = 0 je voda pri šalianskom brehu, 135 pri večianskom; bok kladný je proti prúdu */
-const M0: P2 = [17975.2, 5037.8], T: P2 = [0.59, -0.807], F: P2 = [0.807, 0.59], YK = Math.atan2(T[0], T[1]), U0 = 5.5, U1 = 128.6;
-const P = () => g.player, R = Math.random, kk = (u: number, b = 0): P2 => [M0[0] + T[0] * u - F[0] * b, M0[1] + T[1] * u - F[1] * b], k3 = (u: number, b: number, y: number): V3 => { const q = kk(u, b); return [q[0], y, q[1]]; }, zem = (u: number, b = 0) => town.height(...kk(u, b));
+const P = () => g.player, R = Math.random;
 interface Auto { c: Car; w: number; h: number; x: number; z: number; tx: number; v: number; ok: boolean; id: string }
 interface Clen { h: Human; x: number; z: number; yaw: number; tx: number; v: number }
 interface Prekazka { o: THREE.Object3D; u: number; b: number; k: 'poleno' | 'vlna'; on: boolean; druha?: boolean }
