@@ -80,7 +80,7 @@ async function oslava(m: Run) {
     { p: k(14.5, 3.6, 3.5), q: k(11.5, 3.0, 3.0), l: k(-1, 0, 2.3), t: 5, fov: 50, f: () => { ra.set('rytier'); trub(5); }, say: [['rampa', 'Vážení stojaci! Dvadsať rokov sme spolu a nepohli sme sa ani o meter!']] },
     { p: k(3.9, 2.7, 1.9), q: k(3.5, 2.3, 1.72), l: k(1.0, 0.6, 1.12), t: 4.2, fov: 42, say: [['rampa', 'Prvé auto ukrojím ja. Ostatné počkajú, ako vždy.']] },
     { p: k(1.85, 0.45, 1.3), q: k(1.95, 0.3, 1.25), l: k(3.3, -2.1, 1.1), t: 3.2, fov: 47, f: () => { pes.pozri = { x: ra.x, y: y0 + 1.2, z: ra.z }; pes.ukaz('!', 1.2); }, say: [['dano', 'To je náš kolík! Krája ním tortu!']] },
-    { p: k(3.4, 1.9, 1.25), q: k(3.4, 1.7, 1.35), l: k(30, -2, 1.2), m: k(13, -1.7, 1.3), t: 4.6, fov: 44, f: () => { sv = 1; sa.siren = true; g.snd.play('horn', ...na2(20, -2), 1); }, say: [] as Veta[] as any },
+    { p: k(3.4, 1.9, 1.25), q: k(3.4, 1.7, 1.35), l: k(30, -2, 1.2), m: k(13, -1.7, 1.3), t: 4.6, fov: 44, f: () => { sv = 1; sa.siren = true; sa.horn = 0.9; }, say: [] as Veta[] as any },
     { p: k(4.2, 1.5, 1.6), q: k(4.4, 1.3, 1.58), l: k(7.1, -0.4, 1.4), t: 4, fov: 42, f: () => { kr.visible = ze.visible = true; ss = Math.min(ss, 10.3); }, say: [['kristina', 'Uhnite! Vzadu mám rodičku a nemocnica je na druhom brehu!']] },
     { p: k(3.1, -0.4, 1.65), q: k(2.9, -0.2, 1.62), l: k(0.4, 0.95, 1.5), t: 3.4, fov: 38, say: [['rampa', 'Gratulujem! Zaraďte sa za tortu.']] },
     { p: k(4.7, 1.5, 1.6), q: k(4.9, 1.4, 1.58), l: k(7.5, 0.55, 1.45), t: 5, fov: 38, say: svadba ? [['dano', 'Veď ste sa brali minulý týždeň!'], ['zenichk', 'V tej kolóne sme stáli deväť mesiacov.']] : [['dano', 'Veď ste sa ešte ani nezobrali!'], ['zenichk', 'Keď sme do tej kolóny vošli, išli sme sa len brať.']] },
