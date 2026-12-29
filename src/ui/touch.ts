@@ -101,6 +101,7 @@ const SET: Record<string, Btn[]> = {
   /** pri ďalekohľade pani Kukátkovej */ dal: [['', ''], ['', ''], ['', ''], ['', ''], ['BLIŽŠIE', 'Space'], ['ZAVOLAJ', 'KeyE'], ...SYS],
   /** ručná brzda výťahu a ovievanie polievky */ vytah: [['', ''], ['', ''], ['BRZDA', 'KeyE'], ['', ''], ['', ''], ['', ''], ...SYS], vej: [['VĽAVO', 'KeyA'], ['VPRAVO', 'KeyD'], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
   /** živý šach: ťuká sa priamo na dosku */ sach: [['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['PORAĎ', 'KeyH'], ...SYS],
+  /** páky žeriava */ zeriav: [['DOLU', 'KeyE'], ['HORE', 'Space'], ['', ''], ['', ''], ['', ''], ['', ''], ...SYS],
   /** hráč je pes */ psik: [['ZUBY', 'KeyE'], ['SADNI', 'Space'], ['HAF', 'KeyF'], ['NOS', 'KeyQ'], ['', ''], ['', ''], ...SYS],
   /** povely pre psa */ pes: [['HĽADAJ', 'pes0'], ['K NOHE', 'pes9'], ['E', 'KeyE'], ['PRINES', 'pes1'], ['ŠTEKAJ', 'pes2'], ['PODLEZ', 'pes3'], ...SYS],
   /** na streche vlaku a pri zakrádaní */ strecha: top(['ČUPNI', 'KeyX'], ['', ''], ['SKOK', 'Space'], ['ÚDER', 'hit']),
