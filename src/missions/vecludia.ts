@@ -1,6 +1,7 @@
 import * as T from '../actors/lines';
 import { hotovo, pri } from './gal';
 import { sluzba } from './vecsluzba';
+import { ZAJTRA, dnesMa, uloha } from './veculoha';
 
 type Opt = [string, () => unknown, boolean?];
 type Menu = (id: string, first: () => string, opts: () => Opt[], bye?: string[]) => void;
@@ -17,6 +18,7 @@ export function vecludia(menu: Menu, hint: (kto?: string) => string) {
     ['A čo slušný pán?', () => k(h('mat') ? ['Sedí na lavičke náhradníkov. Má na to potvrdenie.', 'Vrátil mi pero. Moje. Zapísala som to ako pokrok.'] : ['Vrátil sa po aktovku. Dostal poradové číslo. Volal, že čaká.', 'Kravatu nechal u mňa. Uviazala som ňou muškát. Konečne niečo slušne drží.'])],
     ['Čo mám robiť ďalej?', () => hint('lano')]], ['Choďte s Bohom. Vidím vás až po roh.', 'Dovidenia. Doslova.', 'Pozdravujte dom. Celý.']));
   pri.set('ondrej', () => menu('ondrej', () => k(h('skok') && Math.random() < 0.5 ? ['Vitaj, kapitán. Do Šale mi to trvá osem minút. Nestíham sa ani tešiť.', 'Sadni si. Nina spí, Kristína varí a mne konečne nič nekvapká.'] : h('mat') ? ['Vitaj, kapitán. Figúrky sa na teba pýtali.', 'Sadni si. Dnes hráme s drevenými, tie si nepýtajú prestávku.', 'Dobre, že ideš. Matej práve dovaril. Dá sa to jesť.'] : h('osoby') ? ['Vitaj, chlapče. Sadni si, biely je na ťahu a čierny na káve.', 'Teplá voda tečie? Tak ide všetko. Čo ty?', 'Šach je ako vodovod. Keď niekde kvapká, pozri sa o dva ťahy naspäť.'] : ['Dobrý deň. Hľadáte niekoho?']), () => [
+    ['Máte pre mňa úlohu na dnes?', () => { if (dnesMa()) return k(ZAJTRA); void uloha(); return 0; }, !h('mat')],
     ['Kde ste sa naučili opravovať?', () => k(['Tridsať rokov som robil v chemičke. Tam sa rúra buď opraví, alebo sa o nej píše v novinách.', 'Od otca. On od svojho. Kľúč trinásť je u nás v rodine dlhšie než priezvisko.'])],
     ['Čo robí Nina?', () => k(h('skok') ? ['Spí. Prvýkrát od tých dvadsiatich štyroch metrov. Chodíme po byte po špičkách.', 'Ráta hostí na svadbu. Vyšlo jej to na dva brehy a jednu kompu.'] : ['Ráta. Doma, na schodoch, aj v nedeľu. Dvadsaťštyri metrov a nespí. Je po mame.', 'Postavila most zo špagiet a vydržal viac než minulá vláda. Potom sme ho zjedli.'])],
     ['A Kristína?', () => k(['V noci zachraňuje, cez deň spí a v piatok varí. Kedy žije, to som sa ešte nedozvedel.', 'Tri deti sa po nej volajú. Jedno je chlapec, volá sa Kristián.'])],

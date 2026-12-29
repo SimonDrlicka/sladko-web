@@ -87,9 +87,11 @@ export const kuforM = () => diel([[X(0.34, 0.56, 0.22), 0x2f7fc0, 0, 0.36, 0], [
 export function obcerstvenie() { const P: D[] = [[X(1.5, 0.04, 0.66), 0xf6f3ec, 0, 0.76, 0], ...[-0.68, 0.68].flatMap((x) => [-0.27, 0.27].map((z) => [X(0.05, 0.75, 0.05), 0x9a6b3e, x, 0.375, z] as D)), [S(0.17, 18, 12).scale(1.25, 1, 1), 0x2f6a34, -0.42, 0.94, 0.02]]; for (let i = 0; i < 5; i++) { const x = -0.06 + i * 0.13; P.push([C(0.13, 0.13, 0.025, 18, ).rotateX(H), 0x3f8a42, x, 0.865, 0.02 + (i % 2) * 0.05, 0, 0.5, 0], [C(0.112, 0.112, 0.028, 18).rotateX(H), 0xd8323c, x, 0.865, 0.02 + (i % 2) * 0.05, 0, 0.5, 0]); } for (let i = 0; i < 4; i++) P.push([C(0.032, 0.026, 0.06, 10), 0xf4f0e6, 0.66 - (i % 2) * 0.1, 0.81, -0.2 + Math.floor(i / 2) * 0.12]); return diel(P, 0.7); }
 export { skup };
 
+/** partia rozohraná na Ondrejovom stolíku; keď sa rieši úloha, vystrieda ju iná doska */
+export const STOLIK = { sada: null as THREE.Object3D | null };
 /** Ondrejov stolík: betónový, aký stojí v každom parku, s rozohranou partiou, dvoma taburetkami a hrnčekom */
 export function stolikSach() {
-  const B = 0x9aa0a4, B2 = 0x858b90, P: D[] = [[C(0.24, 0.3, 0.06, 18), B2, 0, 0.03, 0], [C(0.1, 0.13, 0.66, 14), B, 0, 0.38, 0], [X(0.8, 0.06, 0.8), B, 0, 0.73, 0], [X(0.82, 0.02, 0.82), B2, 0, 0.75, 0], ...skup(sachovnica(5, 0.56), 0, 0.76, 0)]; for (const s of [-1, 1]) P.push([C(0.17, 0.2, 0.42, 16), B, 0, 0.21, 0.78 * s], [C(0.19, 0.19, 0.04, 18), 0x7a5230, 0, 0.44, 0.78 * s]); P.push([C(0.035, 0.03, 0.08, 12), 0xe8e2d4, 0.33, 0.8, 0.28], [C(0.03, 0.03, 0.01, 12), 0x3a2a1e, 0.33, 0.836, 0.28]); const o = new THREE.Group(); o.add(diel(P, 0.85)); return o;
+  const B = 0x9aa0a4, B2 = 0x858b90, P: D[] = [[C(0.24, 0.3, 0.06, 18), B2, 0, 0.03, 0], [C(0.1, 0.13, 0.66, 14), B, 0, 0.38, 0], [X(0.8, 0.06, 0.8), B, 0, 0.73, 0], [X(0.82, 0.02, 0.82), B2, 0, 0.75, 0]]; for (const s of [-1, 1]) P.push([C(0.17, 0.2, 0.42, 16), B, 0, 0.21, 0.78 * s], [C(0.19, 0.19, 0.04, 18), 0x7a5230, 0, 0.44, 0.78 * s]); P.push([C(0.035, 0.03, 0.08, 12), 0xe8e2d4, 0.33, 0.8, 0.28], [C(0.03, 0.03, 0.01, 12), 0x3a2a1e, 0.33, 0.836, 0.28]); const o = new THREE.Group(); STOLIK.sada = diel(skup(sachovnica(5, 0.56), 0, 0.76, 0), 0.85); o.add(diel(P, 0.85), STOLIK.sada); return o;
 }
 
 /* ------------------------------------------------------------------ tlačivo na tvári ------------------------------------------------------------------ */
