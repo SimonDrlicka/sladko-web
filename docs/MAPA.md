@@ -227,6 +227,7 @@ Najdôležitejšie kľúče v JSON: `nodes` a `edges` (graf ciest), `surf` (spev
 - Sereď, Dolná Streda a Šintava: `sered.ts`, areál niklovky `niklovka.ts`, jej halda `halda.ts`
 - Senec a Kráľová pri Senci: `senec.ts`, breh jazier `senecjaz.ts`, aquapark `senecaqua.ts`, vymyslená práčovňa `pracovna.ts`
 - Šaľa, Veča a dediny okolo: `sala.ts`, chemička `dusno.ts` (v skutočnosti iný názov), Váh, priehrada, lodenica a železničný most `salavah.ts`
+- Miesta, ktoré sa menia s príbehom, nie sú v dátach, stavia ich hra. Medzeru, zábrany a neskôr provizórny most na obchvate má `src/missions/most24.ts`: pri otvorení pridá do `NAD` nový kus mostovky, do grafu cestu a prekreslí mapu, kompu a jej rampy má `sal6set.ts`. V `sala.json` zostáva obchvat nedostavaný, ako na snímke
 - Čerpačky vo všetkých obciach: `fuel.ts`. Strecha, stojany a obchod sa osadia podľa ortofota funkciou `pumpa()`, najlepšie na obrys strechy z OSM.
 - Nástupištia autobusovej stanice sa kreslia podľa ortofota, v OSM bývajú len ako body.
 

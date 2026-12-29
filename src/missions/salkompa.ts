@@ -83,7 +83,7 @@ export function kompaTik(dt: number) {
   if (!K || !hotovo('kompa')) return; t += dt; const p = g.player;
   /* príde na breh, pri ktorom Dano čaká */ if (!plavi && !g.mis.cur && !naPalube(p.pos.x, p.pos.z)) { const druhy = ciel === U0 ? U1 : U0; if (dal(druhy) < 62 && dal(ciel) > 70) { vyraz(druhy); g.snd.play('zvon', ...breh(druhy), 0.7); } }
   if (plavi) { const d = ciel - u, c = clamp(d * 0.5, -7.6, 7.6); v += clamp(c - v, -2.6 * dt, 2.6 * dt); u += v * dt; if (Math.abs(ciel - u) < 0.12 && Math.abs(v) < 0.6) pristan(); }
-  umiestni(dt); if (plavi || g.mis.cur || g.freeze || g.busy || !la) return; const w = kk(u); if (hypot2(p.pos.x - w[0], p.pos.z - w[1]) < 24) { g.hud.help('Lanova *kompa* vozí aj autá. Zaparkuj na palube a stlač *[E]*.', 'kompaA', 9); if ((vitT -= dt) < 0) { vitT = 46; g.peds.say(la, VITAJ[Math.floor(Math.random() * VITAJ.length)], true); } } else vitT = Math.min(vitT, 2);
+  umiestni(dt); if (plavi || g.mis.cur || g.freeze || g.busy || !la) return; const w = kk(u); if (hypot2(p.pos.x - w[0], p.pos.z - w[1]) < 24) { g.hud.help('Lanova *kompa* vozí aj autá. Zaparkuj na palube, stlač *[E]* a vypláva.', 'kompaA', 9); if ((vitT -= dt) < 0) { vitT = 46; g.peds.say(la, VITAJ[Math.floor(Math.random() * VITAJ.length)], true); } } else vitT = Math.min(vitT, 2);
 }
 /** kamera na plavbe: z brehu, popri kompe a nakoniec zhora na druhý breh */
 function kamera(od: number, kam: number) {
