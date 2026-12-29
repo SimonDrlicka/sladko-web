@@ -40,7 +40,7 @@ const volny = (h: Human, x: number, z: number, yaw: number, y = town.height(x, z
 const celom = (a: Human, b: Human) => { a.yaw = Math.atan2(b.x - a.x, b.z - a.z); };
 
 const nocna: Mission = { id: 'nocna', name: 'Nočná služba', sub: 'Polievka na palubnej doske', ico: 'K', npc: 'kristina', req: ['osoby'], rew: 380, run: async (m) => {
-  const p = P(), d = p.h; if (!m.retry) { BOD.nocna = 0; BOD.nocnaV = 1; } const B0 = BOD.nocna; let v0 = B0 ? Math.max(0.45, BOD.nocnaV) : 1;
+  const p = P(), d = p.h; if (!m.retry) { BOD.nocna = 0; BOD.nocnaV = 1; } const B0 = BOD.nocna; let v0 = B0 ? Math.max(0.45, BOD.nocnaV || 1) : 1;
   let hod = HOD[B0], /** svietia majáky */ maj = true, /** húka naplno */ huka = false, /** zhasnutá sanitka */ tma = false, c: Car = null as any, kr: Human = null as any, po: Polievka = null as any, r: Reci = null as any;
   const hus = [g.peds.density, g.traffic.density]; m.clean(() => { [g.peds.density, g.traffic.density] = hus; if (c) { c.siren = c.hush = c.off = false; } (g as any).bezNitra = false; }); /* na mobile musí byť v sanitke tlačidlo TRÚB, nie nitro */ (g as any).bezNitra = true;
   m.on('tick', () => { g.hour = hod; if (!c || c.dead) return; c.siren = !tma && maj; c.hush = !huka; if (tma) { c.off = true; c.lights = false; } });
